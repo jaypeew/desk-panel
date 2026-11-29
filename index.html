@@ -475,6 +475,8 @@ body{font-family:Manrope,system-ui,sans-serif;background:radial-gradient(110% 90
 .bus .ch.go b,.bus .ch.go .lg,.bus .ch.soon b{color:#fff!important}
 .bus .late,.wc .lt,.wkc .lt{color:#e9a39a!important}
 .wkb b{color:#fff!important}
+#spOut{display:none!important}
+.bout{align-self:center;background:none;border:0;color:rgba(255,255,255,.45);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
 .ps.today{color:#fff!important}.ps.pick{color:#ffe08a!important}
 .wc{background:rgba(255,255,255,.03)!important}
 .wc.soon,.wc.go{border-color:rgba(255,255,255,.35)!important;background:rgba(255,255,255,.07)!important}
@@ -487,13 +489,13 @@ body.tablet .time{font-size:calc(min(15vw,26vh) / var(--z,1))!important;margin-t
 body.tablet .trow .tools{position:absolute;top:0;right:0}
 body.tablet .clock{padding-top:52px}
 body.tablet .clock{justify-content:center;gap:12px}
-body.tablet .mus{padding-top:14px!important}
 body.tablet.narrow .wc .t5,body.tablet.narrow .wc .wv .rtd{display:none}
-body.tablet .mus{flex:1 1 auto!important;justify-content:space-evenly!important;gap:8px!important}
-body.tablet .art{display:block;width:clamp(80px,calc(15vh / var(--z,1)),150px)}
+body.tablet .mus{flex:0 0 auto!important;justify-content:flex-start!important;gap:10px!important}
+body.tablet #spPlayer{gap:8px!important}body.tablet .mus .ctrls{padding:0!important}body.tablet .mus .mfoot{margin-top:0!important}
+body.tablet .art{display:block;width:clamp(84px,calc(14vh / var(--z,1)),124px);border-radius:10px}
 body.tablet .mus .mhead{grid-template-columns:auto minmax(0,1fr)}
 body.tablet.extra .art{display:block}
-@media(orientation:portrait){body.tablet .mus{flex:0 0 auto!important}body.tablet .clock{justify-content:flex-start}body.tablet .time{font-size:calc(min(17vw,13vh) / var(--z,1))!important}}
+@media(orientation:portrait){body.tablet .clock{justify-content:flex-start}body.tablet .time{font-size:calc(min(17vw,13vh) / var(--z,1))!important}}
 </style>
 </head>
 <body>
@@ -502,7 +504,7 @@ body.tablet.extra .art{display:block}
     <div class="trow">
       <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
       <div class="tools">
-        <span id="bat" class="bat">Version 57</span>
+        <span id="bat" class="bat">Version 58</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -855,6 +857,7 @@ function dhl_(num, wait) {
         <div class="bplr" id="bPl"></div>
       </div>
       <label class="bvol" id="bVolW"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><input type="range" id="bVol" min="0" max="100" step="1" aria-label="Lautstärke"><span id="bVolT"></span></label>
+      <button class="bout" id="bOut" type="button">Von Spotify abmelden</button>
     </div>
   </div>
   <div class="bhint">Nach rechts wischen zum Schließen</div>
@@ -1321,6 +1324,7 @@ const localMsg='Diese Seite ist als Datei auf deinem Gerät geöffnet (Adresse b
 $('spLogin').addEventListener('click',()=>{if(LOCAL){$('spErr').textContent=localMsg;$('spErr').classList.add('bad');return}login().catch(()=>toast('Anmeldung konnte nicht starten'))});
 $('spReset').addEventListener('click',()=>{cid='';store.set('sp_cid','');showSetup()});
 $('spOut').addEventListener('click',()=>{tok=null;store.set('sp_tok',null);st=null;lastId='';renderSp();showSetup()});
+{let arm=0;$('bOut').addEventListener('click',()=>{const b=$('bOut');if(Date.now()>arm){arm=Date.now()+4000;b.textContent='Nochmal tippen zum Abmelden';setTimeout(()=>{b.textContent='Von Spotify abmelden'},4000);return}arm=0;b.textContent='Von Spotify abmelden';bigClose();$('spOut').click()})}
 
 (async()=>{
   const q=new URLSearchParams(location.search);

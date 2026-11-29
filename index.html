@@ -189,6 +189,13 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .mag .r.now b{color:var(--acc)}
 .mag .more,.mag .hint{font-size:13px;color:var(--dim)}
 .mag .hint u{color:var(--ink)}
+.drow{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
+.bus{display:flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap;flex-wrap:wrap}
+.bus svg{width:18px;height:18px;stroke:var(--dim);fill:none;stroke-width:1.6;align-self:center}
+.bus .ln{background:#2a2d30;border:1px solid var(--line);border-radius:6px;padding:0 7px;font-weight:600;font-size:14px;line-height:22px}
+.bus b{font-weight:600}
+.bus .bm{color:var(--dim)}
+.bus .late{color:#ff8a6b;font-weight:600}.bus .ontime{color:var(--ok);font-size:13px}
 </style>
 </head>
 <body>
@@ -201,13 +208,13 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 10</span>
+        <span id="bat" class="bat">Version 11</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
     </div>
     <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
-    <div class="date" id="date">&nbsp;</div>
+    <div class="drow"><div class="date" id="date">&nbsp;</div><div class="bus" id="bus" role="status"></div></div>
     <div class="nx" id="nx"></div>
     <div class="scale" aria-hidden="true">
       <div id="evs"></div>
@@ -368,7 +375,7 @@ const tick=()=>{
   $('time').innerHTML=`${pad(d.getHours())}<span class="colon">:</span>${pad(d.getMinutes())}<span class="sec">${pad(d.getSeconds())}</span>`;
   if(d.getMinutes()!==lastMin){
     lastMin=d.getMinutes();
-    $('date').innerHTML=`${esc(fmtDate.format(d))} <span>· KW ${kw(d)}</span>`;
+    $('date').textContent=fmtDate.format(d);
     const f=(d.getHours()*60+d.getMinutes())/1440;
     $('fill').style.width=(f*100).toFixed(2)+'%';
     if(window.dpMinute)window.dpMinute(d);
@@ -792,6 +799,57 @@ $('nx').addEventListener('click',()=>setTab('cal'));
 $('mag').addEventListener('click',()=>setTab('cal'));
 $('mag').addEventListener('keydown',e=>{if(e.key==='Enter')setTab('cal')});
 loadCal();setInterval(loadCal,5*60e3);
+
+/* next bus Klinikum Bremen-Mitte -> Bremen Hbf (realtime via v6.db.transport.rest) */
+const TAPI='https://v6.db.transport.rest';
+const BUS={from:'Klinikum Bremen-Mitte',fromRe:/klinikum.*mitte|mitte.*klinikum/i,to:'Bremen Hbf',toRe:/bremen.*(hbf|hauptbahnhof)/i};
+let busIds=store.get('dp_bus_ids2',null),busDeps=[],busErr='',busT=null;
+async function tget(path){const r=await fetch(TAPI+path,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function busResolve(){
+  const q=s=>tget('/locations?results=8&addresses=false&poi=false&query='+encodeURIComponent(s));
+  const [a,b]=await Promise.all([q(BUS.from),q(BUS.to)]);
+  const pick=(list,re)=>(list||[]).find(x=>(x.type==='stop'||x.type==='station')&&re.test(x.name))||(list||[]).find(x=>x.type==='stop'||x.type==='station');
+  const f=pick(a,BUS.fromRe),t=pick(b,BUS.toRe);
+  if(!f||!t)throw new Error('Haltestelle nicht gefunden');
+  busIds={from:String(f.id),fromName:String(f.name),to:String(t.id),toName:String(t.name)};store.set('dp_bus_ids2',busIds);
+}
+function renderBus(){
+  const el=$('bus');const now=Date.now();
+  const list=busDeps.filter(d=>d.when-now>-30e3&&!d.cancelledHide).slice(0,2);
+  if(!list.length){el.innerHTML=busErr?`<span class="bm">Bus: ${esc(busErr)}</span>`:'<span class="bm">Bus zum Hbf wird geladen …</span>';return}
+  const d=list[0];const mins=Math.max(0,Math.round((d.when-now)/60000));
+  const dl=d.delay>=60?`<span class="late">+${Math.round(d.delay/60)}</span>`:(d.rt?'<span class="ontime">pünktlich</span>':'');
+  const nx=list[1]?`<span class="bm">dann ${hm(new Date(list[1].when))}${list[1].delay>=60?' +'+Math.round(list[1].delay/60):''}</span>`:'';
+  el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg>`+
+    `<span class="ln">${esc(d.line)}</span>`+
+    (d.cancelled?`<span class="late">fällt aus</span> <span class="bm">${hm(new Date(d.when))}</span>`:`<b>${mins<1?'jetzt':'in '+mins+' Min'}</b><span class="bm">${hm(new Date(d.when))}</span>${dl}`)+
+    `<span class="bm">→ Hbf</span>${nx}`;
+  el.title='Von '+(busIds?busIds.fromName:BUS.from)+' nach '+(busIds?busIds.toName:BUS.to);
+}
+async function loadBus(){
+  if(document.hidden)return;
+  try{
+    if(!busIds)await busResolve();
+    const j=await tget('/journeys?results=4&stopovers=false&remarks=false&tickets=false&polylines=false&from='+encodeURIComponent(busIds.from)+'&to='+encodeURIComponent(busIds.to));
+    const out=[];
+    for(const jr of (j.journeys||[])){
+      const leg=(jr.legs||[]).find(l=>!l.walking&&l.line);
+      if(!leg)continue;
+      const when=new Date(leg.departure||leg.plannedDeparture).getTime();
+      if(isNaN(when))continue;
+      out.push({when,line:String(leg.line.name||leg.line.fahrtNr||'Bus').replace(/^Bus\s*/i,''),delay:Number(leg.departureDelay)||0,rt:leg.departureDelay!=null,cancelled:!!leg.cancelled});
+    }
+    out.sort((x,y)=>x.when-y.when);
+    const seen=new Set();busDeps=out.filter(d=>{const k=d.line+d.when;if(seen.has(k))return false;seen.add(k);return true});
+    busErr=busDeps.length?'':'gerade keine Verbindung';
+  }catch(e){
+    busErr='Fahrplan gerade nicht erreichbar';
+    if(/nicht gefunden/.test(e.message)){busIds=null;store.set('dp_bus_ids2',null)}
+  }
+  renderBus();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadBus()});
+loadBus();setInterval(loadBus,60e3);setInterval(renderBus,15e3);
 
 tick();setInterval(tick,1000);
 }

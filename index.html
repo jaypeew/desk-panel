@@ -190,7 +190,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 8</span>
+        <span id="bat" class="bat">Version 9</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
@@ -302,7 +302,8 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
   <div class="card" role="dialog" aria-label="Ort fürs Wetter">
     <h2>Ort fürs Wetter <button class="ico" id="wxClose" type="button" aria-label="Schließen">×</button></h2>
     <button class="btn" id="wxGeo" type="button">Meinen Standort verwenden</button>
-    <form id="wxForm" autocomplete="off"><input id="wxQ" placeholder="Stadt, z. B. Berlin" aria-label="Stadt"><button class="btn go" type="submit">Suchen</button></form>
+    <div class="note" style="margin:0">Oder Stadt eintippen und in der Liste antippen:</div>
+    <form id="wxForm" autocomplete="off"><input id="wxQ" placeholder="Stadt, z. B. Berlin" aria-label="Stadt"><button class="btn go" type="submit">Übernehmen</button></form>
     <div class="res" id="wxRes"></div>
     <div class="stat bad" id="wxErr" role="status"></div>
   </div>
@@ -664,29 +665,39 @@ async function loadWx(){
 }
 const wxOpen=()=>{$('wxPop').hidden=false;$('wxErr').textContent='';$('wxRes').innerHTML='';setTimeout(()=>$('wxQ').focus(),50)};
 const wxClose=()=>{$('wxPop').hidden=true};
-const wxSet=l=>{loc=l;store.set('dp_loc',l);wxClose();loadWx()};
+const wxSet=l=>{loc=l;store.set('dp_loc',l);wxClose();loadWx();toast('Ort gespeichert: '+l.name)};
 $('wx').addEventListener('click',wxOpen);
 $('wxClose').addEventListener('click',wxClose);
 $('wxPop').addEventListener('click',e=>{if(e.target===$('wxPop'))wxClose()});
 $('wxGeo').addEventListener('click',()=>{
+  if(!window.isSecureContext){$('wxErr').textContent='Standort geht nur über die https-Adresse. Such stattdessen deine Stadt.';return}
   if(!navigator.geolocation){$('wxErr').textContent='Standort wird hier nicht unterstützt. Bitte Stadt suchen.';return}
   $('wxErr').textContent='';$('wxGeo').textContent='Standort wird ermittelt …';
   navigator.geolocation.getCurrentPosition(async p=>{
     const lat=p.coords.latitude.toFixed(3),lon=p.coords.longitude.toFixed(3);let name='Mein Standort';
     try{const r=await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=de');const j=await r.json();name=j.city||j.locality||name}catch(e){}
     $('wxGeo').textContent='Meinen Standort verwenden';wxSet({lat,lon,name:String(name)});
-  },err=>{$('wxGeo').textContent='Meinen Standort verwenden';$('wxErr').textContent=err.code===1?'Standort nicht erlaubt. Such stattdessen deine Stadt.':'Standort nicht gefunden. Such stattdessen deine Stadt.'},{timeout:12000,maximumAge:3600e3});
+  },err=>{$('wxGeo').textContent='Meinen Standort verwenden';$('wxErr').textContent=err.code===1?'Der Browser hat den Standort blockiert. Such stattdessen deine Stadt (oder erlaube den Standort über das Schloss-Symbol in der Adressleiste).':'Dein Gerät konnte den Standort nicht bestimmen (am PC oft so). Such stattdessen einfach deine Stadt.'},{timeout:12000,maximumAge:3600e3});
 });
-$('wxForm').addEventListener('submit',async e=>{
-  e.preventDefault();const q=$('wxQ').value.trim();if(!q)return;
-  $('wxErr').textContent='';$('wxRes').innerHTML='';
+let wxList=[],wxSeq=0,wxDeb=null;
+const wxPick=x=>wxSet({lat:Number(x.latitude).toFixed(3),lon:Number(x.longitude).toFixed(3),name:String(x.name)});
+async function wxSearch(q){
+  const my=++wxSeq;
+  if(q.length<2){$('wxRes').innerHTML='';wxList=[];return}
   try{
     const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=de&name='+encodeURIComponent(q));const j=await r.json();
-    const res=j.results||[];
-    if(!res.length){$('wxErr').textContent='Nichts gefunden. Andere Schreibweise probieren?';return}
-    $('wxRes').innerHTML=res.map((x,i)=>`<button class="btn" type="button" data-i="${i}">${esc(x.name)}<span class="wd" style="display:block;color:var(--dim);font-size:13px">${esc([x.admin1,x.country].filter(Boolean).join(', '))}</span></button>`).join('');
-    $('wxRes').onclick=ev=>{const b=ev.target.closest('[data-i]');if(!b)return;const x=res[+b.dataset.i];wxSet({lat:x.latitude.toFixed(3),lon:x.longitude.toFixed(3),name:String(x.name)})};
-  }catch(err){$('wxErr').textContent='Suche nicht erreichbar.'}
+    if(my!==wxSeq)return;
+    wxList=j.results||[];
+    $('wxErr').textContent=wxList.length?'':'Nichts gefunden. Andere Schreibweise probieren?';
+    $('wxRes').innerHTML=wxList.map((x,i)=>`<button class="btn" type="button" data-i="${i}">${esc(x.name)}<span style="display:block;color:var(--dim);font-size:13px">${esc([x.admin1,x.country].filter(Boolean).join(', '))}</span></button>`).join('');
+  }catch(err){if(my===wxSeq)$('wxErr').textContent='Suche nicht erreichbar. Internetverbindung prüfen.'}
+}
+$('wxQ').addEventListener('input',()=>{clearTimeout(wxDeb);const q=$('wxQ').value.trim();wxDeb=setTimeout(()=>wxSearch(q),300)});
+$('wxRes').addEventListener('click',ev=>{const b=ev.target.closest('[data-i]');if(b&&wxList[+b.dataset.i])wxPick(wxList[+b.dataset.i])});
+$('wxForm').addEventListener('submit',async e=>{
+  e.preventDefault();const q=$('wxQ').value.trim();if(!q)return;
+  if(!wxList.length)await wxSearch(q);
+  if(wxList.length)wxPick(wxList[0]);
 });
 loadWx();setInterval(loadWx,15*60e3);
 

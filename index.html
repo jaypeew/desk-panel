@@ -100,7 +100,7 @@ body.music .np{display:none}
 .del:hover{opacity:1;color:var(--ink)}
 .empty{color:var(--dim);font-size:15px;padding:10px 0}
 form{display:flex;gap:6px}
-#spForm,#calForm,#wxForm{flex-wrap:wrap}#spForm .btn,#calForm .btn,#wxForm .btn{flex:1 0 120px}
+#spForm,#calForm,#wxForm,#xfForm,#pinForm{flex-wrap:wrap}#spForm .btn,#calForm .btn,#wxForm .btn,#xfForm .btn,#pinForm .btn{flex:1 0 120px}
 form input{flex:1 1 200px;height:44px;border-radius:12px;border:1px solid var(--line);background:#111214;padding:0 12px;font-size:16px}
 .note{font-size:13px;color:var(--dim);margin-top:6px}
 .night{position:fixed;inset:0;pointer-events:none;background:#000;opacity:0;transition:opacity .8s}
@@ -300,7 +300,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 33</span>
+        <span id="bat" class="bat">Version 34</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -629,15 +629,25 @@ function dhl_(num, wait) {
     <button class="btn" id="devRe" type="button">Aktualisieren</button>
   </div>
 </div>
+<div class="pop" id="pinPop" hidden>
+  <div class="card" role="dialog" aria-label="Übertragung entsperren">
+    <h2>Einstellungen vom PC</h2>
+    <div class="note" style="margin:0">Gib die PIN ein, die du am PC für die Übertragung festgelegt hast.</div>
+    <form id="pinForm" autocomplete="off"><input id="pinIn" type="password" inputmode="text" placeholder="PIN" aria-label="PIN"><button class="btn go" type="submit">Übernehmen</button></form>
+    <div class="stat bad" id="pinErr" role="status"></div>
+    <button class="link" id="pinCancel" type="button">Abbrechen</button>
+  </div>
+</div>
 <div class="pop" id="xfPop" hidden>
   <div class="card" role="dialog" aria-label="Aufs Handy übertragen">
     <h2>Aufs Handy übertragen <button class="ico" id="xfClose" type="button" aria-label="Schließen">×</button></h2>
     <div class="note" style="margin:0">Scann den Code mit der Handy-Kamera. Das Handy übernimmt Skript-Link, Spotify, Wetterort und ausgeblendete Pakete.</div>
-    <div id="xfQr" class="xfqr" aria-label="QR-Code"></div>
+    <form id="xfForm" autocomplete="off"><input id="xfPin" type="password" placeholder="PIN festlegen (mind. 6 Zeichen)" aria-label="PIN für die Übertragung"><button class="btn go" type="submit">QR erzeugen</button></form>
+    <div id="xfQr" class="xfqr" aria-label="QR-Code" hidden></div>
     <label class="xfo"><input type="checkbox" id="xfSp" checked> Spotify-Anmeldung mit übertragen</label>
-    <div class="row"><button class="btn" id="xfCopy" type="button">Link kopieren</button></div>
+    <div class="row"><button class="btn" id="xfCopy" type="button" disabled>Link kopieren</button></div>
     <div class="stat" id="xfInfo"></div>
-    <div class="note" style="margin:0">Den Code nicht weitergeben: Er enthält dein Geheimwort und deine Spotify-Anmeldung.</div>
+    <div class="note" style="margin:0">Der Code ist mit deiner PIN verschlüsselt und 30 Minuten gültig. Ohne PIN nützt er niemandem.</div>
   </div>
 </div>
 <div class="night"></div>
@@ -654,21 +664,35 @@ let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');
 /* settings transfer: PC shows a QR with #setup=<base64url json>; the phone imports it (the hash is never sent to the server) */
 const b64uEnc=str=>btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64uDec=str=>new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
-{
-  const m=location.hash.match(/^#setup=([\w-]+)$/);
-  if(m){
-    try{
-      const c=JSON.parse(b64uDec(m[1]));let n=0;
-      if(typeof c.cal==='string'&&/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec(\?k=[\w-]+)?$/.test(c.cal)){store.set('dp_cal',c.cal);n++}
-      if(typeof c.sc==='string'&&/^[0-9a-f]{32}$/i.test(c.sc)){store.set('sp_cid',c.sc.toLowerCase());n++}
-      if(typeof c.sr==='string'&&c.sr.length>20&&c.sr.length<600){store.set('sp_tok',{a:'',r:c.sr,exp:0});n++}
-      if(c.loc&&isFinite(+c.loc.lat)&&isFinite(+c.loc.lon)){store.set('dp_loc',{lat:String(c.loc.lat),lon:String(c.loc.lon),name:String(c.loc.name||'Ort').slice(0,60)});store.set('dp_loc_v10',true);n++}
-      if(c.pd&&typeof c.pd==='object'){const cur=store.get('dp_pk_done',{});for(const k in c.pd)if(typeof k==='string'&&k.length<120)cur[k]=Number(c.pd[k])||Date.now();store.set('dp_pk_done',cur)}
-      setTimeout(()=>toast(n?'Einstellungen vom PC übernommen':'Übertragung war leer'),700);
-    }catch(e){setTimeout(()=>toast('Übertragung fehlgeschlagen'),700)}
-    history.replaceState(null,'',location.pathname+location.search);
-  }
+const bytesToB64u=u8=>btoa(String.fromCharCode(...u8)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64uToBytes=str=>Uint8Array.from(atob(str.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function pinKey(pin,salt){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
+async function sealSetup(obj,pin){
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await pinKey(pin,salt),new TextEncoder().encode(JSON.stringify(obj))));
+  return bytesToB64u(salt)+'.'+bytesToB64u(iv)+'.'+bytesToB64u(ct);
+}
+async function openSetup(blob,pin){
+  const [s1,i1,c1]=blob.split('.');
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64uToBytes(i1)},await pinKey(pin,b64uToBytes(s1)),b64uToBytes(c1));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function applySetup(c){
+  let n=0;
+  if(c.t&&Date.now()-c.t>30*60e3)throw new Error('alt');
+  if(typeof c.cal==='string'&&/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec(\?k=[\w-]+)?$/.test(c.cal)){store.set('dp_cal',c.cal);n++}
+  if(typeof c.sc==='string'&&/^[0-9a-f]{32}$/i.test(c.sc)){store.set('sp_cid',c.sc.toLowerCase());n++}
+  if(typeof c.sr==='string'&&c.sr.length>20&&c.sr.length<600){store.set('sp_tok',{a:'',r:c.sr,exp:0});n++}
+  if(c.loc&&isFinite(+c.loc.lat)&&isFinite(+c.loc.lon)){store.set('dp_loc',{lat:String(c.loc.lat),lon:String(c.loc.lon),name:String(c.loc.name||'Ort').slice(0,60)});store.set('dp_loc_v10',true);n++}
+  if(c.pd&&typeof c.pd==='object'){const cur=store.get('dp_pk_done',{});for(const k in c.pd)if(k.length<120)cur[k]=Number(c.pd[k])||Date.now();store.set('dp_pk_done',cur)}
+  return n;
+}
+const pendingSetup=(location.hash.match(/^#s2=([\w.-]+)$/)||[])[1]||'';
+if(location.hash.startsWith('#s2=')||location.hash.startsWith('#setup='))history.replaceState(null,'',location.pathname+location.search);
+
 
 /* clock + day scale */
 const kw=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
@@ -1045,16 +1069,6 @@ $('wxForm').addEventListener('submit',async e=>{
 });
 loadWx();setInterval(loadWx,15*60e3);
 
-/* one-tap setup: ?skript=<web-app-url> and/or ?spotify=<client id> in the page address */
-{
-  const qp=new URLSearchParams(location.search);let changed=false;
-  const sk=(qp.get('skript')||'').replace(/[\s\u200B-\u200D\uFEFF]/g,'');
-  if(/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec(\?k=[\w-]+)?$/.test(sk)){store.set('dp_cal',sk);changed=true}
-  const sp=(qp.get('spotify')||'').replace(/[^0-9a-z]/gi,'');
-  if(sp.length===32){store.set('sp_cid',sp.toLowerCase());changed=true}
-  if(qp.has('skript')||qp.has('spotify')){qp.delete('skript');qp.delete('spotify');const rest=qp.toString();history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash)}
-  if(changed)setTimeout(()=>toast('Einstellungen übernommen'),600);
-}
 /* google calendar via apps script link */
 let calUrl=store.get('dp_cal','');
 let evs=[],calDay=new Date().toDateString();
@@ -1333,31 +1347,56 @@ async function loadPak(){
 }
 loadPak();setInterval(loadPak,10*60e3);
 
-/* transfer dialog */
-function xferLink(){
-  const c={};
+/* transfer dialog (encrypted with a PIN) */
+function xferData(){
+  const c={t:Date.now()};
   const cal=store.get('dp_cal','');if(cal)c.cal=cal;
   const sc=store.get('sp_cid','');if(sc)c.sc=sc;
   const t=store.get('sp_tok',null);if($('xfSp').checked&&t&&t.r)c.sr=t.r;
   const l=store.get('dp_loc',null);if(l)c.loc=l;
   const pd=store.get('dp_pk_done',{});if(Object.keys(pd).length)c.pd=pd;
-  return {url:location.origin+location.pathname+'#setup='+b64uEnc(JSON.stringify(c)),c};
+  return c;
 }
-function xferShow(){
-  const {url,c}=xferLink();
+let xfUrl='';
+function xferInfo(){
+  const c=xferData();
   const parts=[c.cal?'Skript-Link':'',c.sc?'Spotify':'',c.loc?'Wetterort':''].filter(Boolean);
   $('xfInfo').textContent=parts.length?'Enthält: '+parts.join(', ')+(c.sc&&!c.sr?' (ohne Anmeldung, am Handy einmal anmelden)':''):'Noch nichts eingerichtet, das übertragen werden kann.';
-  try{
-    if(typeof qrcode!=='function')throw new Error('noqr');
-    const q=qrcode(0,'L');q.addData(url);q.make();
-    $('xfQr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});
-  }catch(e){$('xfQr').innerHTML='';$('xfInfo').textContent+=' QR-Code konnte nicht erzeugt werden, nimm „Link kopieren“.'}
 }
-$('xferBtn').addEventListener('click',()=>{$('xfPop').hidden=false;xferShow()});
-$('xfClose').addEventListener('click',()=>{$('xfPop').hidden=true});
-$('xfPop').addEventListener('click',e=>{if(e.target===$('xfPop'))$('xfPop').hidden=true});
-$('xfSp').addEventListener('change',xferShow);
-$('xfCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(xferLink().url);toast('Link kopiert')}catch(e){toast('Kopieren ging nicht')}});
+function xferReset(){xfUrl='';$('xfQr').hidden=true;$('xfQr').innerHTML='';$('xfCopy').disabled=true;xferInfo()}
+$('xfForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const pin=$('xfPin').value;
+  if(pin.length<6){$('xfInfo').textContent='Die PIN braucht mindestens 6 Zeichen.';return}
+  try{
+    const blob=await sealSetup(xferData(),pin);
+    xfUrl=location.origin+location.pathname+'#s2='+blob;
+    if(typeof qrcode!=='function')throw new Error('noqr');
+    const q=qrcode(0,'L');q.addData(xfUrl);q.make();
+    $('xfQr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});$('xfQr').hidden=false;$('xfCopy').disabled=false;
+    xferInfo();$('xfInfo').textContent+=' · PIN merken, das Handy fragt danach.';
+  }catch(err){$('xfCopy').disabled=!xfUrl;$('xfInfo').textContent=xfUrl?'QR-Code ging nicht, nimm „Link kopieren“.':'Verschlüsseln ging nicht.'}
+});
+$('xferBtn').addEventListener('click',()=>{$('xfPop').hidden=false;$('xfPin').value='';xferReset();setTimeout(()=>$('xfPin').focus(),50)});
+$('xfClose').addEventListener('click',()=>{$('xfPop').hidden=true;xferReset()});
+$('xfPop').addEventListener('click',e=>{if(e.target===$('xfPop')){$('xfPop').hidden=true;xferReset()}});
+$('xfSp').addEventListener('change',xferReset);
+$('xfPin').addEventListener('input',()=>{if(xfUrl)xferReset()});
+$('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await navigator.clipboard.writeText(xfUrl);toast('Link kopiert')}catch(e){toast('Kopieren ging nicht')}});
+/* phone side: ask for the PIN */
+if(pendingSetup){
+  $('pinPop').hidden=false;setTimeout(()=>$('pinIn').focus(),100);
+  $('pinForm').addEventListener('submit',async e=>{
+    e.preventDefault();$('pinErr').textContent='';
+    try{
+      const c=await openSetup(pendingSetup,$('pinIn').value);
+      const n=applySetup(c);
+      $('pinPop').hidden=true;toast(n?'Einstellungen übernommen':'Übertragung war leer');
+      setTimeout(()=>location.reload(),900);
+    }catch(err){$('pinErr').textContent=err&&err.message==='alt'?'Dieser Code ist älter als 30 Minuten. Erzeug am PC einen neuen.':'PIN falsch. Versuch es nochmal.'}
+  });
+  $('pinCancel').addEventListener('click',()=>{$('pinPop').hidden=true});
+}
 
 tick();setInterval(tick,1000);
 }

@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#121314">
 <title>Handy Desk Panel</title>
@@ -346,7 +347,7 @@ body.nm .drop{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 40</span>
+        <span id="bat" class="bat">Version 41</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -762,7 +763,7 @@ const tick=()=>{
 };
 
 /* battery */
-if(navigator.getBattery){navigator.getBattery().then(b=>{const u=()=>{$('bat').textContent=`Akku ${Math.round(b.level*100)} %${b.charging?' · lädt':''}`};u();b.addEventListener('levelchange',u);b.addEventListener('chargingchange',u)}).catch(()=>{})}
+if(navigator.getBattery){navigator.getBattery().then(b=>{const u=()=>{$('bat').textContent=`Akku ${Math.round(b.level*100)} %${b.charging?' · lädt':''} · V41`};u();b.addEventListener('levelchange',u);b.addEventListener('chargingchange',u)}).catch(()=>{})}
 
 /* night mode, fullscreen, keep awake */
 /* night mode: automatic 22:00-07:00, a manual tap overrides until the next switch time */
@@ -1403,7 +1404,7 @@ function pakStat(){
   e.classList.remove('bad');
   if(paks===null){e.textContent='Pakete: wird geprüft …';return}
   const open=paks.filter(p=>p.status!=='Zugestellt').length,rel=paks.filter(p=>pakWhen(p)).length;
-  e.textContent=`Pakete: ${rel?rel+' für heute/morgen/abholbereit':'heute und morgen keins'} · ${open} unterwegs · geprüft ${hm(t)}`;
+  e.textContent=`Pakete: ${rel?rel+' für heute/morgen/abholbereit':'heute und morgen keins'} · ${open} unterwegs · geprüft ${hm(t)} · Panel V41`;
 }
 function renderPak(){
   pakStat();

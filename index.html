@@ -40,7 +40,7 @@ a.ico{color:inherit;text-decoration:none}
 .scale{position:relative;height:46px;margin-top:4px}
 .ticks{position:absolute;inset:0 0 18px 0;display:flex;justify-content:space-between;align-items:flex-end}
 .ticks i{width:1px;height:8px;background:#4a4e52}.ticks i.h{height:16px;background:#7a7e82}
-.lbl{position:absolute;bottom:0;left:0;right:0;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.lbl{position:absolute;bottom:0;left:0;right:0;height:18px;line-height:18px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
 .lbl b{position:absolute;font-weight:400;transform:translateX(-50%)}
 .lbl b:first-child{transform:none}.lbl b:last-child{transform:translateX(-100%)}
 .fill{position:absolute;left:0;top:0;bottom:18px;background:linear-gradient(90deg,transparent,rgba(255,90,20,.12));border-right:2px solid var(--acc)}
@@ -154,7 +154,8 @@ body.nm{filter:brightness(.55)}
 .wx:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 .wx svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .wx .tmp{font-size:clamp(24px,6.5vh,32px);font-weight:500;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.wtx{display:flex;flex-direction:column;line-height:1.3}
+.wtx{display:flex;flex-direction:column;line-height:1.3;min-width:0;overflow:hidden}
+.wx{min-width:0;flex:1 1 auto}.wx .wd{overflow:hidden;text-overflow:ellipsis}
 .wx .wd{font-size:14px;color:var(--dim);white-space:nowrap}
 .bat{font-size:13px;color:var(--dim);white-space:nowrap;align-self:center;margin-right:4px}
 @media(max-width:520px){.bat{display:none}}
@@ -178,6 +179,16 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .ag .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
 .ag li.past{opacity:.45}.ag li.now .tm{color:var(--acc)}
 .ag .empty{display:block;color:var(--dim)}
+#nx{display:none}
+.np{display:none!important}
+.clock>*{flex:none}
+.mag{display:flex;flex-direction:column;gap:3px;font-size:15px;cursor:pointer;min-height:1.4em}
+.mag .r{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px;align-items:baseline}
+.mag .r b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--dim);min-width:3.2em;white-space:nowrap}
+.mag .r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mag .r.now b{color:var(--acc)}
+.mag .more,.mag .hint{font-size:13px;color:var(--dim)}
+.mag .hint u{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -190,7 +201,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 9</span>
+        <span id="bat" class="bat">Version 10</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
@@ -204,6 +215,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
       <div class="ticks" id="ticks"></div>
       <div class="lbl" id="lbl"></div>
     </div>
+    <div class="mag" id="mag" role="button" tabindex="0" aria-label="Termine öffnen"></div>
     <div class="np" id="np">
       <div class="disc" aria-hidden="true"></div>
       <div class="meta"><span class="tr" id="npT">Spotify</span><span class="ar" id="npA">Tippe auf Musik zum Verbinden</span></div>
@@ -216,9 +228,9 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 
   <aside class="side">
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" id="tabF" aria-selected="true">Fokus</button>
+      <button class="tab" role="tab" id="tabM" aria-selected="true">Musik</button>
       <button class="tab" role="tab" id="tabC" aria-selected="false">Termine</button>
-      <button class="tab" role="tab" id="tabM" aria-selected="false">Musik</button>
+      <button class="tab" role="tab" id="tabF" aria-selected="false">Fokus</button>
     </div>
     <div class="card mus" id="vMusic">
       <div class="setup" id="spSetup">
@@ -437,7 +449,8 @@ $('fsBtn').addEventListener('click',async()=>{
 /* tabs */
 const TABS={focus:'tabF',cal:'tabC',music:'tabM'};
 const setTab=t=>{if(t===true)t='music';if(!TABS[t])t='focus';document.body.classList.toggle('music',t==='music');document.body.classList.toggle('showcal',t==='cal');for(const k in TABS)$(TABS[k]).setAttribute('aria-selected',k===t);store.set('dp_tab',t)};
-setTab(store.get('dp_tab','focus'));
+if(!store.get('dp_v10',false)){store.set('dp_tab','music');store.set('dp_v10',true)}
+setTab(store.get('dp_tab','music'));
 $('tabF').addEventListener('click',()=>setTab('focus'));
 $('tabC').addEventListener('click',()=>setTab('cal'));
 $('tabM').addEventListener('click',()=>setTab('music'));
@@ -649,6 +662,7 @@ const ICONS={
   storm:CLOUDUP+'<path d="M12.5 14l-2 4h3l-2 4"/>'
 };
 let loc=store.get('dp_loc',null);
+if(!store.get('dp_loc_v10',false)){loc={lat:'53.079',lon:'8.807',name:'Bremen'};store.set('dp_loc',loc);store.set('dp_loc_v10',true)}
 const wxRender=(t,desc,minmax,icon)=>{$('wxT').textContent=t;$('wxD').textContent=desc;$('wxM').textContent=minmax||'';$('wxI').innerHTML=ICONS[icon]||ICONS.cloud};
 async function loadWx(){
   if(!loc){wxRender('--°','Ort fürs Wetter festlegen','', 'cloud');return}
@@ -711,7 +725,7 @@ const dayBounds=()=>{const a=new Date();a.setHours(0,0,0,0);const b=new Date(a);
 function calShow(){
   const has=!!calUrl;
   $('calSetup').hidden=has;$('ag').hidden=!has;$('calFoot').hidden=!has;
-  if(!has){$('nx').innerHTML='';$('evs').innerHTML='';$('calN').textContent=''}
+  if(!has){$('nx').innerHTML='';$('evs').innerHTML='';$('calN').textContent='';$('mag').innerHTML='<div class="hint">Termine: <u>Google-Kalender verbinden</u></div>'}
 }
 function renderCal(){
   if(!calUrl)return;
@@ -739,6 +753,13 @@ function renderCal(){
   if(nxt)h+=(h?' · danach ':'')+`${cur?'':'Als Nächstes '}<b>${hm(nxt.s)} ${esc(nxt.title)}</b>${cur?'':' · in '+dur(nxt.s-now)}`;
   if(!h)h=today.length?'Heute keine weiteren Termine':'Heute keine Termine';
   $('nx').innerHTML=h;
+  const upcoming=all.concat(timed.filter(e=>e.e>now));
+  const maxR=window.innerHeight<430&&window.innerWidth>window.innerHeight?2:3;
+  const show=upcoming.slice(0,maxR);
+  $('mag').innerHTML=show.length?show.map(e=>{
+    const c=!e.allDay&&e.s<=now;
+    return `<div class="r${c?' now':''}"><b>${e.allDay?'Ganzt.':c?'Jetzt':hm(e.s)}</b><span>${esc(e.title)}</span></div>`;
+  }).join('')+(upcoming.length>maxR?`<div class="more">+ ${upcoming.length-maxR} weitere</div>`:''):`<div class="more">${today.length?'Heute keine weiteren Termine':'Heute keine Termine'}</div>`;
 }
 async function loadCal(){
   calShow();if(!calUrl)return;
@@ -768,6 +789,8 @@ $('calForm').addEventListener('submit',e=>{
 });
 $('calReset').addEventListener('click',()=>{calUrl='';store.set('dp_cal','');evs=[];$('calUrl').value='';loadCal()});
 $('nx').addEventListener('click',()=>setTab('cal'));
+$('mag').addEventListener('click',()=>setTab('cal'));
+$('mag').addEventListener('keydown',e=>{if(e.key==='Enter')setTab('cal')});
 loadCal();setInterval(loadCal,5*60e3);
 
 tick();setInterval(tick,1000);

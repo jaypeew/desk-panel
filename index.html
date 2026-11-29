@@ -438,19 +438,6 @@ body.nm .sbig{filter:brightness(.5)}
 }
 .now>.rn{cursor:pointer}
 .rnh .rdr{margin-left:auto;font-size:11px;font-weight:500;color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:1px 7px;white-space:nowrap;flex:0 0 auto}
-.rdrv{position:fixed;inset:0;z-index:16;background:#0d1119;color:#f2f4f7;display:flex;flex-direction:column}
-.rdrv[hidden]{display:none}
-.rdrh{display:flex;align-items:center;gap:10px;padding:8px 12px;flex-wrap:wrap}
-.rdrh h2{margin:0;font-size:17px;font-weight:600}
-.rdrh .tt{font-variant-numeric:tabular-nums;color:#9fb3c8;font-size:14px}
-.rdrh .fc{font-size:14px;color:#cfe3ff;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rdrh button{height:38px;min-width:38px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#1c212d;color:#fff;font:inherit;padding:0 12px;cursor:pointer}
-.rdrh button.on{background:#2c5d9e}
-.rdrm{flex:1;min-height:0;background:#111}
-.rdrm .leaflet-control-attribution{font-size:10px;background:rgba(0,0,0,.55)!important;color:#aab}
-.rdrm .leaflet-control-attribution a{color:#cde}
-.rdrs{font-size:12px;color:#ffb3b3;padding:0 12px 6px}
-body.nm .rdrv{filter:brightness(.55)}
 .idle{position:fixed;inset:0;z-index:40;background:#000;cursor:none;opacity:1;transition:opacity .8s}
 .idle[hidden]{display:block!important;opacity:0;pointer-events:none}
 .iwrap{position:absolute;left:8vw;top:12vh;transition:left 4s ease-in-out,top 4s ease-in-out;color:#7d828a}
@@ -476,7 +463,7 @@ body.nm .it{color:#4d5157}body.nm .id{color:#3c4045}body.nm .ii{color:#33363a}
     <div class="trow">
       <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
       <div class="tools">
-        <span id="bat" class="bat">Version 51</span>
+        <span id="bat" class="bat">Version 52</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -491,7 +478,7 @@ body.nm .it{color:#4d5157}body.nm .id{color:#3c4045}body.nm .ii{color:#33363a}
       </button>
 
       <div class="rn">
-        <div class="rnh"><svg viewBox="0 0 24 24" id="rnI" aria-hidden="true"></svg><b id="rnH"></b><span class="rdr" id="rdrBtn">Radar</span></div>
+        <div class="rnh"><svg viewBox="0 0 24 24" id="rnI" aria-hidden="true"></svg><b id="rnH"></b><span class="rdr" id="rdrBtn">Radar ↗</span></div>
         <div class="rns" id="rnS"></div>
         <div class="rnb" id="rnB" aria-hidden="true"></div>
         <div class="rnl" id="rnL"></div>
@@ -831,11 +818,6 @@ function dhl_(num, wait) {
     </div>
   </div>
   <div class="bhint">Nach rechts wischen zum Schließen</div>
-</div>
-<div class="rdrv" id="rdr" hidden role="dialog" aria-label="Regenradar">
-  <div class="rdrh"><h2>Regenradar</h2><span class="tt" id="rdrT"></span><span class="fc" id="rdrF"></span><button type="button" id="rdrPlay" title="Letzte 2 Stunden abspielen">▶ 2 Std</button><button type="button" id="rdrX" aria-label="Schließen">×</button></div>
-  <div class="rdrs" id="rdrE" hidden></div>
-  <div class="rdrm" id="rdrM"></div>
 </div>
 <div class="idle" id="idle" hidden aria-label="Standby, tippen zum Aufwecken">
   <div class="iwrap" id="iwrap">
@@ -1203,7 +1185,7 @@ $('mT').addEventListener('click',bigOpen);
 /* swipe detection */
 {
   let sx=0,sy=0,t0=0,ok=false;
-  const skip=el=>el&&el.closest&&el.closest('input,.ptrack,.pop,.devl,textarea,.bplr,.rdrv');
+  const skip=el=>el&&el.closest&&el.closest('input,.ptrack,.pop,.devl,textarea,.bplr');
   document.addEventListener('touchstart',e=>{const t=e.touches[0];ok=e.touches.length===1&&!skip(e.target);sx=t.clientX;sy=t.clientY;t0=Date.now()},{passive:true});
   document.addEventListener('touchend',e=>{
     if(!ok)return;const t=e.changedTouches[0];const dx=t.clientX-sx,dy=t.clientY-sy;
@@ -1616,76 +1598,17 @@ $('walkClose').addEventListener('click',()=>{$('walkPop').hidden=true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadBus()});
 loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
 
-/* rain radar: DWD radar (WMS, 1 km, Germany) for "now", RainViewer for the last 2 hours. Leaflet is loaded only when opened. */
+/* rain radar: opens WetterOnline's RegenRadar for the weather location */
 {
-  const LJS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',LCSS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-  let L_=null,map=null,dwd=null,rv=null,rvFrames=[],rvHost='',playT=0,dwdOk=0,dwdErr=0,mk=null;
-  const loadLeaflet=()=>L_?Promise.resolve(L_):new Promise((res,rej)=>{
-    const c=document.createElement('link');c.rel='stylesheet';c.href=LCSS;c.integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';c.crossOrigin='';document.head.appendChild(c);
-    const s=document.createElement('script');s.src=LJS;s.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';s.crossOrigin='';
-    s.onload=()=>{L_=window.L;res(L_)};s.onerror=()=>rej(new Error('Karte konnte nicht geladen werden'));document.head.appendChild(s);
-  });
-  const err=m=>{$('rdrE').textContent=m||'';$('rdrE').hidden=!m};
-  const tLabel=d=>$('rdrT').textContent=d?hm(d)+' Uhr':'';
-  function stop(){clearInterval(playT);playT=0;$('rdrPlay').classList.remove('on');$('rdrPlay').textContent='▶ 2 Std'}
-  function showNow(){
-    stop();
-    if(rv){map.removeLayer(rv);rv=null}
-    if(dwd&&!map.hasLayer(dwd))dwd.addTo(map);
-    $('rdrT').textContent='aktuell';
-  }
-  function rvLayer(f){
-    return L_.tileLayer(rvHost+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:.8,maxNativeZoom:7,maxZoom:12,zIndex:5,attribution:'<a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>'});
-  }
-  async function rvLoad(){
-    const r=await fetch('https://api.rainviewer.com/public/weather-maps.json');if(!r.ok)throw new Error('RainViewer: Code '+r.status);
-    const j=await r.json();rvHost=j.host||'https://tilecache.rainviewer.com';rvFrames=((j.radar&&j.radar.past)||[]).filter(f=>f&&f.path);
-    if(!rvFrames.length)throw new Error('Keine Radarbilder');
-  }
-  async function play(){
-    if(playT){showNow();return}
-    try{if(!rvFrames.length)await rvLoad()}catch(e){err('Verlauf gerade nicht verfügbar');return}
-    err('');
-    const layers=rvFrames.map(rvLayer);let i=0;
-    if(dwd&&map.hasLayer(dwd))map.removeLayer(dwd);
-    $('rdrPlay').classList.add('on');$('rdrPlay').textContent='■ Jetzt';
-    const step=()=>{
-      if(rv)map.removeLayer(rv);
-      rv=layers[i].addTo(map);tLabel(new Date(rvFrames[i].time*1000));
-      i++;if(i>=layers.length){clearInterval(playT);playT=setTimeout(showNow,2500)}
-    };
-    step();playT=setInterval(step,700);
-  }
-  async function open(){
-    $('rdr').hidden=false;err('');
-    $('rdrF').textContent=$('rnH').textContent||'';
-    try{await loadLeaflet()}catch(e){err(e.message);return}
-    const c=[+(loc&&loc.lat)||53.079,+(loc&&loc.lon)||8.807];
-    if(!map){
-      map=L_.map('rdrM',{zoomControl:false,attributionControl:true}).setView(c,9);
-      L_.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:12,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'}).addTo(map);
-      dwd=L_.tileLayer.wms('https://maps.dwd.de/geoserver/dwd/wms',{layers:'dwd:Niederschlagsradar',format:'image/png',transparent:true,version:'1.3.0',opacity:.75,zIndex:5,attribution:'Radar: <a href="https://www.dwd.de/" target="_blank" rel="noopener">Deutscher Wetterdienst</a>'});
-      dwd.on('tileload',()=>{dwdOk++});
-      dwd.on('tileerror',()=>{dwdErr++;if(dwdErr>=4&&!dwdOk&&!playT){map.removeLayer(dwd);dwd=null;err('');rvLoad().then(()=>{rv=rvLayer(rvFrames[rvFrames.length-1]).addTo(map);tLabel(new Date(rvFrames[rvFrames.length-1].time*1000))}).catch(()=>err('Radar gerade nicht erreichbar'))}});
-      map.createPane('lbl');map.getPane('lbl').style.zIndex=350;map.getPane('lbl').style.pointerEvents='none';
-      L_.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:12,pane:'lbl'}).addTo(map);
-      L_.control.zoom({position:'bottomright'}).addTo(map);
-    }else{map.invalidateSize();map.setView(c,map.getZoom())}
-    if(mk)map.removeLayer(mk);
-    mk=L_.circleMarker(c,{radius:7,color:'#fff',weight:2,fillColor:'#ff9f43',fillOpacity:1}).addTo(map).bindTooltip(String((loc&&loc.name)||'Hier'));
-    rvFrames=[];
-    if(dwd)showNow();else{stop();rvLoad().then(()=>{if(rv)map.removeLayer(rv);rv=rvLayer(rvFrames[rvFrames.length-1]).addTo(map);tLabel(new Date(rvFrames[rvFrames.length-1].time*1000))}).catch(()=>err('Radar gerade nicht erreichbar'))}
-    if(dwd)dwd.setParams({_:Math.floor(Date.now()/300e3)});
-  }
-  function close(){stop();$('rdr').hidden=true}
-  document.querySelector('.now>.rn').addEventListener('click',e=>{e.stopPropagation();open()});
-  $('rdrX').addEventListener('click',close);
-  $('rdrPlay').addEventListener('click',play);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rdr').hidden)close()});
-  setInterval(()=>{if(!$('rdr').hidden&&!playT&&dwd){dwd.setParams({_:Math.floor(Date.now()/300e3)})}},60e3);
-  window.dpRadar=open;
+  const slug=n=>String(n||'').split(/[-,\s]/)[0].toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');
+  const radarUrl=()=>{
+    const la=+(loc&&loc.lat),lo=+(loc&&loc.lon);
+    const near=!isFinite(la)||Math.abs(la-53.08)<0.15&&Math.abs(lo-8.8)<0.25;
+    const s=near?'bremen':slug(loc&&loc.name);
+    return 'https://www.wetteronline.de/regenradar/'+(s||'bremen');
+  };
+  document.querySelector('.now>.rn').addEventListener('click',e=>{e.stopPropagation();window.open(radarUrl(),'_blank','noopener')});
 }
-
 /* way to work / Hochschule: card appears ~1 h before a calendar entry with "Arbeit" or "Hochschule".
    Arbeit: board to Hbf + tram 5 to Arbeit-Haltestelle. Hochschule: Transitous route planner to HSB-Haltestelle (HSB) */
 {

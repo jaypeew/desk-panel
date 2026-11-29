@@ -554,6 +554,8 @@ body.tablet .blk>.hd .tgl svg{width:16px;height:16px;fill:none;stroke:currentCol
 body.tablet .blk>.hd .tgl:active{background:rgba(255,255,255,.15)}
 .smc{--c:#7f8cff;--c2:#b0b7ff}
 body.minical #scal{display:none!important}
+body.tablet.rt1 .art{width:72px!important}body.tablet.rt1 #spPlayer{gap:4px!important}body.tablet.rt1 .wkl .wc:nth-child(n+3){display:none}body.tablet.rt1 .side{gap:10px}
+body.tablet.rt2 .art{display:none!important}body.tablet.rt2 .mus .c{width:44px!important;height:44px!important}body.tablet.rt2 .mus .c.big{width:56px!important;height:56px!important}body.tablet.rt2 .wkl .wc:nth-child(n+2){display:none}body.tablet.rt2 .mus .mfoot{display:none}
 .mcw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start}
 .mcg{display:grid;grid-template-columns:repeat(7,26px);row-gap:1px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
 .mcg .wd{font-size:10px;color:var(--dim);font-weight:700;padding-bottom:2px}
@@ -598,11 +600,21 @@ body.minical #scal{display:none!important}
 .dr .bar i{display:block;height:100%;border-radius:2px}
 .drm{font-size:13px;color:var(--dim);padding:4px 0}
 @media(max-height:430px) and (min-aspect-ratio:1/1){.now>.wi{padding-top:18px}.now .nwt{top:5px;right:5px;width:26px;height:26px}.dr{padding:4px 9px}.dr .dt b{font-size:18px}.drv{gap:5px}.dr .dv{font-size:11px}.dr .bar{display:none}.dr .dt small{display:inline;margin-left:6px}.dr .dt{grid-row:1/3;display:flex;align-items:baseline}.drh{font-size:11px}}
+
+/* ===== Tabs replaced by the small (i) button; the separate calendar boxes are gone ===== */
+.side>.tabs{display:none!important}
+#scal{display:none!important}
+.ih{font-size:.7em;font-weight:500;color:var(--dim)}
+.sbar{display:flex;justify-content:flex-end;margin-bottom:-4px}
+.sib{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;color:rgba(255,255,255,.75);padding:0}
+.sib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.sib[aria-pressed=true]{background:#f2f3f5;color:#0d1016;border-color:#f2f3f5}
+@media(max-height:430px) and (min-aspect-ratio:1/1){.sib{width:26px;height:26px}.sib svg{width:15px;height:15px}.sbar{margin-bottom:-6px}}
 /* ===== Tablets: scale the whole panel up and let the cards fill the screen ===== */
 body.tablet .time{font-size:calc(min(15vw,26vh) / var(--z,1))!important;margin-top:-.04em}
 body.tablet .trow .tools{position:absolute;top:0;right:0}
 body.tablet .clock{padding-top:52px}
-body.tablet .clock{justify-content:center;gap:12px}
+body.tablet .clock{justify-content:flex-start;gap:12px}body.tablet .side{gap:12px}body.tablet .now,body.tablet .mus{box-sizing:border-box}
 body.tablet.narrow .wc .t5,body.tablet.narrow .wc .wv .rtd{display:none}
 body.tablet .mus{flex:0 0 auto!important;justify-content:flex-start!important;gap:10px!important}
 body.tablet #spPlayer{gap:8px!important}body.tablet .mus .ctrls{padding:0!important}body.tablet .mus .mfoot{margin-top:0!important}
@@ -618,7 +630,7 @@ body.tablet.extra .art{display:block}
     <div class="trow">
       <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
       <div class="tools">
-        <span id="bat" class="bat">Version 65</span>
+        <span id="bat" class="bat">Version 68</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -663,6 +675,7 @@ body.tablet.extra .art{display:block}
   </section>
 
   <aside class="side">
+    <div class="sbar"><button class="sib" id="infoBtn" type="button" aria-pressed="false" title="Info: Termine, Pakete &amp; Einstellungen" aria-label="Info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".7" fill="currentColor"/></svg></button></div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tabM" aria-selected="true">Musik</button>
       <button class="tab" role="tab" id="tabC" aria-selected="false">Termine</button>
@@ -709,7 +722,7 @@ body.tablet.extra .art{display:block}
       </div>
     </div>
     <div class="card calv" id="vCal">
-      <h2>Heute <span id="calN"></span></h2>
+      <h2><span>Info <span class="ih">· Termine heute</span></span> <span id="calN"></span></h2>
       <div class="setup" id="calSetup" hidden>
         <ol class="steps">
           <li>Öffne <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> (neues Projekt).</li>
@@ -1191,6 +1204,9 @@ if(!store.get('dp_v10',false)){store.set('dp_tab','music');store.set('dp_v10',tr
 setTab(store.get('dp_tab','music'));
 $('tabC').addEventListener('click',()=>setTab('cal'));
 $('tabM').addEventListener('click',()=>setTab('music'));
+$('infoBtn').addEventListener('click',()=>setTab(document.body.classList.contains('showcal')?'music':'cal'));
+new MutationObserver(()=>$('infoBtn').setAttribute('aria-pressed',String(document.body.classList.contains('showcal')))).observe(document.body,{attributes:true,attributeFilter:['class']});
+$('infoBtn').setAttribute('aria-pressed',String(document.body.classList.contains('showcal')));
 $('np').addEventListener('click',e=>{if(!e.target.closest('a'))setTab(true)});
 $('np').style.cursor='pointer';
 
@@ -2538,6 +2554,42 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
   $('drTg').addEventListener('click',e=>{e.stopPropagation();flip(false)});
   setInterval(()=>{if(on&&!document.hidden)load(false)},60e3);
   apply();
+}
+
+/* tablet / PC landscape: line the boxes up – Spotify starts level with the weather box, and both are equally tall,
+   so the boxes underneath (calendar/bus vs. work/packages) start on the same line too */
+{
+  const side=document.querySelector('.side'),now=$('now'),mus=$('vMusic');
+  let raf=0;
+  const colSlack=col=>{let used=0;for(const k of col.children)if(k.offsetParent!==null&&getComputedStyle(k).position!=='absolute')used=Math.max(used,k.offsetTop+k.offsetHeight);const cs=getComputedStyle(col);return col.clientHeight-(used-col.offsetTop)-parseFloat(cs.paddingBottom||0)};
+  const clock=document.querySelector('.clock'),t=$('time');
+  const over=()=>side.scrollHeight-side.clientHeight;
+  function align(){
+    raf=0;
+    const B=document.body.classList;
+    const on=B.contains('tablet')&&innerWidth>innerHeight&&B.contains('music');
+    mus.style.marginTop='';now.style.minHeight='';mus.style.minHeight='';B.remove('rt1','rt2');
+    if(!on)return;
+    const z=parseFloat($('app').style.zoom)||1;
+    const dy=(now.getBoundingClientRect().top-mus.getBoundingClientRect().top)/z;
+    if(dy<=2)return;
+    /* the left side stays as it is: Spotify moves down to the height of the weather box (tabs stay at the top);
+       if the right column then no longer fits, it gets more compact step by step */
+    mus.style.marginTop=Math.round(dy)+'px';
+    for(const c of ['rt1','rt2']){if(over()<=1)break;B.add(c)}
+    if(over()>1)mus.style.marginTop=Math.max(0,Math.round(dy-over()))+'px';
+    /* first boxes equally tall, if there is room, so the next row lines up too */
+    const hn=now.offsetHeight,hm_=mus.offsetHeight,d=Math.abs(hn-hm_);
+    if(d>2){
+      if(hn<hm_){if(clock.scrollHeight-clock.clientHeight+d<=0)now.style.minHeight=hm_+'px'}
+      else{mus.style.minHeight=hn+'px';if(over()>1)mus.style.minHeight=''}
+    }
+  }
+  const req=()=>{if(!raf)raf=requestAnimationFrame(align)};
+  addEventListener('resize',req);
+  new MutationObserver(req).observe(document.body,{attributes:true,attributeFilter:['class']});
+  new ResizeObserver(req).observe(document.querySelector('.clock'));
+  setInterval(req,5e3);setTimeout(req,800);
 }
 
 /* display protection: shift the whole panel a few pixels every 3 minutes (prevents OLED burn-in) */

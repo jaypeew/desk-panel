@@ -177,7 +177,11 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .blk.wkc{border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .wkc{padding:7px 12px;display:flex;flex-direction:column;gap:5px;flex:0 0 auto}
 .wkc>.hd{margin-bottom:0;font-size:13px;flex-wrap:wrap;gap:4px 7px}
-.wkc>.hd #wkH{white-space:nowrap}
+.wkc>.hd .wkh{white-space:nowrap}
+.wkbox{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
+.wkbox[hidden]{display:none}
+.wkc.mini{padding:3px 6px}.wkc.mini .wc{border:0;background:none;padding:1px 4px}.wkc.mini .wt small{display:none}.wkc.mini .wkh{font-size:12px;font-weight:600;color:var(--c2);margin-right:4px}
+@media(max-height:430px) and (min-aspect-ratio:1/1){.wkbox{gap:6px}}
 .lnb{display:inline-block;min-width:26px;text-align:center;border-radius:7px;font-weight:600;font-size:12px;line-height:20px;padding:0 6px}
 .wkr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 .wkr .ar,.wc .ar{opacity:.6}
@@ -560,10 +564,7 @@ body.nm .it{color:#4d5157}body.nm .id{color:#3c4045}body.nm .ii{color:#33363a}
       <div class="note" style="margin:0">Fahrplandaten: <a href="https://transitous.org/sources/" target="_blank" rel="noopener" style="color:inherit">Transitous und Datenquellen</a></div>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
     </div>
-    <div class="card wkc blk swk" id="wkw" hidden>
-      <div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span id="wkH">Arbeit</span><span class="wkb" id="wkBest" role="status"></span></div>
-      <div class="wkl" id="wkL"></div>
-    </div>
+    <div id="wkw" class="wkbox" hidden></div>
     <div class="card pkc blk spk" id="pkw" hidden><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Pakete</span></div><div id="pk" role="status"></div></div>
     <div class="card wb blk swb" id="wb" role="status" hidden></div>
   </aside>
@@ -1605,16 +1606,14 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
   let l5=[],l5Err='',l5At=0,l5Busy=false;
   let pl=[],plErr='',plAt=0,plBusy=false;
   const kindOf=t=>/hochschule|\bhsb\b/i.test(t)?'hsb':(/\barbeit/i.test(t)&&!/home.?office|mobil|urlaub|frei\b/i.test(t))?'work':'';
-  const destEv=()=>{
-    const now=Date.now(),[a,b]=dayBounds();
-    for(const e of (evs||[])){
-      if(e.allDay||e.s<a||e.s>=b)continue;
-      const k=kindOf(e.title);if(!k)continue;
-      const st=e.s.getTime();
-      if(st>now&&st-now<=LEAD)return {e,k};
-    }
-    return null;
+  const todayK=()=>{const [a,b]=dayBounds();return (evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b).map(e=>({e,k:kindOf(e.title)})).filter(x=>x.k)};
+  const destEvs=()=>{
+    const now=Date.now(),out=[],seen={};
+    for(const x of todayK()){const st=x.e.s.getTime();if(!seen[x.k]&&st>now&&st-now<=LEAD){out.push(x);seen[x.k]=1}}
+    return out;
   };
+  /* coming from work? then the Hochschule route starts at the office */
+  const fromWork=hs=>todayK().some(x=>x.k==='work'&&x.e.s<=Date.now()&&x.e.s<hs.e.s&&x.e.e<=hs.e.s.getTime()+30*60e3);
   const distM=(a1,o1,a2,o2)=>{const r=Math.PI/180,x=(o2-o1)*r*Math.cos((a1+a2)/2*r),y=(a2-a1)*r;return Math.sqrt(x*x+y*y)*6371e3};
   let endAuto=5;
   const endWalk=()=>walk.office!=null?+walk.office:endAuto;
@@ -1658,15 +1657,17 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
     renderWork();
   }
   const TRANSIT=m=>m&&!/^(WALK|BIKE|CAR|RENTAL|FLEX|ODM|CAR_PARKING|CAR_DROPOFF|DEBUG)/.test(m);
-  async function loadPlan(force){
-    if(plBusy||(!force&&Date.now()-plAt<100e3))return;
+  let plOrig='';
+  const OFFICE={key:'office',label:'Büro'};
+  async function loadPlan(force,orig){
+    if(plBusy||(!force&&orig===plOrig&&Date.now()-plAt<100e3))return;
     plBusy=true;
     try{
       const to=await resolveStop({key:'hsb',q:H.q,re:H.re});
       const out=[];let last=null;
-      for(const b of BOARD){
+      for(const b of (orig==='office'?[OFFICE]:BOARD)){
         try{
-          const fr=await resolveStop(b);
+          const fr=b===OFFICE?{id:W.lat+','+W.lon}:await resolveStop(b);
           const q='?fromPlace='+encodeURIComponent(fr.id)+'&toPlace='+encodeURIComponent(to.id)+'&searchWindow=3600';
           let j=null;
           for(const v of ['v6','v5','v4','v3','v2','v1']){try{j=await ttGet('/api/'+v+'/plan'+q+(v==='v6'?'&detailedLegs=false&detailedTransfers=false':''));break}catch(e){last=e;if(!/Code 40[04]/.test(e.message))break}}
@@ -1676,11 +1677,11 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
             if(!legs.length)continue;
             const st=new Date(it.startTime).getTime(),en=new Date(it.endTime).getTime();
             if(!isFinite(st)||!isFinite(en))continue;
-            out.push({b,leave:st-(+walk[b.key]||0)*60e3,arr:en,legs:legs.map(l=>{const d=new Date(l.startTime).getTime(),sd=new Date(l.scheduledStartTime||l.startTime).getTime();return {ln:normLine(l.routeShortName||l.displayName||l.tripShortName||'?'),dep:d,rt:!!l.realTime,delay:l.realTime&&isFinite(sd)?Math.round((d-sd)/1000):0,c:l.routeColor||'',tc:l.routeTextColor||'',from:(l.from&&l.from.name)||''}})});
+            out.push({b,leave:st-(b===OFFICE?0:(+walk[b.key]||0))*60e3,arr:en,legs:legs.map(l=>{const d=new Date(l.startTime).getTime(),sd=new Date(l.scheduledStartTime||l.startTime).getTime();return {ln:normLine(l.routeShortName||l.displayName||l.tripShortName||'?'),dep:d,rt:!!l.realTime,delay:l.realTime&&isFinite(sd)?Math.round((d-sd)/1000):0,c:l.routeColor||'',tc:l.routeTextColor||'',from:(l.from&&l.from.name)||''}})});
           }
         }catch(e){last=e}
       }
-      pl=out;plErr=out.length?'':(last?errTxt(last):'Keine Verbindung gefunden');plAt=Date.now();
+      pl=out;plOrig=orig;plErr=out.length?'':(last?errTxt(last):'Keine Verbindung gefunden');plAt=Date.now();
     }catch(e){
       plErr=errTxt(e);
       if(/nicht gefunden/.test(plErr)){delete busStops.hsb;store.set('dp_tt_stops2',busStops)}
@@ -1723,30 +1724,19 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
   function renderSettings(){
     $('wkRoute').innerHTML=`Wege: Umstieg Hbf <button type="button" data-k="hbf">${xfer()} Min</button> · zum Büro <button type="button" data-k="office">${endWalk()} Min</button> · zur Hochschule <button type="button" data-k="hsb">${hsbWalk()} Min</button>`;
   }
-  function renderWork(){
-    const de=destEv(),card=$('wkw');
-    const on=!!de;
-    renderSettings();
-    if(card.hidden===on){card.hidden=!on;if(window.updExtraW)window.updExtraW()}
-    if(!on){window.dpWorkNext=null;return}
-    const ev=de.e,isW=de.k==='work';
-    const now=Date.now(),start=ev.s.getTime();
-    card.classList.toggle('hsbc',!isW);
-    $('wkH').textContent=`${isW?'Arbeit':'Hochschule'} ${hm(ev.s)}`;
-    const list=isW?workRows():hsbRows();
+  const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>';
+  const ICON_H='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6"/></svg>';
+  function cardHtml(de,maxR,nextOut,mini){
+    const ev=de.e,isW=de.k==='work',now=Date.now(),start=ev.s.getTime();
+    const off=!isW&&fromWork(de);
+    const list=isW?workRows():(plOrig===(off?'office':'home')?hsbRows():[]);
     const err=isW?(l5Err||busErr):plErr,at=isW?l5At:plAt;
-    if(!list.length){
-      $('wkBest').innerHTML='';
-      $('wkL').innerHTML=`<div class="wc"><span class="wv">${err?esc(err):at?'Gerade keine passende Verbindung im Fahrplan.':'Verbindungen werden geladen …'}</span></div>`;
-      window.dpWorkNext=null;return;
-    }
+    const head=`<div class="hd">${isW?ICON:ICON_H}<span class="wkh">${isW?'Arbeit':'Hochschule'} ${hm(ev.s)}${off?' · ab Büro':''}</span><span class="wkb">`;
+    if(!list.length)return `<div class="card wkc blk swk${isW?'':' hsbc'}">${head}</span></div><div class="wkl"><div class="wc"><span class="wv">${err&&at?esc(err):at?'Gerade keine passende Verbindung im Fahrplan.':'Verbindungen werden geladen …'}</span></div></div></div>`;
     const ok=list.filter(c=>c.arr<=start),lastOk=ok[ok.length-1];
-    $('wkBest').innerHTML=lastOk?`spätestens <b>${hm(new Date(lastOk.leave))}</b> los`:`<span class="lt">pünktlich nicht mehr drin</span>`;
-    const land=innerHeight<430&&innerWidth>innerHeight;
-    const crowd=!$('pkw').hidden||!$('wb').hidden;
-    const maxR=land?(crowd?1:2):3;
+    const best=lastOk?`spätestens <b>${hm(new Date(lastOk.leave))}</b> los`:`<span class="lt">pünktlich nicht mehr drin</span>`;
     let goSet=false;
-    $('wkL').innerHTML=list.slice(0,maxR).map(c=>{
+    const rows=list.slice(0,maxR).map(c=>{
       const m=Math.round((c.leave-now)/60e3);
       const late=c.arr>start;
       let cls='';if(!goSet&&!late){cls=m<=1?' go':m<=6?' soon':'';goSet=true}
@@ -1754,13 +1744,33 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
       return `<div class="wc${cls}" title="${esc(c.title)}"><span class="wt"><b>${hm(new Date(c.leave))}</b><small>${m<1?'los!':'in '+m+' Min'}</small></span><span class="wv">${c.html}</span><span class="wa">${hm(new Date(c.arr))}<small>${late?'zu spät':'da'}</small></span></div>`;
     }).join('');
     const next=lastOk||list[0];
-    window.dpWorkNext=next?{leave:next.leave,ln:next.ln,lbl:isW?'Arbeit':'Hochschule'}:null;
+    if(next)nextOut.push({leave:next.leave,ln:next.ln,lbl:isW?'Arbeit':'Hochschule'});
+    if(mini){
+      const c=list.find(x=>x.leave>=now-30e3&&x.arr<=start)||list[0],m=Math.round((c.leave-now)/60e3),late=c.arr>start;
+      return `<div class="card wkc blk swk mini${isW?'':' hsbc'}"><div class="wc${late?' late':m<=1?' go':m<=6?' soon':''}" title="${esc(c.title)}"><span class="wt"><span class="wkh">${isW?'Arbeit':'HSB'} ${hm(ev.s)}</span> <b>${hm(new Date(c.leave))}</b><small>${m<1?'los!':'in '+m+' Min'}</small></span><span class="wv">${c.html}</span><span class="wa">${hm(new Date(c.arr))}</span></div></div>`;
+    }
+    return `<div class="card wkc blk swk${isW?'':' hsbc'}">${head}${best}</span></div><div class="wkl">${rows}</div></div>`;
+  }
+  function renderWork(){
+    const des=destEvs(),box=$('wkw');
+    renderSettings();
+    const on=des.length>0;
+    if(box.hidden===on){box.hidden=!on;if(window.updExtraW)window.updExtraW()}
+    if(!on){box.innerHTML='';window.dpWorkNext=null;return}
+    const land=innerHeight<430&&innerWidth>innerHeight;
+    const crowd=!$('pkw').hidden||!$('wb').hidden||des.length>1;
+    const maxR=land?(crowd?1:2):3;
+    const nx=[];
+    const mini=land&&des.length>1&&(!$('pkw').hidden||!$('wb').hidden);
+    box.innerHTML=des.map(de=>cardHtml(de,maxR,nx,mini)).join('');
+    nx.sort((a,b)=>a.leave-b.leave);
+    window.dpWorkNext=nx[0]||null;
   }
   $('wkRoute').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)walkOpen(b.dataset.k,b.dataset.k==='hbf'?xfer():b.dataset.k==='hsb'?hsbWalk():endWalk())});
-  const load=f=>{const de=destEv();if(!de)return renderWork();if(de.k==='work')loadL5(f);else loadPlan(f)};
+  const load=f=>{const des=destEvs();if(!des.length)return renderWork();for(const de of des){if(de.k==='work')loadL5(f);else loadPlan(f,fromWork(de)?'office':'home')}};
   window.dpWork=()=>{renderWork();load(false)};
   window.dpWorkLoad=()=>load(false);
-  setInterval(()=>{const was=!$('wkw').hidden;renderWork();if(!was&&!$('wkw').hidden)load(true)},15e3);
+  setInterval(()=>{const was=!$('wkw').hidden;renderWork();load(!was&&!$('wkw').hidden)},15e3);
   setTimeout(()=>window.dpWork(),1500);
 }
 

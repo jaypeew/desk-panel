@@ -610,6 +610,13 @@ body.tablet.rt2 .art{display:none!important}body.tablet.rt2 .mus .c{width:44px!i
 .sib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .sib[aria-pressed=true]{background:#f2f3f5;color:#0d1016;border-color:#f2f3f5}
 @media(max-height:430px) and (min-aspect-ratio:1/1){.sib{width:26px;height:26px}.sib svg{width:15px;height:15px}.sbar{margin-bottom:-6px}}
+
+/* ===== both columns always reach down to the bottom: the last box in each column stretches ===== */
+.clock>.lastb,.side>.lastb{flex-grow:1!important;flex-shrink:1}
+body.nostretch .lastb{flex-grow:0!important}
+body:not(.tablet):not(.busopen) .sbus.lastb{display:flex;flex-direction:column;justify-content:center}
+.wkbox.lastb>.wkc:last-child,.wkbox.lastb>.wkc:only-child{flex:1 1 auto}
+.clock{justify-content:flex-start!important}
 /* ===== Tablets: scale the whole panel up and let the cards fill the screen ===== */
 body.tablet .time{font-size:calc(min(15vw,26vh) / var(--z,1))!important;margin-top:-.04em}
 body.tablet .trow .tools{position:absolute;top:0;right:0}
@@ -630,7 +637,7 @@ body.tablet.extra .art{display:block}
     <div class="trow">
       <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
       <div class="tools">
-        <span id="bat" class="bat">Version 68</span>
+        <span id="bat" class="bat">Version 69</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -2438,6 +2445,10 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
   const avail=()=>{const cs=getComputedStyle(col);return col.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)};
   const setFs=v=>{if(v)t.style.setProperty('font-size',v,'important');else t.style.removeProperty('font-size')};
   function target(){
+    document.body.classList.add('nostretch');
+    try{return target_()}finally{document.body.classList.remove('nostretch')}
+  }
+  function target_(){
     t.style.removeProperty('font-size');
     document.body.classList.add('ckmax');
     let fs=parseFloat(getComputedStyle(t).fontSize);
@@ -2590,6 +2601,25 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
   new MutationObserver(req).observe(document.body,{attributes:true,attributeFilter:['class']});
   new ResizeObserver(req).observe(document.querySelector('.clock'));
   setInterval(req,5e3);setTimeout(req,800);
+}
+
+/* the last visible box of the left and of the right column is stretched down to the bottom edge */
+{
+  const cols=[document.querySelector('.clock'),document.querySelector('.side')];
+  const skip=el=>el.matches('.trow,.date,#date,.sbar,.tabs,.np,#nx')||getComputedStyle(el).position==='absolute'||getComputedStyle(el).position==='fixed';
+  let raf=0;
+  function mark(){
+    raf=0;
+    for(const c of cols){
+      let last=null;
+      for(const k of c.children){k.classList.remove('lastb');if(k.offsetParent!==null&&k.offsetHeight>0&&!skip(k))last=k}
+      if(last)last.classList.add('lastb');
+    }
+  }
+  const req=()=>{if(!raf)raf=requestAnimationFrame(mark)};
+  for(const c of cols)new MutationObserver(req).observe(c,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(m=>{if(m.some(x=>x.oldValue&&x.oldValue.split(' ').filter(c=>!c.startsWith('sp-')&&c!=='rt1'&&c!=='rt2').join(' ')!==document.body.className.split(' ').filter(c=>!c.startsWith('sp-')&&c!=='rt1'&&c!=='rt2').join(' ')))req()}).observe(document.body,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
+  addEventListener('resize',req);setInterval(req,5e3);req();
 }
 
 /* display protection: shift the whole panel a few pixels every 3 minutes (prevents OLED burn-in) */

@@ -101,7 +101,7 @@ body.music .np{display:none}
 .del:hover{opacity:1;color:var(--ink)}
 .empty{color:var(--dim);font-size:15px;padding:10px 0}
 form{display:flex;gap:6px}
-#spForm,#calForm,#wxForm,#xfForm,#pinForm,#xfLockX,#xfRecv{flex-wrap:wrap}#spForm .btn,#calForm .btn,#wxForm .btn,#xfForm .btn,#xfRecv .btn,#pinForm .btn,#xfLock .btn,#walkForm .btn{flex:1 0 120px}
+#spForm,#calForm,#wxForm,#xfForm,#pinForm,#xfLockX,#xfRecv,#fkForm{flex-wrap:wrap}#spForm .btn,#calForm .btn,#wxForm .btn,#xfForm .btn,#xfRecv .btn,#fkForm .btn,#pinForm .btn,#xfLock .btn,#walkForm .btn{flex:1 0 120px}
 form input{flex:1 1 200px;height:44px;border-radius:12px;border:1px solid var(--line);background:#111214;padding:0 12px;font-size:16px}
 .note{font-size:13px;color:var(--dim);margin-top:6px}
 .night{position:fixed;inset:0;pointer-events:none;background:#000;opacity:0;transition:opacity .8s}
@@ -463,7 +463,7 @@ body.nm .it{color:#4d5157}body.nm .id{color:#3c4045}body.nm .ii{color:#33363a}
     <div class="trow">
       <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
       <div class="tools">
-        <span id="bat" class="bat">Version 55</span>
+        <span id="bat" class="bat">Version 56</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -563,6 +563,7 @@ body.nm .it{color:#4d5157}body.nm .id{color:#3c4045}body.nm .ii{color:#33363a}
       <div class="stat" id="pkStat" role="status"></div>
       <button class="link" id="pkUnhide" type="button" hidden>Ausgeblendete Pakete wieder anzeigen</button>
       <div class="stat wkr" id="wkRoute"></div>
+      <div class="stat wkr" id="fkRow" hidden>Display-Helligkeit (FreeKiosk): <span id="fkS">…</span> · <button type="button" id="fkKeyB">API-Schlüssel</button></div>
       <div class="note" style="margin:0">Fahrplandaten: <a href="https://transitous.org/sources/" target="_blank" rel="noopener" style="color:inherit">Transitous und Datenquellen</a></div>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
     </div>
@@ -824,6 +825,14 @@ function dhl_(num, wait) {
     <div class="it" id="iT">--:--</div>
     <div class="id" id="iD"></div>
     <div class="ii" id="iI"></div>
+  </div>
+</div>
+<div class="pop" id="fkPop" hidden>
+  <div class="card" role="dialog" aria-label="FreeKiosk verbinden">
+    <h2>FreeKiosk-Helligkeit <button class="ico" id="fkClose" type="button" aria-label="Schließen">×</button></h2>
+    <div class="note" style="margin:0">In FreeKiosk unter <b>Erweitert → REST API</b>: „REST API aktivieren“ und „Fernsteuerung zulassen“ einschalten, Port 8080. Hast du dort einen API-Schlüssel gesetzt, trag ihn hier ein (sonst leer lassen).</div>
+    <form id="fkForm" autocomplete="off"><input id="fkKey" placeholder="API-Schlüssel (optional)" spellcheck="false" autocapitalize="off" aria-label="API-Schlüssel"><button class="btn go" type="submit">Speichern &amp; testen</button></form>
+    <div class="stat" id="fkInfo" role="status"></div>
   </div>
 </div>
 <div class="pop" id="walkPop" hidden>
@@ -2038,6 +2047,62 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
   setInterval(()=>{if(!idle.hidden)idleMove()},60e3);
   arm();
   window.dpSleep=sleep;
+}
+
+/* FreeKiosk: real display brightness through the app's local REST API (only runs inside FreeKiosk).
+   Standby: 4 % (night 1 %), night mode while awake: 12 %, otherwise the user's own setting is restored. */
+{
+  const IN_FK=!!window.ReactNativeWebView||/[?&]fk=1/.test(location.search);
+  const BASE='http://127.0.0.1:8080';
+  let ok=false,msg='',cur=null,busy=Promise.resolve();
+  const key=()=>store.get('dp_fk_key','');
+  const req=async(path,body)=>{
+    const h={'Content-Type':'application/json'};if(key())h['X-Api-Key']=key();
+    const r=await fetch(BASE+path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});
+    let j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok||(j&&j.success===false))throw new Error(r.status===401?'API-Schlüssel falsch':r.status===403?'„Fernsteuerung zulassen“ ist aus':(j&&j.error)||('Code '+r.status));
+    return (j&&j.data)||{};
+  };
+  const show=()=>{$('fkRow').hidden=!IN_FK;$('fkS').textContent=ok?'verbunden ✓':(msg||'nicht verbunden');$('fkS').style.color=ok?'#6fe39b':'#ff9f9f'};
+  async function probe(){
+    try{await req('/api/brightness');ok=true;msg=''}
+    catch(e){ok=false;msg=e instanceof TypeError?'REST API nicht erreichbar':e.message}
+    show();return ok;
+  }
+  const want=()=>{const idleOn=!$('idle').hidden,nm=document.body.classList.contains('nm');return idleOn?(nm?1:4):nm?12:null};
+  async function save(){
+    if(store.get('dp_fk_saved',null))return;
+    const b=await req('/api/brightness');let a=null;try{a=await req('/api/autoBrightness')}catch(e){}
+    store.set('dp_fk_saved',{b:Math.max(5,+b.brightness||50),auto:a&&a.enabled?{min:a.min,max:a.max,offset:a.offset}:null});
+  }
+  async function restore(){
+    const sv=store.get('dp_fk_saved',null);if(!sv)return;
+    if(sv.auto){const p={};for(const k of ['min','max','offset'])if(isFinite(+sv.auto[k]))p[k]=Math.round(+sv.auto[k]);await req('/api/autoBrightness/enable',p)}
+    else await req('/api/brightness',{value:sv.b});
+    store.set('dp_fk_saved',null);
+  }
+  function apply(){
+    if(!ok)return;
+    const w=want();if(w===cur)return;cur=w;
+    busy=busy.then(async()=>{
+      try{if(w==null)await restore();else{await save();await req('/api/brightness',{value:w})}}
+      catch(e){cur=undefined;if(e instanceof TypeError){ok=false;msg='REST API nicht erreichbar';show()}}
+    });
+  }
+  if(IN_FK){
+    show();
+    probe().then(o=>{if(o){cur=undefined;apply()}});
+    new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(apply).observe($('idle'),{attributes:true,attributeFilter:['hidden']});
+    setInterval(()=>{if(!ok)probe().then(o=>{if(o){cur=undefined;apply()}})},5*60e3);
+  }
+  $('fkKeyB').addEventListener('click',()=>{$('fkKey').value=key();$('fkInfo').textContent='';$('fkPop').hidden=false});
+  $('fkClose').addEventListener('click',()=>{$('fkPop').hidden=true});
+  $('fkForm').addEventListener('submit',async e=>{
+    e.preventDefault();store.set('dp_fk_key',$('fkKey').value.trim());$('fkInfo').textContent='Teste …';
+    const o=await probe();$('fkInfo').textContent=o?'Verbunden. Im Standby und nachts wird das Display jetzt wirklich dunkler.':msg;
+    if(o){cur=undefined;apply()}
+  });
 }
 
 /* display protection: shift the whole panel a few pixels every 3 minutes (prevents OLED burn-in) */

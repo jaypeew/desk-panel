@@ -530,7 +530,46 @@ body:not(.tablet).busopen .bust .chev{transform:rotate(180deg)}
 body:not(.tablet).busopen .busn{opacity:0}
 .time{transition:font-size .35s ease}
 body.ckmax .time{font-size:min(16vw,36vh)!important;transition:none!important}
+@media(orientation:landscape){body.tablet .app{grid-template-rows:minmax(0,1fr)}body.tablet .clock{min-height:0}}
 @media(max-height:430px) and (min-aspect-ratio:1/1){body:not(.tablet) .app{grid-template-rows:minmax(0,1fr)}body:not(.tablet) .clock{min-height:0}}
+
+/* ===== PIN lock (all devices except the PC) ===== */
+.lock{position:fixed;inset:0;z-index:60;background:radial-gradient(110% 90% at 0% 0%,#1a2130 0%,#0d1016 62%);display:grid;place-items:center;color:#f2f3f5}
+.lkw{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px}
+.lkt{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);font-weight:600}
+.lkd{display:flex;gap:16px}.lkd i{width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5)}.lkd i.on{background:#f2f3f5;border-color:#f2f3f5}
+.lkd.bad{animation:lkshake .4s}
+@keyframes lkshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lke{min-height:18px;font-size:13px;color:#e9a39a}
+.lkp{display:grid;grid-template-columns:repeat(3,64px);gap:12px}
+.lkp button{width:64px;height:64px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#f2f3f5;font:inherit;font-size:24px;font-weight:300;cursor:pointer}
+.lkp button:active{background:rgba(255,255,255,.18)}
+.lkr{display:flex;gap:8px;align-items:center;font-size:13px;color:rgba(255,255,255,.6)}
+@media(max-height:430px) and (min-aspect-ratio:1/1){.lkw{display:grid;grid-template-columns:auto auto;grid-template-areas:"t p" "d p" "e p" "r p";column-gap:48px;row-gap:10px;align-items:center}.lkt{grid-area:t}.lkd{grid-area:d}.lke{grid-area:e}.lkr{grid-area:r}.lkp{grid-area:p;grid-template-columns:repeat(3,56px);gap:8px}.lkp button{width:56px;height:56px;font-size:21px}}
+
+/* ===== Tablet: small month calendar instead of the bus board (toggle) ===== */
+.tgl{display:none}
+body.tablet .blk>.hd .tgl{display:grid;margin-left:auto;width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);place-items:center;cursor:pointer;color:rgba(255,255,255,.75);padding:0}
+body.tablet .blk>.hd .tgl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.tablet .blk>.hd .tgl:active{background:rgba(255,255,255,.15)}
+.smc{--c:#7f8cff;--c2:#b0b7ff}
+body.minical #scal{display:none!important}
+.mcw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start}
+.mcg{display:grid;grid-template-columns:repeat(7,26px);row-gap:1px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+.mcg .wd{font-size:10px;color:var(--dim);font-weight:700;padding-bottom:2px}
+.mcg .d{height:20px;line-height:20px;width:22px;margin:0 auto;border-radius:50%;position:relative}
+.mcg .d.past{opacity:.35}.mcg .d.we{color:rgba(255,255,255,.7)}
+.mcg .d.t{background:#f2f3f5;color:#0d1016;font-weight:700;opacity:1}
+.mcg .d.hasev::after{content:"";position:absolute;left:50%;bottom:0;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--c2)}
+.mcg .d.t.hasev::after{background:#0d1016;bottom:1px}
+.mcl{display:flex;flex-direction:column;gap:7px;font-size:13px;min-width:0;padding-top:2px}
+.mcl .r{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;align-items:baseline}
+.mcl .r b{font-weight:600;color:var(--dim);white-space:nowrap;font-size:12px}
+.mcl .r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcl .r small{color:var(--dim);margin-right:5px;font-variant-numeric:tabular-nums}
+.mcl .none{color:var(--dim)}
+.fadein{animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 /* ===== Tablets: scale the whole panel up and let the cards fill the screen ===== */
 body.tablet .time{font-size:calc(min(15vw,26vh) / var(--z,1))!important;margin-top:-.04em}
 body.tablet .trow .tools{position:absolute;top:0;right:0}
@@ -551,7 +590,7 @@ body.tablet.extra .art{display:block}
     <div class="trow">
       <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
       <div class="tools">
-        <span id="bat" class="bat">Version 61</span>
+        <span id="bat" class="bat">Version 64</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -578,7 +617,8 @@ body.tablet.extra .art{display:block}
     </div>
     <div class="nx" id="nx"></div>
     <div class="blk scal" id="scal"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Heute</span></div><div class="mag" id="mag" role="button" tabindex="0" aria-label="Termine öffnen"></div></div>
-    <div class="blk sbus" id="sbus"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Zum Hauptbahnhof</span></div><button class="bust" id="busT" type="button" aria-expanded="false" aria-controls="busW"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span class="bustl">Zum Hbf</span><span class="busn" id="busN"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><div class="busw" id="busW"><div class="bus" id="bus" role="status"></div></div></div>
+    <div class="blk sbus" id="sbus"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Zum Hauptbahnhof</span><button class="tgl" id="busTg" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><button class="bust" id="busT" type="button" aria-expanded="false" aria-controls="busW"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span class="bustl">Zum Hbf</span><span class="busn" id="busN"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><div class="busw" id="busW"><div class="bus" id="bus" role="status"></div></div></div>
+    <div class="blk smc" id="mcal" hidden><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span id="mcM"></span><button class="tgl" id="mcTg" type="button" title="Fahrplan anzeigen" aria-label="Fahrplan anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg></button></div><div class="mcw"><div class="mcg" id="mcG"></div><div class="mcl" id="mcL"></div></div></div>
     <div class="np" id="np">
       <div class="disc" aria-hidden="true"></div>
       <div class="meta"><span class="tr" id="npT">Spotify</span><span class="ar" id="npA">Tippe auf Musik zum Verbinden</span></div>
@@ -950,7 +990,8 @@ function dhl_(num, wait) {
 </div>
 <div class="pop" id="xfPop" hidden>
   <div class="card" role="dialog" aria-label="Aufs Handy übertragen">
-    <h2>Aufs Handy übertragen <button class="ico" id="xfClose" type="button" aria-label="Schließen">×</button></h2>
+    <h2><span id="xfTitle">Aufs Handy übertragen</span> <button class="ico" id="xfClose" type="button" aria-label="Schließen">×</button></h2>
+    <div id="xfSend" style="display:flex;flex-direction:column;gap:10px">
     <div class="note" style="margin:0">Scann den Code mit der Handy-Kamera. Das Handy übernimmt Skript-Link, Spotify, Wetterort und ausgeblendete Pakete.</div>
     <form id="xfForm" autocomplete="off"><input id="xfPin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN"><button class="btn go" type="submit">QR erzeugen</button></form>
     <div id="xfQr" class="xfqr" aria-label="QR-Code" hidden></div>
@@ -958,10 +999,26 @@ function dhl_(num, wait) {
     <div class="row"><button class="btn" id="xfCopy" type="button" disabled>Link kopieren</button></div>
     <div class="stat" id="xfInfo"></div>
     <div class="note" style="margin:0">Der Code ist mit deiner PIN verschlüsselt und 30 Minuten gültig. Ohne PIN nützt er niemandem.</div>
-    <h2 style="margin-top:6px;font-size:16px">Hier empfangen</h2>
-    <div class="note" style="margin:0">Für Apps ohne Scanner (z.&nbsp;B. Kiosk-App): Link vom PC kopieren und hier einfügen.</div>
+    </div>
+    <div id="xfRecvW" style="display:flex;flex-direction:column;gap:10px">
+    <div class="note" style="margin:0">Am PC auf den Übertragen-Knopf klicken, PIN eingeben und „Link kopieren“. Den Link hier einfügen:</div>
     <form id="xfRecv" autocomplete="off"><input id="xfIn" placeholder="Link vom PC einfügen" spellcheck="false" autocapitalize="off" aria-label="Link vom PC"><button class="btn go" type="submit">Weiter</button></form>
     <div class="stat bad" id="xfInErr" role="status"></div>
+    </div>
+  </div>
+</div>
+<div class="lock" id="lock" role="dialog" aria-label="Panel entsperren">
+  <div class="lkw">
+    <div class="lkt">Desk Panel</div>
+    <div class="lkd" id="lkDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="lke" id="lkErr" role="status"></div>
+    <div class="lkp" id="lkPad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <span></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Löschen">⌫</button>
+    </div>
+    <label class="lkr"><input type="checkbox" id="lkRem"> Auf diesem Gerät merken</label>
   </div>
 </div>
 <div class="night"></div>
@@ -1031,9 +1088,11 @@ if(navigator.getBattery){navigator.getBattery().then(b=>{const u=()=>{$('bat').t
 const NM_FROM=22,NM_TO=7;
 const nmAuto=d=>d.getHours()>=NM_FROM||d.getHours()<NM_TO;
 const nmPeriod=d=>{const x=new Date(d);if(d.getHours()<NM_TO)x.setDate(x.getDate()-1);return (nmAuto(d)?'N':'D')+x.toDateString()};
+const IS_PHONE=/Android|iPhone|iPod/i.test(navigator.userAgent)&&Math.min(screen.width,screen.height)<600;
+if(IS_PHONE)$('nmBtn').hidden=true;
 function applyNm(){
   const d=new Date(),o=store.get('dp_nm_ovr',null);
-  const v=o&&o.p===nmPeriod(d)?!!o.v:nmAuto(d);
+  const v=IS_PHONE?false:o&&o.p===nmPeriod(d)?!!o.v:nmAuto(d);
   document.body.classList.toggle('nm',v);$('nmBtn').setAttribute('aria-pressed',v);
 }
 $('nmBtn').addEventListener('click',()=>{
@@ -1288,7 +1347,7 @@ $('mT').addEventListener('click',bigOpen);
 /* swipe detection */
 {
   let sx=0,sy=0,t0=0,ok=false;
-  const skip=el=>el&&el.closest&&el.closest('input,.ptrack,.pop,.devl,textarea,.bplr,.idle');
+  const skip=el=>el&&el.closest&&el.closest('input,.ptrack,.pop,.devl,textarea,.bplr,.idle,.lock');
   document.addEventListener('touchstart',e=>{const t=e.touches[0];ok=e.touches.length===1&&!skip(e.target);sx=t.clientX;sy=t.clientY;t0=Date.now()},{passive:true});
   document.addEventListener('touchend',e=>{
     if(!ok)return;const t=e.changedTouches[0];const dx=t.clientX-sx,dy=t.clientY-sy;
@@ -1561,11 +1620,12 @@ function renderCal(){
     return `<div class="r${c?' cur':''}"><b>${e.allDay?'Ganzt.':c?'Jetzt':hm(e.s)}</b><span>${esc(e.title)}</span></div>`;
   }).join('')+(upcoming.length>maxR?`<div class="more">+ ${upcoming.length-maxR} weitere</div>`:''):`<div class="none">${today.length?'Heute keine weiteren Termine':'Heute keine Termine'}</div>`;
   const hid=!show.length;if($('scal').hidden!==hid){$('scal').hidden=hid;if(window.dpClock)window.dpClock()}
+  if(window.dpMini)window.dpMini();
 }
 async function loadCal(){
   calShow();if(!calUrl)return;
   try{
-    const r=await fetch(calUrl+(calUrl.includes('?')?'&':'?')+'days=1&t='+Date.now());
+    const r=await fetch(calUrl+(calUrl.includes('?')?'&':'?')+'days=7&t='+Date.now());
     const txt=await r.text();let j;
     try{j=JSON.parse(txt)}catch(e){throw new Error('Google hat keinen Kalender geschickt. Steht die Web-App auf Zugriff „Jeder“?')}
     if(j.error)throw new Error(String(j.error));
@@ -2068,7 +2128,10 @@ async function pinOk(pin){
 }
 let xfTries=0,xfBlock=0;
 function xfLock(){$('xfPin').value='';xferReset()}
-$('xferBtn').addEventListener('click',()=>{$('xfPop').hidden=false;xfLock();setTimeout(()=>$('xfPin').focus(),50)});
+const IS_PC=!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&matchMedia('(any-pointer:fine)').matches;
+$('xfSend').hidden=!IS_PC;$('xfRecvW').hidden=IS_PC;$('xfTitle').textContent=IS_PC?'Aufs Handy übertragen':'Einstellungen vom PC übernehmen';
+$('xferBtn').title=IS_PC?'Einstellungen aufs Handy übertragen':'Einstellungen vom PC übernehmen';
+$('xferBtn').addEventListener('click',()=>{$('xfPop').hidden=false;if(IS_PC){xfLock();setTimeout(()=>$('xfPin').focus(),50)}else setTimeout(()=>$('xfIn').focus(),50)});
 $('xfClose').addEventListener('click',()=>{$('xfPop').hidden=true;xfLock()});
 $('xfPop').addEventListener('click',e=>{if(e.target===$('xfPop')){$('xfPop').hidden=true;xfLock()}});
 $('xfSp').addEventListener('change',xferReset);
@@ -2099,6 +2162,38 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
 }
 
 
+/* PIN lock: everywhere except on the PC the panel asks for the PIN when it is opened */
+{
+  const L_SALT='VqyCzlN_FK_xlwv73NByyA',L_HASH='DHdf-BKo3O_RwH6b5ZIvirBof0sfJmUFrHQsf7S_GG0';
+  const lock=$('lock');let code='',tries=0,until=0,checking=false;
+  const remembered=()=>store.get('dp_unlock','')===L_HASH;
+  const dots=()=>{[...$('lkDots').children].forEach((d,i)=>d.classList.toggle('on',i<code.length))};
+  async function ok(pin){
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+    const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64uToBytes(L_SALT),iterations:310000,hash:'SHA-256'},base,256));
+    return bytesToB64u(bits)===L_HASH;
+  }
+  async function check(){
+    checking=true;$('lkErr').textContent='';
+    let good=false;try{good=await ok(code)}catch(e){}
+    checking=false;
+    if(good){if($('lkRem').checked)store.set('dp_unlock',L_HASH);lock.hidden=true;window.dpLocked=false;tries=0;return}
+    tries++;code='';dots();$('lkDots').classList.remove('bad');void $('lkDots').offsetWidth;$('lkDots').classList.add('bad');
+    if(tries>=5){until=Date.now()+30e3;tries=0;$('lkErr').textContent='Zu viele Versuche – 30 Sekunden warten';setTimeout(()=>{$('lkErr').textContent=''},30e3)}
+    else $('lkErr').textContent='Falsche PIN';
+  }
+  $('lkPad').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-k]');if(!b||checking)return;
+    if(Date.now()<until)return;
+    const k=b.dataset.k;
+    if(k==='del')code=code.slice(0,-1);else if(code.length<4)code+=k;
+    dots();if(code.length===4)check();
+  });
+  addEventListener('keydown',e=>{if(lock.hidden||checking)return;if(/^\d$/.test(e.key)&&code.length<4&&Date.now()>=until){code+=e.key;dots();if(code.length===4)check()}else if(e.key==='Backspace'){code=code.slice(0,-1);dots()}});
+  const need=!IS_PC&&!remembered();
+  lock.hidden=!need;window.dpLocked=need;
+}
+
 /* standby: after 2 minutes without touch the panel turns (almost) black with a minimal clock */
 {
   const IDLE_MS=120e3;let idleT=null;
@@ -2127,7 +2222,7 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
     w.style.left=Math.max(8,Math.round(Math.random()*Math.max(8,W-bw-16)))+'px';
     w.style.top=Math.max(8,Math.round(Math.random()*Math.max(8,H-bh-16)))+'px';
   }
-  function sleep(){idleFill();idle.hidden=false;idleMove();mx=null}
+  function sleep(){if(window.dpLocked){arm();return}idleFill();idle.hidden=false;idleMove();mx=null}
   /* the tap that wakes the panel must never reach a button underneath: everything belonging to that tap is swallowed */
   let guardUntil=0;
   function wake(){if(!idle.hidden){idle.hidden=true;guardUntil=Date.now()+800}arm()}
@@ -2173,7 +2268,7 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
     catch(e){ok=false;msg=e instanceof TypeError?'REST API nicht erreichbar':e.message}
     show();return ok;
   }
-  const want=()=>{const idleOn=!$('idle').hidden,nm=document.body.classList.contains('nm');return idleOn?(nm?1:4):nm?12:null};
+  const want=()=>{const idleOn=!$('idle').hidden,nm=document.body.classList.contains('nm'),h=new Date().getHours(),late=h>=22||h<7;return idleOn?(nm||late?1:4):nm?12:null};
   async function save(){
     if(store.get('dp_fk_saved',null))return;
     const b=await req('/api/brightness');let a=null;try{a=await req('/api/autoBrightness')}catch(e){}
@@ -2248,31 +2343,33 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
 /* phones: bus button folds the board open/closed; the clock grows into whatever room is free */
 {
   const t=$('time'),col=document.querySelector('.clock'),bw=$('busW');
-  const phoneLand=()=>innerHeight<=430&&innerWidth>innerHeight&&!document.body.classList.contains('tablet');
+  const phoneLand=()=>innerWidth>innerHeight&&(document.body.classList.contains('tablet')||innerHeight<=430);
   const contentH=()=>{const cs=getComputedStyle(col),g=parseFloat(cs.rowGap)||0;let h=0,n=0;for(const k of col.children){if(k.offsetParent===null&&getComputedStyle(k).position!=='fixed')continue;h+=k.offsetHeight;n++}return h+g*Math.max(0,n-1)};
   const avail=()=>{const cs=getComputedStyle(col);return col.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)};
+  const setFs=v=>{if(v)t.style.setProperty('font-size',v,'important');else t.style.removeProperty('font-size')};
   function target(){
+    t.style.removeProperty('font-size');
     document.body.classList.add('ckmax');
     let fs=parseFloat(getComputedStyle(t).fontSize);
     document.body.classList.remove('ckmax');
-    t.style.fontSize=fs+'px';
+    setFs(fs+'px');
     const tr=t.parentElement,tools=tr.querySelector('.tools');
     const aw=tr.clientWidth-(tools?tools.offsetWidth:0)-26,tw=t.scrollWidth;
-    if(tw>aw){fs=fs*aw/tw;t.style.fontSize=fs+'px'}
+    if(tw>aw){fs=fs*aw/tw;setFs(fs+'px')}
     const over=contentH()-avail();
-    if(over>0)fs=fs-over/0.9-3;
+    if(over>0)fs=fs-over*(fs/Math.max(1,t.offsetHeight))-3;
     return Math.round(Math.max(56,fs));
   }
   let last='';
   window.dpClock=apply=>{
-    if(!phoneLand()){if(apply)apply();t.style.fontSize='';last='';return}
-    const prevFs=t.style.fontSize,prevCls=document.body.className;
+    if(!phoneLand()){if(apply)apply();setFs('');last='';return}
+    const prevFs=t.style.getPropertyValue('font-size'),prevCls=document.body.className;
     t.style.transition='none';bw.style.transition='none';
     if(apply)apply();
     const newCls=document.body.className,tg=target()+'px';
-    document.body.className=prevCls;t.style.fontSize=prevFs;void col.offsetHeight;
+    document.body.className=prevCls;setFs(prevFs);void col.offsetHeight;
     t.style.transition='';bw.style.transition='';
-    requestAnimationFrame(()=>{document.body.className=newCls;if(tg!==last||t.style.fontSize!==tg){t.style.fontSize=tg;last=tg}});
+    requestAnimationFrame(()=>{document.body.className=newCls;if(tg!==last||t.style.getPropertyValue('font-size')!==tg){setFs(tg);last=tg}});
   };
   let closeT=0;
   const setOpen=o=>{
@@ -2283,6 +2380,42 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
   $('busT').addEventListener('click',()=>setOpen(!document.body.classList.contains('busopen')));
   addEventListener('resize',()=>window.dpClock());
   setTimeout(()=>window.dpClock(),1200);setInterval(()=>window.dpClock(),30e3);
+}
+
+/* tablet: switch the bus board for a small month calendar (choice is remembered) */
+{
+  const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
+  const fmtM=new Intl.DateTimeFormat('de-DE',{month:'long',year:'numeric'});
+  const fmtD=new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'numeric'});
+  let view=store.get('dp_tbview','bus');
+  const key=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+  function renderMini(){
+    const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+    $('mcM').textContent=fmtM.format(now);
+    const evDays=new Set();
+    for(const e of (evs||[])){const d=new Date(e.s);d.setHours(0,0,0,0);let n=0;while(d<e.e&&n++<40){evDays.add(key(d));d.setDate(d.getDate()+1)}}
+    const lead=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),td=now.getDate();
+    let h=WD.map(w=>`<span class="wd">${w}</span>`).join('')+'<span></span>'.repeat(lead);
+    for(let d=1;d<=days;d++){const dt=new Date(y,m,d),wd=(dt.getDay()+6)%7;h+=`<span class="d${d<td?' past':''}${d===td?' t':''}${wd>4?' we':''}${evDays.has(key(dt))?' hasev':''}">${d}</span>`}
+    $('mcG').innerHTML=h;
+    const [a]=dayBounds(),tm=new Date(a);tm.setDate(tm.getDate()+1);const tm2=new Date(tm);tm2.setDate(tm2.getDate()+1);
+    const lbl=d=>d<tm?'Heute':d<tm2?'Morgen':fmtD.format(d);
+    const up=(evs||[]).filter(e=>e.e>now).slice(0,5);
+    $('mcL').innerHTML=up.length?up.map(e=>`<div class="r"><b>${esc(lbl(e.s<a?a:e.s))}</b><span>${e.allDay?'':`<small>${hm(e.s)}</small>`}${esc(e.title)}</span></div>`).join(''):`<div class="none">${calUrl?'Keine Termine in den nächsten 7 Tagen':'Kalender noch nicht verbunden'}</div>`;
+  }
+  function apply(anim){
+    const tab=document.body.classList.contains('tablet'),cal=tab&&view==='cal';
+    const was=!$('mcal').hidden;
+    $('mcal').hidden=!cal;$('sbus').hidden=cal;document.body.classList.toggle('minical',cal);
+    if(cal)renderMini();
+    if(anim||was!==cal){const el=cal?$('mcal'):$('sbus');el.classList.remove('fadein');void el.offsetWidth;el.classList.add('fadein')}
+  }
+  const flip=v=>{view=v;store.set('dp_tbview',v);apply(true);if(window.dpClock)window.dpClock()};
+  $('busTg').addEventListener('click',e=>{e.stopPropagation();flip('cal')});
+  $('mcTg').addEventListener('click',e=>{e.stopPropagation();flip('bus')});
+  window.dpMini=()=>{if(!$('mcal').hidden)renderMini()};
+  addEventListener('resize',()=>apply(false));
+  apply(false);setInterval(window.dpMini,60e3);
 }
 
 /* display protection: shift the whole panel a few pixels every 3 minutes (prevents OLED burn-in) */

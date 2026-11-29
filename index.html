@@ -278,7 +278,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 24</span>
+        <span id="bat" class="bat">Version 26</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
@@ -368,6 +368,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <div class="stat bad" id="calErr" role="status"></div>
       </div>
       <ul class="ag" id="ag"></ul>
+      <div class="stat" id="pkStat" role="status"></div>
       <div class="note" style="margin:0">Fahrplandaten: <a href="https://transitous.org/sources/" target="_blank" rel="noopener" style="color:inherit">Transitous und Datenquellen</a></div>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
     </div>
@@ -1088,15 +1089,37 @@ const trackUrl=p=>p.num?(p.carrier==='Hermes'?'https://www.myhermes.de/empfangen
 const PST={'Kommt heute':'today','Abholbereit':'pick','Kommt morgen':'soon','Unterwegs':'way','Angekündigt':'way','Zugestellt':'done'};
 window.updExtraW=()=>updExtra();
 const updExtra=()=>document.body.classList.toggle('extra',!$('pk').hidden||!$('wb').hidden);
+const dayKey=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
+function pakWhen(p){
+  const md=dayKey(p.date),today=dayKey(Date.now());
+  if(p.status==='Abholbereit')return 'pick';
+  let d=null;
+  if(p.status==='Kommt heute')d=md;else if(p.status==='Kommt morgen')d=md+864e5;else return null;
+  d=dayKey(d);
+  if(d===today)return 'today';if(d===today+864e5)return 'tomorrow';return null;
+}
+function pakStat(){
+  const e=$('pkStat');if(!calUrl){e.textContent='';return}
+  const t=new Date();
+  if(pakErr){e.textContent='Pakete: '+pakErr;e.classList.add('bad');return}
+  e.classList.remove('bad');
+  if(paks===null){e.textContent='Pakete: wird geprüft …';return}
+  const open=paks.filter(p=>p.status!=='Zugestellt').length,rel=paks.filter(p=>pakWhen(p)).length;
+  e.textContent=`Pakete: ${rel?rel+' für heute/morgen/abholbereit':'heute und morgen keins'} · ${open} unterwegs · geprüft ${hm(t)}`;
+}
 function renderPak(){
+  pakStat();
   const el=$('pk');
-  const rel=(paks||[]).filter(p=>p.status==='Kommt heute'||p.status==='Abholbereit');
+  const ord={today:0,pick:1,tomorrow:2};
+  const rel=(paks||[]).filter(p=>pakWhen(p)).sort((a,b)=>ord[pakWhen(a)]-ord[pakWhen(b)]);
   if(!rel.length){el.hidden=true;updExtra();return}
-  el.innerHTML=rel.slice(0,3).map(p=>{
+  const maxP=window.innerHeight<430&&window.innerWidth>window.innerHeight&&!$('wb').hidden?2:3;
+  el.innerHTML=rel.slice(0,maxP).map(p=>{
     const title=p.shop||String(p.subject||'').replace(/^(ihre?|deine?)\s+/i,'').slice(0,40);
-    const st=p.status==='Kommt heute'?`<span class="ps today"><span class="kw">kommt </span>heute${p.window?' '+esc(p.window):''}</span>`:'<span class="ps pick">abholbereit</span>';
+    const w=pakWhen(p);
+    const st=w==='pick'?'<span class="ps pick">abholbereit</span>':`<span class="ps ${w==='today'?'today':'soon'}"><span class="kw">kommt </span>${w==='today'?'heute':'morgen'}${p.window&&w==='today'?' '+esc(p.window):''}</span>`;
     return `<a class="pr" href="${esc(trackUrl(p))}" target="_blank" rel="noopener"><span class="cr ${p.carrier==='Hermes'?'hm':'dh'}">${esc(p.carrier)}</span><span class="pi"><b>${esc(title)}</b>${st}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`;
-  }).join('')+(rel.length>3?`<div class="pd">+ ${rel.length-3} weitere</div>`:'');
+  }).join('')+(rel.length>maxP?`<div class="pd">+ ${rel.length-maxP} weitere</div>`:'');
   el.hidden=false;updExtra();
 }
 async function loadPak(){
@@ -1105,7 +1128,7 @@ async function loadPak(){
     const r=await fetch(calUrl+(calUrl.includes('?')?'&':'?')+'pakete=1&t='+Date.now());
     const j=await r.json().catch(()=>{throw new Error('Skript antwortet nicht')});
     if(j.error)throw new Error(String(j.error));
-    if(!Array.isArray(j.packages)){paks=[];renderPak();return}
+    if(!Array.isArray(j.packages))throw new Error('Skript kennt noch keine Pakete – neuen Code bereitstellen (neue Version).');
     paks=j.packages.map(p=>({carrier:String(p.carrier||'DHL'),num:String(p.num||''),subject:String(p.subject||''),date:String(p.date||''),status:String(p.status||'Angekündigt'),window:String(p.window||''),shop:String(p.shop||'')}));
     pakErr='';
   }catch(e){pakErr=e instanceof TypeError?'Skript nicht erreichbar':e.message}

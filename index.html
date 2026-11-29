@@ -200,6 +200,37 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .ghome:hover{border-color:#4a4e52}.ghome:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .ghome svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .ghome b{display:block;font-weight:500;font-size:16px;line-height:1.2}.ghome small{display:block;color:var(--dim);font-size:13px}
+.now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.now[hidden]{display:none}
+.rnh{display:flex;align-items:center;gap:8px}.rnh b{font-size:17px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rnh svg{width:22px;height:22px;fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.rnh svg.rn{stroke:#5aa9ff}.rnh svg.sn{stroke:#eceae6}
+.rns{font-size:13px;color:var(--dim);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rnb{display:flex;align-items:flex-end;gap:3px;height:38px;margin-top:6px}
+.rnb i{flex:1;min-height:3px;border-radius:3px 3px 1px 1px;background:#2c2f32}
+.rnb i.r{background:#5aa9ff}.rnb i.s{background:#dfe6ee}
+.rnl{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:3px;font-variant-numeric:tabular-nums}
+.wi{display:flex;flex-direction:column;align-items:center;gap:2px;padding-left:12px;border-left:1px solid var(--line)}
+.wi svg{width:48px;height:48px}
+.wi .ws{font-size:16px;font-weight:500;white-space:nowrap}.wi .ws.hot{color:#ff8a6b}
+.wi .wg{font-size:12px;color:var(--dim);white-space:nowrap}
+.wb{padding:10px 14px}
+.wbh{display:flex;align-items:center;gap:10px;font-size:17px;white-space:nowrap}
+.wbh .rt{width:12px;height:12px;background:#1d9a4b;transform:rotate(45deg);border-radius:2px;flex:none}
+.wbh b{font-weight:600}.wbh .sc{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}.wbh .vs{color:var(--dim)}
+.wbh .op{overflow:hidden;text-overflow:ellipsis}
+.wbs{font-size:13px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbs .lv{color:#ff5a14;font-weight:600}
+@media(max-height:430px) and (min-aspect-ratio:1/1){
+ .time{font-size:min(14vw,27vh)}
+ .clock{gap:5px}
+ .now{padding:7px 12px}.rnb{height:22px;margin-top:4px}.rnl{display:none}
+ .wi svg{width:34px;height:34px}.wi .ws{font-size:15px}
+ .art{width:clamp(70px,22vh,110px)}
+ .mus .mt{font-size:clamp(18px,5.5vh,26px)}
+ .mfoot{display:none}
+ .wb{padding:7px 12px}.wbh{font-size:15px}.wbh .sc{font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -212,7 +243,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 14</span>
+        <span id="bat" class="bat">Version 16</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
@@ -221,10 +252,18 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
     <div class="drow"><div class="date" id="date">&nbsp;</div><div class="bus" id="bus" role="status"></div></div>
     <div class="nx" id="nx"></div>
     <div class="mag" id="mag" role="button" tabindex="0" aria-label="Termine öffnen"></div>
-    <a class="ghome" id="ghome" href="https://home.google.com/" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>
-      <span><b>Google Home</b><small>Licht, Geräte &amp; Szenen steuern</small></span>
-    </a>
+    <div class="now" id="now" hidden>
+      <div class="rn">
+        <div class="rnh"><svg viewBox="0 0 24 24" id="rnI" aria-hidden="true"></svg><b id="rnH"></b></div>
+        <div class="rns" id="rnS"></div>
+        <div class="rnb" id="rnB" aria-hidden="true"></div>
+        <div class="rnl" id="rnL"></div>
+      </div>
+      <div class="wi">
+        <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="none" stroke="#2c2f32" stroke-width="2"/><text x="30" y="11" text-anchor="middle" font-size="9" fill="#8e9195">N</text><path id="wiA" d="M30 14 L36 34 L30 30 L24 34 Z" fill="#eceae6"/></svg>
+        <span class="ws" id="wiS">-- km/h</span><span class="wg" id="wiG"></span>
+      </div>
+    </div>
     <div class="np" id="np">
       <div class="disc" aria-hidden="true"></div>
       <div class="meta"><span class="tr" id="npT">Spotify</span><span class="ar" id="npA">Tippe auf Musik zum Verbinden</span></div>
@@ -295,6 +334,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
       <ul class="ag" id="ag"></ul>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
     </div>
+    <div class="card wb" id="wb" role="status" hidden></div>
   </aside>
 </div>
 <div class="pop" id="wxPop" hidden>
@@ -315,7 +355,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   var data;
   try {
-    data = p.bus ? bus_() : calendar_(p);
+    data = p.werder ? werder_() : p.bus ? bus_() : calendar_(p);
   } catch (err) {
     data = { error: String(err && err.message || err) };
   }
@@ -387,6 +427,12 @@ function bus_() {
   var out = { stop: st.name, deps: deps, updated: new Date().toISOString() };
   cache.put('bus', JSON.stringify(out), 30);
   return out;
+}
+
+function werder_() {
+  var r = UrlFetchApp.fetch('https://api.openligadb.de/getmatchesbyteamid/134/1/1', { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('OpenLigaDB antwortet mit Code ' + r.getResponseCode());
+  return { matches: JSON.parse(r.getContentText()) };
 }
 </script>
 <div class="night"></div>
@@ -625,6 +671,42 @@ $('spOut').addEventListener('click',()=>{tok=null;store.set('sp_tok',null);st=nu
   if(tok){stat('Verbunden, frage Spotify ab …');schedule(50)}
 })();
 
+/* rain / snow / wind card */
+const DIRS=['N','NO','O','SO','S','SW','W','NW'];
+function renderNow(j){
+  const m=j.minutely_15||{},c=j.current||{};
+  const t=(m.time||[]).map(x=>new Date(x)),now=Date.now();
+  let idx=t.findIndex(d=>d.getTime()+15*60e3>now);if(idx<0)idx=0;
+  const P=[],S=[],T=[];
+  for(let i=idx;i<idx+12&&i<t.length;i++){P.push(+(m.precipitation||[])[i]||0);S.push(+(m.snowfall||[])[i]||0);T.push(t[i])}
+  const wet=v=>v>=0.05;
+  const snowy=S.some(v=>v>0);
+  const kind=snowy?'Schnee':'Regen';
+  const mmh=Math.max(0,...P)*4;
+  const lvl=mmh<2.5?'leicht':mmh<7.6?'mäßig':'kräftig';
+  let head,sub;
+  const first=P.findIndex(wet);
+  if(first<0){head='Die nächsten 3 Std. trocken';sub='kein Regen in Sicht'}
+  else{
+    let end=first;while(end<P.length&&wet(P[end]))end++;
+    const until=end<P.length?'bis etwa '+hm(new Date(T[end].getTime())):'bis nach '+hm(new Date(T[T.length-1].getTime()+15*60e3));
+    head=first===0?kind+' jetzt':kind+' ab '+hm(T[first]);
+    sub=lvl+' · '+until+(snowy&&S.reduce((a,b)=>a+b,0)>=0.5?' · glatt möglich':'');
+  }
+  $('rnI').innerHTML=first<0?ICONS.sun:(snowy?ICONS.snow:ICONS.rain);
+  $('rnI').setAttribute('class',first<0?'':(snowy?'sn':'rn'));
+  $('rnH').textContent=head;$('rnS').textContent=sub;
+  const cap=Math.max(1,Math.max(...P,0));
+  $('rnB').innerHTML=P.map((v,i)=>`<i class="${wet(v)?(S[i]>0?'s':'r'):''}" style="height:${Math.round(3+Math.min(1,v/cap)*35)}px"></i>`).join('');
+  const lt=T.length?[T[4],T[8],T[11]]:[];
+  $('rnL').innerHTML='<span>jetzt</span>'+lt.map(d=>d?`<span>${hm(d)}</span>`:'').join('');
+  const ws=Math.round(+c.wind_speed_10m||0),wg=Math.round(+c.wind_gusts_10m||0),wd=+c.wind_direction_10m||0;
+  $('wiS').textContent=ws+' km/h';$('wiS').classList.toggle('hot',wg>=60);
+  $('wiG').textContent='Böen '+wg+' · '+DIRS[Math.round(wd/45)%8];
+  $('wiA').setAttribute('transform','rotate('+((wd+180)%360)+' 30 30)');
+  $('now').hidden=false;
+}
+
 /* weather (Open-Meteo, no key) */
 const WXC={0:['Klar','sun'],1:['Überwiegend klar','sun'],2:['Teils bewölkt','part'],3:['Bewölkt','cloud'],45:['Nebel','fog'],48:['Nebel','fog'],
   51:['Nieselregen','rain'],53:['Nieselregen','rain'],55:['Nieselregen','rain'],56:['Gefrierender Niesel','rain'],57:['Gefrierender Niesel','rain'],
@@ -650,7 +732,7 @@ const wxRender=(t,desc,minmax,icon)=>{$('wxT').textContent=t;$('wxD').textConten
 async function loadWx(){
   if(!loc){wxRender('--°','Ort fürs Wetter festlegen','', 'cloud');return}
   try{
-    const u='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(loc.lat)+'&longitude='+encodeURIComponent(loc.lon)+'&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1';
+    const u='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(loc.lat)+'&longitude='+encodeURIComponent(loc.lon)+'&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m&minutely_15=precipitation,snowfall&forecast_minutely_15=16&past_minutely_15=1&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1';
     const r=await fetch(u);if(!r.ok)throw new Error(r.status);
     const j=await r.json();const c=j.current||{};
     const w=WXC[c.weather_code]||['Wetter','cloud'];
@@ -658,6 +740,7 @@ async function loadWx(){
     const mx=j.daily&&j.daily.temperature_2m_max?Math.round(j.daily.temperature_2m_max[0]):null;
     const mn=j.daily&&j.daily.temperature_2m_min?Math.round(j.daily.temperature_2m_min[0]):null;
     wxRender(Math.round(c.temperature_2m)+'°',w[0]+' · '+loc.name,mx!=null?'max '+mx+'° · min '+mn+'°':'',ic);
+    try{renderNow(j)}catch(e){$('now').hidden=true}
   }catch(e){wxRender('--°','Wetter nicht erreichbar','','cloud')}
 }
 const wxOpen=()=>{$('wxPop').hidden=false;$('wxErr').textContent='';$('wxRes').innerHTML='';setTimeout(()=>$('wxQ').focus(),50)};
@@ -731,7 +814,7 @@ function renderCal(){
   if(!h)h=today.length?'Heute keine weiteren Termine':'Heute keine Termine';
   $('nx').innerHTML=h;
   const upcoming=all.concat(timed.filter(e=>e.e>now));
-  const maxR=window.innerHeight<430&&window.innerWidth>window.innerHeight?3:4;
+  const maxR=window.innerHeight<430&&window.innerWidth>window.innerHeight?2:3;
   const show=upcoming.slice(0,maxR);
   $('mag').innerHTML=show.length?show.map(e=>{
     const c=!e.allDay&&e.s<=now;
@@ -806,11 +889,62 @@ async function loadBus(){
 }
 $('bus').addEventListener('click',()=>{if(!calUrl)setTab('cal')});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BUS_ON)loadBus()});
-/* google home: open the app on Android, the web app elsewhere */
-if(/Android/i.test(navigator.userAgent)){$('ghome').href='intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.google.android.apps.chromecast.app;S.browser_fallback_url='+encodeURIComponent('https://home.google.com/')+';end';$('ghome').removeAttribute('target')}
 /* bus paused until an official VBN API key is available */
 const BUS_ON=false;
 if(BUS_ON){loadBus();setInterval(loadBus,60e3);setInterval(renderBus,15e3)}else{$('bus').hidden=true}
+
+/* Werder Bremen: card only on match days (OpenLigaDB, free, no key) */
+const OLDB='https://api.openligadb.de';
+let wbMatch=null,wbT=null;
+const wbIsW=t=>t&&/werder/i.test(t.teamName||'');
+async function wbFetch(){
+  const tries=['/getmatchesbyteamid/134/1/1','/getmatchesbyteam/Werder%20Bremen/1/1'];
+  for(const p of tries){
+    try{const r=await fetch(OLDB+p);if(!r.ok)continue;const j=await r.json();const l=(Array.isArray(j)?j:[]).filter(m=>wbIsW(m.team1)||wbIsW(m.team2));if(l.length)return l}catch(e){}
+  }
+  if(calUrl){try{const r=await fetch(calUrl+(calUrl.includes('?')?'&':'?')+'werder=1&t='+Date.now());const j=await r.json();if(Array.isArray(j.matches))return j.matches.filter(m=>wbIsW(m.team1)||wbIsW(m.team2))}catch(e){}}
+  return null;
+}
+function wbScore(m){
+  const g=(m.goals||[]).filter(x=>x.scoreTeam1!=null);
+  const last=g[g.length-1];
+  const fin=(m.matchResults||[]).find(r=>r.resultTypeID===2)||(m.matchResults||[]).slice(-1)[0];
+  if(m.matchIsFinished&&fin)return [fin.pointsTeam1,fin.pointsTeam2,null];
+  if(last)return [last.scoreTeam1,last.scoreTeam2,last];
+  return [0,0,null];
+}
+function renderWerder(){
+  const el=$('wb');const m=wbMatch;
+  if(!m){el.hidden=true;return}
+  const ko=new Date(m.matchDateTimeUTC||m.matchDateTime),now=Date.now();
+  const home=wbIsW(m.team1),opp=home?m.team2:m.team1;
+  const oppName=String(opp&&(opp.shortName||opp.teamName)||'Gegner');
+  const [s1,s2,lg]=wbScore(m);
+  const ws=home?s1:s2,os=home?s2:s1;
+  const live=!m.matchIsFinished&&now>=ko.getTime();
+  let state,score;
+  if(m.matchIsFinished){state='Endstand';score=true}
+  else if(live){const min=Math.min(120,Math.max(1,Math.round((now-ko)/60000)-(now-ko>47*60e3?15:0)));state=`<span class="lv">Live</span> ca. ${min}'`;score=true}
+  else{state=`Heute ${hm(ko)} · ${home?'Heimspiel':'auswärts'}`;score=false}
+  el.innerHTML=`<div class="wbh"><span class="rt" aria-hidden="true"></span><b>Werder</b>${score?`<span class="sc">${esc(ws)} : ${esc(os)}</span>`:'<span class="vs">vs.</span>'}<span class="op">${esc(oppName)}</span></div>`+
+    `<div class="wbs">${state}${lg&&lg.goalGetterName?` · zuletzt ${esc(lg.goalGetterName)}${lg.matchMinute?' '+esc(lg.matchMinute)+"'":''}`:''}</div>`;
+  el.hidden=false;
+}
+async function loadWerder(){
+  clearTimeout(wbT);
+  const l=await wbFetch();
+  const today=new Date().toDateString();
+  wbMatch=null;
+  if(l){
+    const td=l.filter(m=>new Date(m.matchDateTimeUTC||m.matchDateTime).toDateString()===today);
+    wbMatch=td[0]||null;
+  }
+  renderWerder();
+  let next=30*60e3;
+  if(wbMatch&&!wbMatch.matchIsFinished){const ko=new Date(wbMatch.matchDateTimeUTC||wbMatch.matchDateTime).getTime();next=Date.now()>ko-20*60e3?60e3:Math.min(next,Math.max(60e3,ko-20*60e3-Date.now()))}
+  wbT=setTimeout(loadWerder,next);
+}
+loadWerder();
 
 tick();setInterval(tick,1000);
 }

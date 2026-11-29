@@ -278,7 +278,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 27</span>
+        <span id="bat" class="bat">Version 28</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
@@ -466,13 +466,15 @@ function pakete_() {
       var info = {
         carrier: carrier, num: num, subject: subj, date: m.getDate().toISOString(),
         status: status_(subj) || status_(head) || 'Angekündigt',
-        window: win_(head), shop: shop_(subj) || shop_(body.slice(0, 3000))
+        window: win_(head), shop: shop_(subj) || shop_(body.slice(0, 3000)),
+        day: day_(subj + ' ' + body.slice(0, 5000), m.getDate())
       };
       var old = map[key];
       if (!old) { map[key] = info; return; }
       if (info.date > old.date) {
         info.shop = info.shop || old.shop;
         info.window = info.window || (info.status === old.status ? old.window : '');
+        info.day = info.day || (info.status === old.status ? old.day : '');
         map[key] = info;
       } else {
         old.shop = old.shop || info.shop;
@@ -505,12 +507,43 @@ function status_(t) {
   return '';
 }
 function win_(t) {
-  var m = t.match(/(\d{1,2})[:.](\d{2})\s*(?:Uhr)?\s*(?:-|–|bis)\s*(\d{1,2})[:.](\d{2})\s*Uhr/i);
+  var m = t.match(/(\d{1,2})[:.](\d{2})\s*(?:Uhr)?\s*(?:-|–|bis|und)\s*(\d{1,2})[:.](\d{2})\s*Uhr/i);
   return m ? (m[1] + ':' + m[2] + '–' + m[3] + ':' + m[4]) : '';
 }
 function shop_(t) {
+  var s = t.match(/^(?:Ihre|Deine)\s+(.{2,50}?)\s+(?:Sendung|Paket)\b/i);
+  if (s && !/^(DHL|Hermes|neue|eine)$/i.test(s[1])) return s[1].replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
   var m = t.match(/(?:Sendung|Paket|Bestellung|Lieferung)\s+von\s+([^,.:!?|()\n]{2,40}?)(?:\s+(?:ist|kommt|wird|wurde|an|für|ab)\b|[,.:!?|()]|$)/i);
   return m ? m[1].trim() : '';
+}
+
+// Erwarteter Liefertag aus Text wie "Zustellung voraussichtlich Montag, 30.11.2026" oder "kommt am 30. November"
+var MONATE_ = { januar: 1, februar: 2, 'märz': 3, maerz: 3, april: 4, mai: 5, juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, dezember: 12 };
+var TAGE_ = { sonntag: 0, montag: 1, dienstag: 2, mittwoch: 3, donnerstag: 4, freitag: 5, samstag: 6 };
+function day_(t, mailDate) {
+  var tz = Session.getScriptTimeZone() || 'Europe/Berlin';
+  var base = new Date(Utilities.formatDate(mailDate, tz, 'yyyy-MM-dd') + 'T12:00:00');
+  var fmt = function (d) { return Utilities.formatDate(d, tz, 'yyyy-MM-dd'); };
+  var ctx = /(zustellung|zugestellt|zustelltag|kommt|liefer|ankunft|erwartet|voraussichtlich)[^.!?]{0,80}?/i;
+  var src = t.match(new RegExp(ctx.source + '(\\d{1,2})\\.\\s?(\\d{1,2})\\.(\\d{2,4})?', 'i'));
+  if (src) return fmt(mk_(base, +src[2], +src[3], src[4]));
+  src = t.match(new RegExp(ctx.source + '(\\d{1,2})\\.\\s?(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)', 'i'));
+  if (src) return fmt(mk_(base, +src[2], MONATE_[src[3].toLowerCase()], ''));
+  src = t.match(new RegExp(ctx.source + '\\b(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\\b', 'i'));
+  if (src) {
+    var d = new Date(base), want = TAGE_[src[2].toLowerCase()];
+    for (var i = 0; i < 7 && d.getDay() !== want; i++) d.setDate(d.getDate() + 1);
+    return fmt(d);
+  }
+  if (/kommt morgen|morgen zugestellt|zustellung morgen|wird morgen/i.test(t)) { var m1 = new Date(base); m1.setDate(m1.getDate() + 1); return fmt(m1); }
+  if (/kommt heute|heute zugestellt|zustellung heute|wird heute|heute zwischen/i.test(t)) return fmt(base);
+  return '';
+}
+function mk_(base, d, m, y) {
+  var yr = y ? (String(y).length === 2 ? 2000 + Number(y) : Number(y)) : base.getFullYear();
+  var r = new Date(yr, m - 1, d, 12);
+  if (!y && r.getTime() < base.getTime() - 60 * 864e5) r.setFullYear(yr + 1);
+  return r;
 }
 </script>
 <div class="night"></div>
@@ -1090,9 +1123,12 @@ const PST={'Kommt heute':'today','Abholbereit':'pick','Kommt morgen':'soon','Unt
 window.updExtraW=()=>updExtra();
 const updExtra=()=>document.body.classList.toggle('extra',!$('pk').hidden||!$('wb').hidden);
 const dayKey=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
+const ymd=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 function pakWhen(p){
   const md=dayKey(p.date),today=dayKey(Date.now());
+  if(p.status==='Zugestellt')return null;
   if(p.status==='Abholbereit')return 'pick';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(p.day||'')){if(p.day===ymd(Date.now()))return 'today';if(p.day===ymd(Date.now()+864e5))return 'tomorrow';return null}
   let d=null;
   if(p.status==='Kommt heute')d=md;else if(p.status==='Kommt morgen')d=md+864e5;else return null;
   d=dayKey(d);
@@ -1117,7 +1153,7 @@ function renderPak(){
   el.innerHTML=rel.slice(0,maxP).map(p=>{
     const title=p.shop||String(p.subject||'').replace(/^(ihre?|deine?)\s+/i,'').slice(0,40);
     const w=pakWhen(p);
-    const st=w==='pick'?'<span class="ps pick">abholbereit</span>':`<span class="ps ${w==='today'?'today':'soon'}"><span class="kw">kommt </span>${w==='today'?'heute':'morgen'}${p.window&&w==='today'?' '+esc(p.window):''}</span>`;
+    const st=w==='pick'?'<span class="ps pick">abholbereit</span>':`<span class="ps ${w==='today'?'today':'soon'}"><span class="kw">kommt </span>${w==='today'?'heute':'morgen'}${p.window?' '+esc(p.window):''}</span>`;
     return `<a class="pr" href="${esc(trackUrl(p))}" target="_blank" rel="noopener"><span class="cr ${p.carrier==='Hermes'?'hm':'dh'}">${esc(p.carrier)}</span><span class="pi"><b>${esc(title)}</b>${st}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`;
   }).join('')+(rel.length>maxP?`<div class="pd">+ ${rel.length-maxP} weitere</div>`:'');
   el.hidden=false;updExtra();
@@ -1129,7 +1165,7 @@ async function loadPak(){
     const j=await r.json().catch(()=>{throw new Error('Skript antwortet nicht')});
     if(j.error)throw new Error(String(j.error));
     if(!Array.isArray(j.packages))throw new Error('Skript kennt noch keine Pakete – neuen Code bereitstellen (neue Version).');
-    paks=j.packages.map(p=>({carrier:String(p.carrier||'DHL'),num:String(p.num||''),subject:String(p.subject||''),date:String(p.date||''),status:String(p.status||'Angekündigt'),window:String(p.window||''),shop:String(p.shop||'')}));
+    paks=j.packages.map(p=>({carrier:String(p.carrier||'DHL'),num:String(p.num||''),subject:String(p.subject||''),date:String(p.date||''),status:String(p.status||'Angekündigt'),window:String(p.window||''),shop:String(p.shop||''),day:String(p.day||'')}));
     pakErr='';
   }catch(e){pakErr=e instanceof TypeError?'Skript nicht erreichbar':e.message}
   renderPak();

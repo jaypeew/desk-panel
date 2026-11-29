@@ -100,7 +100,7 @@ body.music .np{display:none}
 .del:hover{opacity:1;color:var(--ink)}
 .empty{color:var(--dim);font-size:15px;padding:10px 0}
 form{display:flex;gap:6px}
-#spForm,#calForm,#wxForm,#xfForm,#pinForm{flex-wrap:wrap}#spForm .btn,#calForm .btn,#wxForm .btn,#xfForm .btn,#pinForm .btn{flex:1 0 120px}
+#spForm,#calForm,#wxForm,#xfForm,#pinForm,#xfLockX{flex-wrap:wrap}#spForm .btn,#calForm .btn,#wxForm .btn,#xfForm .btn,#pinForm .btn,#xfLock .btn{flex:1 0 120px}
 form input{flex:1 1 200px;height:44px;border-radius:12px;border:1px solid var(--line);background:#111214;padding:0 12px;font-size:16px}
 .note{font-size:13px;color:var(--dim);margin-top:6px}
 .night{position:fixed;inset:0;pointer-events:none;background:#000;opacity:0;transition:opacity .8s}
@@ -300,7 +300,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 34</span>
+        <span id="bat" class="bat">Version 36</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -632,8 +632,8 @@ function dhl_(num, wait) {
 <div class="pop" id="pinPop" hidden>
   <div class="card" role="dialog" aria-label="Übertragung entsperren">
     <h2>Einstellungen vom PC</h2>
-    <div class="note" style="margin:0">Gib die PIN ein, die du am PC für die Übertragung festgelegt hast.</div>
-    <form id="pinForm" autocomplete="off"><input id="pinIn" type="password" inputmode="text" placeholder="PIN" aria-label="PIN"><button class="btn go" type="submit">Übernehmen</button></form>
+    <div class="note" style="margin:0">Gib deine PIN ein.</div>
+    <form id="pinForm" autocomplete="off"><input id="pinIn" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN"><button class="btn go" type="submit">Übernehmen</button></form>
     <div class="stat bad" id="pinErr" role="status"></div>
     <button class="link" id="pinCancel" type="button">Abbrechen</button>
   </div>
@@ -642,7 +642,7 @@ function dhl_(num, wait) {
   <div class="card" role="dialog" aria-label="Aufs Handy übertragen">
     <h2>Aufs Handy übertragen <button class="ico" id="xfClose" type="button" aria-label="Schließen">×</button></h2>
     <div class="note" style="margin:0">Scann den Code mit der Handy-Kamera. Das Handy übernimmt Skript-Link, Spotify, Wetterort und ausgeblendete Pakete.</div>
-    <form id="xfForm" autocomplete="off"><input id="xfPin" type="password" placeholder="PIN festlegen (mind. 6 Zeichen)" aria-label="PIN für die Übertragung"><button class="btn go" type="submit">QR erzeugen</button></form>
+    <form id="xfForm" autocomplete="off"><input id="xfPin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN"><button class="btn go" type="submit">QR erzeugen</button></form>
     <div id="xfQr" class="xfqr" aria-label="QR-Code" hidden></div>
     <label class="xfo"><input type="checkbox" id="xfSp" checked> Spotify-Anmeldung mit übertragen</label>
     <div class="row"><button class="btn" id="xfCopy" type="button" disabled>Link kopieren</button></div>
@@ -1367,21 +1367,32 @@ function xferReset(){xfUrl='';$('xfQr').hidden=true;$('xfQr').innerHTML='';$('xf
 $('xfForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const pin=$('xfPin').value;
-  if(pin.length<6){$('xfInfo').textContent='Die PIN braucht mindestens 6 Zeichen.';return}
+  if(Date.now()<xfBlock){$('xfInfo').textContent='Zu viele Versuche. Warte eine Minute.';return}
+  if(!(await pinOk(pin))){xfTries++;if(xfTries>=3){xfBlock=Date.now()+60e3;xfTries=0}xferReset();$('xfInfo').textContent='PIN falsch.';return}
+  xfTries=0;
   try{
     const blob=await sealSetup(xferData(),pin);
     xfUrl=location.origin+location.pathname+'#s2='+blob;
     if(typeof qrcode!=='function')throw new Error('noqr');
     const q=qrcode(0,'L');q.addData(xfUrl);q.make();
     $('xfQr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});$('xfQr').hidden=false;$('xfCopy').disabled=false;
-    xferInfo();$('xfInfo').textContent+=' · PIN merken, das Handy fragt danach.';
+    xferInfo();$('xfInfo').textContent+=' · Am Handy dieselbe PIN eingeben.';
   }catch(err){$('xfCopy').disabled=!xfUrl;$('xfInfo').textContent=xfUrl?'QR-Code ging nicht, nimm „Link kopieren“.':'Verschlüsseln ging nicht.'}
 });
-$('xferBtn').addEventListener('click',()=>{$('xfPop').hidden=false;$('xfPin').value='';xferReset();setTimeout(()=>$('xfPin').focus(),50)});
-$('xfClose').addEventListener('click',()=>{$('xfPop').hidden=true;xferReset()});
-$('xfPop').addEventListener('click',e=>{if(e.target===$('xfPop')){$('xfPop').hidden=true;xferReset()}});
+const PIN_SALT='sAQ_UQRgvfm7fLhpkxWuSA',PIN_HASH='q5KKjZz34o3oSHJmem3gpy-jm-ONIHDIi4xyjaeJg6E';
+async function pinOk(pin){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64uToBytes(PIN_SALT),iterations:310000,hash:'SHA-256'},base,256));
+  return bytesToB64u(bits)===PIN_HASH;
+}
+let xfTries=0,xfBlock=0;
+function xfLock(){$('xfPin').value='';xferReset()}
+$('xferBtn').addEventListener('click',()=>{$('xfPop').hidden=false;xfLock();setTimeout(()=>$('xfPin').focus(),50)});
+$('xfClose').addEventListener('click',()=>{$('xfPop').hidden=true;xfLock()});
+$('xfPop').addEventListener('click',e=>{if(e.target===$('xfPop')){$('xfPop').hidden=true;xfLock()}});
 $('xfSp').addEventListener('change',xferReset);
 $('xfPin').addEventListener('input',()=>{if(xfUrl)xferReset()});
+$('xfSp').addEventListener('change',()=>{$('xfInfo').textContent+=' Bitte QR neu erzeugen.'});
 $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await navigator.clipboard.writeText(xfUrl);toast('Link kopiert')}catch(e){toast('Kopieren ging nicht')}});
 /* phone side: ask for the PIN */
 if(pendingSetup){

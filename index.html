@@ -196,6 +196,10 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .bus b{font-weight:600}
 .bus .bm{color:var(--dim)}
 .bus .late{color:#ff8a6b;font-weight:600}.bus .ontime{color:var(--ok);font-size:13px}
+.ghome{display:flex;align-items:center;gap:12px;align-self:flex-start;min-height:52px;padding:8px 18px 8px 12px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}
+.ghome:hover{border-color:#4a4e52}.ghome:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ghome svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.ghome b{display:block;font-weight:500;font-size:16px;line-height:1.2}.ghome small{display:block;color:var(--dim);font-size:13px}
 </style>
 </head>
 <body>
@@ -208,7 +212,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 12</span>
+        <span id="bat" class="bat">Version 14</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
@@ -216,13 +220,11 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
     <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
     <div class="drow"><div class="date" id="date">&nbsp;</div><div class="bus" id="bus" role="status"></div></div>
     <div class="nx" id="nx"></div>
-    <div class="scale" aria-hidden="true">
-      <div id="evs"></div>
-      <div class="fill" id="fill"></div>
-      <div class="ticks" id="ticks"></div>
-      <div class="lbl" id="lbl"></div>
-    </div>
     <div class="mag" id="mag" role="button" tabindex="0" aria-label="Termine öffnen"></div>
+    <a class="ghome" id="ghome" href="https://home.google.com/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>
+      <span><b>Google Home</b><small>Licht, Geräte &amp; Szenen steuern</small></span>
+    </a>
     <div class="np" id="np">
       <div class="disc" aria-hidden="true"></div>
       <div class="meta"><span class="tr" id="npT">Spotify</span><span class="ar" id="npA">Tippe auf Musik zum Verbinden</span></div>
@@ -237,7 +239,6 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tabM" aria-selected="true">Musik</button>
       <button class="tab" role="tab" id="tabC" aria-selected="false">Termine</button>
-      <button class="tab" role="tab" id="tabF" aria-selected="false">Fokus</button>
     </div>
     <div class="card mus" id="vMusic">
       <div class="setup" id="spSetup">
@@ -278,27 +279,6 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <div class="stat" id="mStat" role="status"></div>
         <div class="mfoot"><span class="dev" id="mDev"></span><button class="link" id="spOut" type="button">Abmelden</button></div>
       </div>
-    </div>
-    <div class="view" id="vFocus">
-    <div class="card">
-      <h2>Timer <span id="tState">bereit</span></h2>
-      <div class="tread" id="tRead">25:00</div>
-      <div class="bar"><i id="tBar"></i></div>
-      <div class="row" id="presets"></div>
-      <div class="row" style="margin-top:6px">
-        <button class="btn go" id="tGo">Start</button>
-        <button class="btn" id="tReset">Zurücksetzen</button>
-      </div>
-    </div>
-    <div class="card todo">
-      <h2>Heute <span id="tCount"></span></h2>
-      <ul class="list" id="list"></ul>
-      <form id="addForm" autocomplete="off">
-        <input id="addIn" type="text" placeholder="Neue Aufgabe" maxlength="120" aria-label="Neue Aufgabe">
-        <button class="btn" type="submit">Hinzufügen</button>
-      </form>
-      <div class="note" id="note">Beispielaufgaben, einfach abhaken oder löschen.</div>
-    </div>
     </div>
     <div class="card calv" id="vCal">
       <h2>Heute <span id="calN"></span></h2>
@@ -421,8 +401,6 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
 
 /* clock + day scale */
-$('ticks').innerHTML=Array.from({length:49},(_,i)=>`<i class="${i%6===0?'h':''}"></i>`).join('');
-$('lbl').innerHTML=[0,6,12,18,24].map(h=>`<b style="left:${h/24*100}%">${pad(h)}</b>`).join('');
 const kw=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
 const fmtDate=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long'});
 let lastMin=-1;
@@ -432,69 +410,12 @@ const tick=()=>{
   if(d.getMinutes()!==lastMin){
     lastMin=d.getMinutes();
     $('date').textContent=fmtDate.format(d);
-    const f=(d.getHours()*60+d.getMinutes())/1440;
-    $('fill').style.width=(f*100).toFixed(2)+'%';
     if(window.dpMinute)window.dpMinute(d);
   }
-  timerTick();
 };
 
 /* battery */
 if(navigator.getBattery){navigator.getBattery().then(b=>{const u=()=>{$('bat').textContent=`Akku ${Math.round(b.level*100)} %${b.charging?' · lädt':''}`};u();b.addEventListener('levelchange',u);b.addEventListener('chargingchange',u)}).catch(()=>{})}
-
-/* timer */
-const PRE=[5,15,25,50];
-let T=store.get('dp_timer',{min:25,end:0,left:25*60e3,run:false});
-let actx=null,fired=false;
-$('presets').innerHTML=PRE.map(m=>`<button class="btn pre" data-m="${m}">${m} min</button>`).join('');
-const remaining=()=>T.run?Math.max(0,T.end-Date.now()):T.left;
-const paintPre=()=>document.querySelectorAll('.pre').forEach(b=>b.classList.toggle('sel',+b.dataset.m===T.min));
-const beep=()=>{try{if(!actx)return;const now=actx.currentTime;for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(0,now+i*.35);g.gain.linearRampToValueAtTime(.3,now+i*.35+.02);g.gain.linearRampToValueAtTime(0,now+i*.35+.25);o.start(now+i*.35);o.stop(now+i*.35+.3)}}catch(e){}};
-function timerTick(){
-  const r=remaining(),s=Math.ceil(r/1000);
-  const read=$('tRead');read.textContent=`${pad(Math.floor(s/60))}:${pad(s%60)}`;
-  $('tBar').style.width=(100-r/(T.min*60e3)*100).toFixed(1)+'%';
-  const done=T.run&&r<=0;
-  read.classList.toggle('done',done);
-  $('tState').textContent=done?'fertig':T.run?'läuft':T.left<T.min*60e3?'pausiert':'bereit';
-  $('tGo').textContent=done?'OK':T.run?'Pause':'Start';
-  if(done&&!fired){fired=true;beep();if(navigator.vibrate)try{navigator.vibrate([300,150,300])}catch(e){}}
-}
-const save=()=>store.set('dp_timer',T);
-$('presets').addEventListener('click',e=>{const b=e.target.closest('.pre');if(!b)return;T={min:+b.dataset.m,end:0,left:+b.dataset.m*60e3,run:false};fired=false;save();paintPre();timerTick()});
-$('tGo').addEventListener('click',()=>{
-  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
-  const r=remaining();
-  if(T.run&&r<=0){T={min:T.min,end:0,left:T.min*60e3,run:false};fired=false}
-  else if(T.run){T.left=r;T.run=false}
-  else{T.end=Date.now()+T.left;T.run=true;fired=false}
-  save();timerTick();
-});
-$('tReset').addEventListener('click',()=>{T={min:T.min,end:0,left:T.min*60e3,run:false};fired=false;save();timerTick()});
-paintPre();
-
-/* to-dos */
-const SAMPLE=[{t:'Mails beantworten',d:true},{t:'Wasser trinken',d:false},{t:'Angebot an Lena schicken',d:false},{t:'15:00 Call mit dem Team',d:false}];
-let todos=store.get('dp_todos',null);
-const isSample=todos===null;if(isSample)todos=SAMPLE;
-if(!isSample)$('note').remove();
-const render=()=>{
-  const open=todos.filter(x=>!x.d).length;
-  $('tCount').textContent=todos.length?`${open} offen`:'';
-  $('list').innerHTML=todos.length?todos.map((x,i)=>`<li class="${x.d?'done':''}" data-i="${i}"><button class="chk" aria-label="Erledigt umschalten"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></button><span class="t">${esc(x.t)}</span><button class="del" aria-label="Löschen">×</button></li>`).join(''):'<li class="empty">Alles erledigt. Schönen Tag!</li>';
-};
-const persist=()=>{store.set('dp_todos',todos);const n=$('note');if(n)n.remove()};
-let lastDel=null;
-$('list').addEventListener('click',e=>{
-  const li=e.target.closest('li[data-i]');if(!li)return;const i=+li.dataset.i;
-  if(e.target.closest('.chk')){todos[i].d=!todos[i].d}
-  else if(e.target.closest('.del')){lastDel={i,x:todos[i]};todos.splice(i,1);toast('Gelöscht · zum Rückgängigmachen tippen');}
-  else return;
-  persist();render();
-});
-$('toast').addEventListener('click',()=>{if(lastDel){todos.splice(lastDel.i,0,lastDel.x);lastDel=null;persist();render();toast('Wiederhergestellt')}});
-$('addForm').addEventListener('submit',e=>{e.preventDefault();const v=$('addIn').value.trim();if(!v)return;todos.push({t:v,d:false});$('addIn').value='';persist();render()});
-render();
 
 /* night mode, fullscreen, keep awake */
 const nm=store.get('dp_night',false);
@@ -510,11 +431,10 @@ $('fsBtn').addEventListener('click',async()=>{
 });
 
 /* tabs */
-const TABS={focus:'tabF',cal:'tabC',music:'tabM'};
-const setTab=t=>{if(t===true)t='music';if(!TABS[t])t='focus';document.body.classList.toggle('music',t==='music');document.body.classList.toggle('showcal',t==='cal');for(const k in TABS)$(TABS[k]).setAttribute('aria-selected',k===t);store.set('dp_tab',t)};
+const TABS={cal:'tabC',music:'tabM'};
+const setTab=t=>{if(t===true)t='music';if(!TABS[t])t='music';document.body.classList.toggle('music',t==='music');document.body.classList.toggle('showcal',t==='cal');for(const k in TABS)$(TABS[k]).setAttribute('aria-selected',k===t);store.set('dp_tab',t)};
 if(!store.get('dp_v10',false)){store.set('dp_tab','music');store.set('dp_v10',true)}
 setTab(store.get('dp_tab','music'));
-$('tabF').addEventListener('click',()=>setTab('focus'));
 $('tabC').addEventListener('click',()=>setTab('cal'));
 $('tabM').addEventListener('click',()=>setTab('music'));
 $('np').addEventListener('click',e=>{if(!e.target.closest('a'))setTab(true)});
@@ -788,7 +708,7 @@ const dayBounds=()=>{const a=new Date();a.setHours(0,0,0,0);const b=new Date(a);
 function calShow(){
   const has=!!calUrl;
   $('calSetup').hidden=has;$('ag').hidden=!has;$('calFoot').hidden=!has;
-  if(!has){$('nx').innerHTML='';$('evs').innerHTML='';$('calN').textContent='';$('mag').innerHTML='<div class="hint">Termine &amp; Bus: <u>Google-Skript verbinden</u></div>'}
+  if(!has){$('nx').innerHTML='';$('calN').textContent='';$('mag').innerHTML='<div class="hint">Termine: <u>Google-Skript verbinden</u></div>'}
 }
 function renderCal(){
   if(!calUrl)return;
@@ -802,12 +722,6 @@ function renderCal(){
     const tm=e.allDay?'<span class="tm">Ganztägig</span>':`<span class="tm">${hm(e.s<a?a:e.s)}<small>bis ${hm(e.e)}</small></span>`;
     return `<li class="${past?'past':''}${cur?' now':''}">${tm}<span class="ti"><span class="dot" style="background:${okColor(e.color)}"></span>${esc(e.title)}${e.location?`<span class="lo">${esc(e.location)}</span>`:''}</span></li>`;
   }).join(''):'<li><span class="empty">Heute keine Termine.</span></li>';
-  /* blocks on the day scale */
-  $('evs').innerHTML=timed.map(e=>{
-    const s=Math.max(e.s,a),en=Math.min(e.e,b);
-    const l=(s-a)/864e5*100,w=Math.max(.4,(en-s)/864e5*100);
-    return `<div class="ev" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%" title="${esc(e.title)}"></div>`;
-  }).join('');
   /* next-up line under the date */
   const cur=timed.find(e=>e.s<=now&&e.e>now);
   const nxt=timed.find(e=>e.s>now);
@@ -817,7 +731,7 @@ function renderCal(){
   if(!h)h=today.length?'Heute keine weiteren Termine':'Heute keine Termine';
   $('nx').innerHTML=h;
   const upcoming=all.concat(timed.filter(e=>e.e>now));
-  const maxR=window.innerHeight<430&&window.innerWidth>window.innerHeight?2:3;
+  const maxR=window.innerHeight<430&&window.innerWidth>window.innerHeight?3:4;
   const show=upcoming.slice(0,maxR);
   $('mag').innerHTML=show.length?show.map(e=>{
     const c=!e.allDay&&e.s<=now;
@@ -848,9 +762,9 @@ $('calCopy').addEventListener('click',async()=>{try{await navigator.clipboard.wr
 $('calForm').addEventListener('submit',e=>{
   e.preventDefault();const v=$('calUrl').value.trim();
   if(!/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/.test(v)){$('calErr').textContent='Der Link muss mit https://script.google.com/macros/s/ beginnen und auf /exec enden. Nimm den Link der Web-App, nicht den des Editors.';return}
-  $('calErr').textContent='';calUrl=v;store.set('dp_cal',v);loadCal();loadBus();toast('Skript verbunden');
+  $('calErr').textContent='';calUrl=v;store.set('dp_cal',v);loadCal();if(BUS_ON)loadBus();toast('Skript verbunden');
 });
-$('calReset').addEventListener('click',()=>{calUrl='';store.set('dp_cal','');evs=[];$('calUrl').value='';loadCal();loadBus()});
+$('calReset').addEventListener('click',()=>{calUrl='';store.set('dp_cal','');evs=[];$('calUrl').value='';loadCal();if(BUS_ON)loadBus()});
 $('nx').addEventListener('click',()=>setTab('cal'));
 $('mag').addEventListener('click',()=>setTab('cal'));
 $('mag').addEventListener('keydown',e=>{if(e.key==='Enter')setTab('cal')});
@@ -891,8 +805,12 @@ async function loadBus(){
   renderBus();
 }
 $('bus').addEventListener('click',()=>{if(!calUrl)setTab('cal')});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadBus()});
-loadBus();setInterval(loadBus,60e3);setInterval(renderBus,15e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BUS_ON)loadBus()});
+/* google home: open the app on Android, the web app elsewhere */
+if(/Android/i.test(navigator.userAgent)){$('ghome').href='intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.google.android.apps.chromecast.app;S.browser_fallback_url='+encodeURIComponent('https://home.google.com/')+';end';$('ghome').removeAttribute('target')}
+/* bus paused until an official VBN API key is available */
+const BUS_ON=false;
+if(BUS_ON){loadBus();setInterval(loadBus,60e3);setInterval(renderBus,15e3)}else{$('bus').hidden=true}
 
 tick();setInterval(tick,1000);
 }

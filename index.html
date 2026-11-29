@@ -570,6 +570,34 @@ body.minical #scal{display:none!important}
 .mcl .none{color:var(--dim)}
 .fadein{animation:fadein .35s ease}
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Weather card: flip to driving times (Google Maps via the Apps Script) ===== */
+.now{position:relative}
+.now .nwt{position:absolute;top:8px;right:8px;z-index:2}
+.now .tgl{display:grid!important;width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);place-items:center;cursor:pointer;color:rgba(255,255,255,.75);padding:0}
+.now .tgl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.now .tgl:active{background:rgba(255,255,255,.15)}
+.now>.wi{padding-top:24px}
+.now.drive>.wx,.now.drive>.rn,.now.drive>.wi,.now.drive>.nwt{display:none!important}
+.now.drive .drv{display:flex}
+.drv{grid-column:1/-1;flex-direction:column;gap:8px;min-width:0}
+.drv[hidden]{display:none!important}
+.drh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.08em}
+.drh>svg{width:17px;height:17px;fill:none;stroke:#8cc6ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.drs{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;font-size:11px}
+.drl{display:flex;flex-direction:column;gap:6px}
+.dr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);text-decoration:none;color:inherit}
+.dr.hl{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.07)}
+.dr .dn{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr .dv{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;grid-column:1}
+.dr .dt{grid-row:1/3;grid-column:2;text-align:right;line-height:1.15}
+.dr .dt b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.dr .dt small{display:block;font-size:12px;color:var(--dim)}
+.dr .ok{color:#6fe39b}.dr .mid{color:#ffd54a}.dr .bad{color:#ff8a6b}
+.dr .bar{grid-column:1;height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:3px}
+.dr .bar i{display:block;height:100%;border-radius:2px}
+.drm{font-size:13px;color:var(--dim);padding:4px 0}
+@media(max-height:430px) and (min-aspect-ratio:1/1){.now>.wi{padding-top:18px}.now .nwt{top:5px;right:5px;width:26px;height:26px}.dr{padding:4px 9px}.dr .dt b{font-size:18px}.drv{gap:5px}.dr .dv{font-size:11px}.dr .bar{display:none}.dr .dt small{display:inline;margin-left:6px}.dr .dt{grid-row:1/3;display:flex;align-items:baseline}.drh{font-size:11px}}
 /* ===== Tablets: scale the whole panel up and let the cards fill the screen ===== */
 body.tablet .time{font-size:calc(min(15vw,26vh) / var(--z,1))!important;margin-top:-.04em}
 body.tablet .trow .tools{position:absolute;top:0;right:0}
@@ -590,7 +618,7 @@ body.tablet.extra .art{display:block}
     <div class="trow">
       <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
       <div class="tools">
-        <span id="bat" class="bat">Version 64</span>
+        <span id="bat" class="bat">Version 65</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -609,6 +637,11 @@ body.tablet.extra .art{display:block}
         <div class="rns" id="rnS"></div>
         <div class="rnb" id="rnB" aria-hidden="true"></div>
         <div class="rnl" id="rnL"></div>
+      </div>
+      <button class="tgl nwt" id="wxTg" type="button" title="Fahrzeit mit dem Auto" aria-label="Fahrzeit mit dem Auto anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></button>
+      <div class="drv" id="drv" hidden>
+        <div class="drh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3.5" y="15.5" width="17" height="4" rx="1.5"/><circle cx="7.5" cy="19.5" r="1"/><circle cx="16.5" cy="19.5" r="1"/></svg><span>Mit dem Auto</span><span class="drs" id="drS"></span><button class="tgl" id="drTg" type="button" title="Wetter anzeigen" aria-label="Wetter anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 7.2 9.2 4.4 4.4 0 0 0 7 18z"/></svg></button></div>
+        <div class="drl" id="drL"></div>
       </div>
       <div class="wi">
         <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="none" stroke="#2c2f32" stroke-width="2"/><text x="30" y="11" text-anchor="middle" font-size="9" fill="#8e9195">N</text><path id="wiA" d="M30 14 L36 34 L30 30 L24 34 Z" fill="#eceae6"/></svg>
@@ -721,11 +754,52 @@ function doGet(e) {
   var data;
   try {
     if (SECRET && p.k !== SECRET) throw new Error('Kein Zugriff: Geheimwort fehlt oder ist falsch');
-    data = p.pakete ? pakete_() : p.werder ? werder_() : p.tt ? tt_(String(p.tt)) : calendar_(p);
+    data = p.pakete ? pakete_() : p.werder ? werder_() : p.tt ? tt_(String(p.tt)) : p.drive ? drive_() : calendar_(p);
   } catch (err) {
     data = { error: String(err && err.message || err) };
   }
   return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Fahrzeit mit dem Auto (Google Maps, mit aktueller Verkehrslage). Die Adressen stehen nur hier im Skript,
+// nicht in der öffentlichen Panel-Datei.
+var HOME = 'DEINE STARTADRESSE, Bremen';
+var DRIVE_TO = {
+  work: { name: 'Arbeit', addr: 'DEINE ARBEITSADRESSE' },
+  hsb:  { name: 'Hochschule', addr: 'DEINE HOCHSCHULADRESSE' }
+};
+
+function drive_() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('drive');
+  if (hit) return JSON.parse(hit);
+  var out = { routes: {}, updated: new Date().toISOString() };
+  Object.keys(DRIVE_TO).forEach(function (k) {
+    var d = DRIVE_TO[k];
+    try {
+      var res = Maps.newDirectionFinder()
+        .setOrigin(HOME).setDestination(d.addr)
+        .setMode(Maps.DirectionFinder.Mode.DRIVING)
+        .setDepart(new Date(Date.now() + 60000))
+        .setLanguage('de').setRegion('de')
+        .getDirections();
+      var r = res && res.routes && res.routes[0];
+      var leg = r && r.legs && r.legs[0];
+      if (!leg) throw new Error(res && res.status || 'keine Route');
+      out.routes[k] = {
+        name: d.name,
+        normal: leg.duration.value,
+        traffic: leg.duration_in_traffic ? leg.duration_in_traffic.value : null,
+        km: Math.round(leg.distance.value / 100) / 10,
+        via: r.summary || '',
+        url: 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + encodeURIComponent(HOME) + '&destination=' + encodeURIComponent(d.addr)
+      };
+    } catch (err) {
+      out.routes[k] = { name: d.name, error: String(err && err.message || err) };
+    }
+  });
+  cache.put('drive', JSON.stringify(out), 180);
+  return out;
 }
 
 function calendar_(p) {
@@ -2416,6 +2490,54 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
   window.dpMini=()=>{if(!$('mcal').hidden)renderMini()};
   addEventListener('resize',()=>apply(false));
   apply(false);setInterval(window.dpMini,60e3);
+}
+
+/* weather card <-> driving times with live traffic (Google Maps through the Apps Script; addresses live in the script) */
+{
+  const card=$('now');
+  let on=store.get('dp_wxview','wx')==='drive',data=null,at=0,err='',busy=false;
+  const relevant=()=>{
+    const now=Date.now(),[a,b]=dayBounds();
+    const ev=(evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b&&e.e>now).map(e=>({e,k:/hochschule|\bhsb\b/i.test(e.title)?'hsb':(/\barbeit/i.test(e.title)&&!/home.?office|mobil|urlaub|frei\b/i.test(e.title))?'work':''})).filter(x=>x.k);
+    return ev[0]||null;
+  };
+  function render(){
+    const r=data&&data.routes||{};
+    const rel=relevant();
+    $('drS').textContent=at?'Stand '+hm(new Date(at)):'';
+    if(!calUrl){$('drL').innerHTML='<div class="drm">Erst das Google-Skript verbinden (Reiter Termine).</div>';return}
+    if(!data){$('drL').innerHTML=`<div class="drm">${err?esc(err):'Fahrzeiten werden geladen …'}</div>`;return}
+    const order=rel?[rel.k,...Object.keys(r).filter(k=>k!==rel.k)]:Object.keys(r);
+    $('drL').innerHTML=order.filter(k=>r[k]).map(k=>{
+      const x=r[k];
+      if(x.error)return `<div class="dr"><span class="dn">${esc(x.name)}</span><span class="dv">${esc(x.error)}</span></div>`;
+      const t=x.traffic||x.normal,min=Math.round(t/60),extra=x.traffic?Math.round((x.traffic-x.normal)/60):0;
+      const cls=extra>=8?'bad':extra>=3?'mid':'ok',ratio=Math.min(1,x.normal/Math.max(t,1));
+      const arr=new Date(Date.now()+t*1000);
+      const when=rel&&rel.k===k?` · Termin ${hm(rel.e.s)}`:'';
+      const late=rel&&rel.k===k&&k==='hsb'&&arr>rel.e.s;
+      return `<a class="dr${rel&&rel.k===k?' hl':''}" href="${esc(x.url||'#')}" target="_blank" rel="noopener"><span class="dn">${esc(x.name)}${when}</span><span class="dt"><b class="${cls}">${min} Min</b><small${late?' class="bad"':''}>an ${hm(arr)}</small></span><span class="dv">${x.traffic?(extra>0?`<span class="${cls}">+${extra} Min Verkehr</span>`:'<span class="ok">frei</span>'):'ohne Verkehrsdaten'} · ${x.km} km${x.via?' · über '+esc(x.via):''}</span><span class="bar"><i class="${cls}" style="width:${Math.round(ratio*100)}%;background:currentColor"></i></span></a>`;
+    }).join('')||'<div class="drm">Keine Routen</div>';
+    if(on&&window.dpClock)requestAnimationFrame(()=>window.dpClock());
+  }
+  async function load(force){
+    if(!calUrl||busy||(!force&&Date.now()-at<170e3))return render();
+    busy=true;
+    try{
+      const r=await fetch(calUrl+(calUrl.includes('?')?'&':'?')+'drive=1&t='+Date.now());
+      const j=await r.json().catch(()=>{throw new Error('Skript antwortet nicht')});
+      if(j.error)throw new Error(String(j.error));
+      if(!j.routes)throw new Error('Google-Skript braucht ein Update (neuer Code, neue Version bereitstellen)');
+      data=j;at=Date.now();err='';
+    }catch(e){err=e instanceof TypeError?'Skript nicht erreichbar':e.message}
+    busy=false;render();
+  }
+  function apply(){card.classList.toggle('drive',on);$('drv').hidden=!on;if(on)load(false);if(window.dpClock)window.dpClock()}
+  const flip=v=>{on=v;store.set('dp_wxview',v?'drive':'wx');card.classList.remove('fadein');void card.offsetWidth;card.classList.add('fadein');apply()};
+  $('wxTg').addEventListener('click',e=>{e.stopPropagation();flip(true)});
+  $('drTg').addEventListener('click',e=>{e.stopPropagation();flip(false)});
+  setInterval(()=>{if(on&&!document.hidden)load(false)},60e3);
+  apply();
 }
 
 /* display protection: shift the whole panel a few pixels every 3 minutes (prevents OLED burn-in) */

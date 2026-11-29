@@ -273,6 +273,10 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
  .pr .pi{flex-direction:row;gap:8px;align-items:baseline}
  .pr .pi b{flex:0 1 auto}
 }
+.xfqr{background:#fff;border-radius:12px;padding:12px;align-self:center;line-height:0}
+.xfqr svg{width:min(260px,70vw);height:auto;display:block}
+.xfo{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
+.xfo input{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -285,8 +289,9 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 30</span>
+        <span id="bat" class="bat">Version 32</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+        <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
     </div>
@@ -604,9 +609,21 @@ function dhl_(num, wait) {
   return out;
 }
 </script>
+<div class="pop" id="xfPop" hidden>
+  <div class="card" role="dialog" aria-label="Aufs Handy übertragen">
+    <h2>Aufs Handy übertragen <button class="ico" id="xfClose" type="button" aria-label="Schließen">×</button></h2>
+    <div class="note" style="margin:0">Scann den Code mit der Handy-Kamera. Das Handy übernimmt Skript-Link, Spotify, Wetterort und ausgeblendete Pakete.</div>
+    <div id="xfQr" class="xfqr" aria-label="QR-Code"></div>
+    <label class="xfo"><input type="checkbox" id="xfSp" checked> Spotify-Anmeldung mit übertragen</label>
+    <div class="row"><button class="btn" id="xfCopy" type="button">Link kopieren</button></div>
+    <div class="stat" id="xfInfo"></div>
+    <div class="note" style="margin:0">Den Code nicht weitergeben: Er enthält dein Geheimwort und deine Spotify-Anmeldung.</div>
+  </div>
+</div>
 <div class="night"></div>
 <div class="toast" id="toast"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -614,6 +631,24 @@ const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
+/* settings transfer: PC shows a QR with #setup=<base64url json>; the phone imports it (the hash is never sent to the server) */
+const b64uEnc=str=>btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64uDec=str=>new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+{
+  const m=location.hash.match(/^#setup=([\w-]+)$/);
+  if(m){
+    try{
+      const c=JSON.parse(b64uDec(m[1]));let n=0;
+      if(typeof c.cal==='string'&&/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec(\?k=[\w-]+)?$/.test(c.cal)){store.set('dp_cal',c.cal);n++}
+      if(typeof c.sc==='string'&&/^[0-9a-f]{32}$/i.test(c.sc)){store.set('sp_cid',c.sc.toLowerCase());n++}
+      if(typeof c.sr==='string'&&c.sr.length>20&&c.sr.length<600){store.set('sp_tok',{a:'',r:c.sr,exp:0});n++}
+      if(c.loc&&isFinite(+c.loc.lat)&&isFinite(+c.loc.lon)){store.set('dp_loc',{lat:String(c.loc.lat),lon:String(c.loc.lon),name:String(c.loc.name||'Ort').slice(0,60)});store.set('dp_loc_v10',true);n++}
+      if(c.pd&&typeof c.pd==='object'){const cur=store.get('dp_pk_done',{});for(const k in c.pd)if(typeof k==='string'&&k.length<120)cur[k]=Number(c.pd[k])||Date.now();store.set('dp_pk_done',cur)}
+      setTimeout(()=>toast(n?'Einstellungen vom PC übernommen':'Übertragung war leer'),700);
+    }catch(e){setTimeout(()=>toast('Übertragung fehlgeschlagen'),700)}
+    history.replaceState(null,'',location.pathname+location.search);
+  }
+}
 
 /* clock + day scale */
 const kw=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
@@ -962,6 +997,16 @@ $('wxForm').addEventListener('submit',async e=>{
 });
 loadWx();setInterval(loadWx,15*60e3);
 
+/* one-tap setup: ?skript=<web-app-url> and/or ?spotify=<client id> in the page address */
+{
+  const qp=new URLSearchParams(location.search);let changed=false;
+  const sk=(qp.get('skript')||'').replace(/[\s\u200B-\u200D\uFEFF]/g,'');
+  if(/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec(\?k=[\w-]+)?$/.test(sk)){store.set('dp_cal',sk);changed=true}
+  const sp=(qp.get('spotify')||'').replace(/[^0-9a-z]/gi,'');
+  if(sp.length===32){store.set('sp_cid',sp.toLowerCase());changed=true}
+  if(qp.has('skript')||qp.has('spotify')){qp.delete('skript');qp.delete('spotify');const rest=qp.toString();history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash)}
+  if(changed)setTimeout(()=>toast('Einstellungen übernommen'),600);
+}
 /* google calendar via apps script link */
 let calUrl=store.get('dp_cal','');
 let evs=[],calDay=new Date().toDateString();
@@ -1024,7 +1069,7 @@ window.dpMinute=d=>{
 };
 $('calCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('gasCode').textContent.trim());toast('Code kopiert')}catch(e){toast('Kopieren ging nicht')}});
 $('calForm').addEventListener('submit',e=>{
-  e.preventDefault();const v=$('calUrl').value.trim();
+  e.preventDefault();const v=$('calUrl').value.replace(/[\s\u200B-\u200D\uFEFF]/g,'');
   if(!/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec(\?k=[\w-]+)?$/.test(v)){$('calErr').textContent='Der Link muss mit https://script.google.com/macros/s/ beginnen und auf /exec enden (optional mit ?k=Geheimwort). Nimm den Link der Web-App, nicht den des Editors.';return}
   $('calErr').textContent='';calUrl=v;store.set('dp_cal',v);loadCal();loadBus();loadPak();toast('Skript verbunden');
 });
@@ -1108,7 +1153,7 @@ async function loadBus(){
         (next[ln]=next[ln]||[]).push({when:act.getTime(),stop:st.name,delay:s.realTime&&!isNaN(sch)?Math.round((act-sch)/1000):0,rt:!!s.realTime,cancelled:!!(s.cancelled||s.tripCancelled||p.cancelled)});
       }
     }catch(e){
-      err=e.message||'Fahrplan nicht erreichbar';
+      err=e instanceof TypeError?'Fahrplan gerade nicht erreichbar':(e.message||'Fahrplan nicht erreichbar');
       if(/nicht gefunden/.test(err)){delete busStops[b.key];store.set('dp_tt_stops2',busStops)}
     }
   }
@@ -1239,6 +1284,32 @@ async function loadPak(){
   renderPak();
 }
 loadPak();setInterval(loadPak,10*60e3);
+
+/* transfer dialog */
+function xferLink(){
+  const c={};
+  const cal=store.get('dp_cal','');if(cal)c.cal=cal;
+  const sc=store.get('sp_cid','');if(sc)c.sc=sc;
+  const t=store.get('sp_tok',null);if($('xfSp').checked&&t&&t.r)c.sr=t.r;
+  const l=store.get('dp_loc',null);if(l)c.loc=l;
+  const pd=store.get('dp_pk_done',{});if(Object.keys(pd).length)c.pd=pd;
+  return {url:location.origin+location.pathname+'#setup='+b64uEnc(JSON.stringify(c)),c};
+}
+function xferShow(){
+  const {url,c}=xferLink();
+  const parts=[c.cal?'Skript-Link':'',c.sc?'Spotify':'',c.loc?'Wetterort':''].filter(Boolean);
+  $('xfInfo').textContent=parts.length?'Enthält: '+parts.join(', ')+(c.sc&&!c.sr?' (ohne Anmeldung, am Handy einmal anmelden)':''):'Noch nichts eingerichtet, das übertragen werden kann.';
+  try{
+    if(typeof qrcode!=='function')throw new Error('noqr');
+    const q=qrcode(0,'L');q.addData(url);q.make();
+    $('xfQr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});
+  }catch(e){$('xfQr').innerHTML='';$('xfInfo').textContent+=' QR-Code konnte nicht erzeugt werden, nimm „Link kopieren“.'}
+}
+$('xferBtn').addEventListener('click',()=>{$('xfPop').hidden=false;xferShow()});
+$('xfClose').addEventListener('click',()=>{$('xfPop').hidden=true});
+$('xfPop').addEventListener('click',e=>{if(e.target===$('xfPop'))$('xfPop').hidden=true});
+$('xfSp').addEventListener('change',xferShow);
+$('xfCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(xferLink().url);toast('Link kopiert')}catch(e){toast('Kopieren ging nicht')}});
 
 tick();setInterval(tick,1000);
 }

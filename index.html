@@ -23,9 +23,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.45 Geist,system-ui,sans-s
 button,input{font:inherit;color:inherit}
 input{-webkit-user-select:text;user-select:text}
 .app{height:100%;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-.clock{display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,2vh,18px);position:relative}
+.clock{display:flex;flex-direction:column;justify-content:center;gap:clamp(4px,1.6vh,16px);position:relative}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--dim);font-size:15px}
-.top .tools{display:flex;gap:6px}
+.top .tools{display:flex;gap:6px;align-items:center}
 .ico{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer}
 .ico:hover{border-color:#44484c}.ico:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 a.ico{color:inherit;text-decoration:none}
@@ -100,7 +100,7 @@ body.music .np{display:none}
 .del:hover{opacity:1;color:var(--ink)}
 .empty{color:var(--dim);font-size:15px;padding:10px 0}
 form{display:flex;gap:6px}
-#spForm{flex-wrap:wrap}#spForm .btn{flex:1 0 120px}
+#spForm,#calForm,#wxForm{flex-wrap:wrap}#spForm .btn,#calForm .btn,#wxForm .btn{flex:1 0 120px}
 form input{flex:1 1 200px;height:44px;border-radius:12px;border:1px solid var(--line);background:#111214;padding:0 12px;font-size:16px}
 .note{font-size:13px;color:var(--dim);margin-top:6px}
 .night{position:fixed;inset:0;pointer-events:none;background:#000;mix-blend-mode:multiply;opacity:0;transition:opacity .6s}
@@ -150,21 +150,56 @@ body.nm{filter:brightness(.55)}
 .np .ico svg{fill:currentColor;stroke:none}
 .mfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}
 @media(max-height:420px) and (min-aspect-ratio:1/1){.c{width:46px;height:46px}.c.big{width:58px;height:58px}.mus{gap:8px}}
+.wx{display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;cursor:pointer;text-align:left;min-height:44px;color:var(--ink)}
+.wx:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+.wx svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wx .tmp{font-size:clamp(24px,6.5vh,32px);font-weight:500;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wtx{display:flex;flex-direction:column;line-height:1.3}
+.wx .wd{font-size:14px;color:var(--dim);white-space:nowrap}
+.bat{font-size:13px;color:var(--dim);white-space:nowrap;align-self:center;margin-right:4px}
+@media(max-width:520px){.bat{display:none}}
+.nx{font-size:15px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;min-height:1.4em}
+.nx b{color:var(--ink);font-weight:500}.nx .now{color:var(--acc);font-weight:500}
+.nx:empty{display:none}
+.ev{position:absolute;top:0;bottom:18px;background:rgba(236,234,230,.16);border-left:1px solid rgba(236,234,230,.55);border-radius:2px;min-width:3px}
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:20;padding:16px}
+.pop .card{width:min(440px,100%);display:flex;flex-direction:column;gap:10px;max-height:100%;overflow-y:auto}
+.res{display:flex;flex-direction:column;gap:6px}
+.res .btn{text-align:left;white-space:normal;height:auto;min-height:44px;padding:8px 12px}
+.calv{display:none;flex:1;flex-direction:column;gap:8px;min-height:0}
+body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
+.ag{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;min-height:0}
+.ag li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:14px;padding:8px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.ag li:last-child{border-bottom:0}
+.ag .tm{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:3.3em}
+.ag .tm small{display:block;font-size:13px;color:var(--dim);font-weight:400}
+.ag .ti{font-size:16px;overflow-wrap:anywhere}
+.ag .lo{display:block;font-size:13px;color:var(--dim)}
+.ag .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.ag li.past{opacity:.45}.ag li.now .tm{color:var(--acc)}
+.ag .empty{display:block;color:var(--dim)}
 </style>
 </head>
 <body>
 <div class="app">
   <section class="clock" aria-label="Uhr">
     <div class="top">
-      <span id="bat">Desk Panel · Version 6</span>
+      <button class="wx" id="wx" type="button" aria-label="Wetter, Ort ändern">
+        <svg viewBox="0 0 24 24" id="wxI" aria-hidden="true"></svg>
+        <span class="tmp" id="wxT">--°</span>
+        <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
+      </button>
       <div class="tools">
+        <span id="bat" class="bat">Version 8</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
     </div>
     <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
     <div class="date" id="date">&nbsp;</div>
+    <div class="nx" id="nx"></div>
     <div class="scale" aria-hidden="true">
+      <div id="evs"></div>
       <div class="fill" id="fill"></div>
       <div class="ticks" id="ticks"></div>
       <div class="lbl" id="lbl"></div>
@@ -182,6 +217,7 @@ body.nm{filter:brightness(.55)}
   <aside class="side">
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tabF" aria-selected="true">Fokus</button>
+      <button class="tab" role="tab" id="tabC" aria-selected="false">Termine</button>
       <button class="tab" role="tab" id="tabM" aria-selected="false">Musik</button>
     </div>
     <div class="card mus" id="vMusic">
@@ -245,8 +281,58 @@ body.nm{filter:brightness(.55)}
       <div class="note" id="note">Beispielaufgaben, einfach abhaken oder löschen.</div>
     </div>
     </div>
+    <div class="card calv" id="vCal">
+      <h2>Heute <span id="calN"></span></h2>
+      <div class="setup" id="calSetup" hidden>
+        <ol class="steps">
+          <li>Öffne <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> (neues Projekt).</li>
+          <li>Lösche den Code dort und füge diesen ein: <button class="btn" id="calCopy" type="button" style="height:36px;margin-top:4px">Code kopieren</button></li>
+          <li>Speichern, dann <b>Bereitstellen → Neue Bereitstellung → Web-App</b>. Ausführen als: <b>Ich</b>. Zugriff: <b>Jeder</b>.</li>
+          <li>Den Web-App-Link hier einfügen:</li>
+        </ol>
+        <form id="calForm" autocomplete="off" novalidate><input id="calUrl" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false" autocapitalize="off" aria-label="Kalender-Link"><button class="btn go" type="submit">Verbinden</button></form>
+        <div class="stat bad" id="calErr" role="status"></div>
+      </div>
+      <ul class="ag" id="ag"></ul>
+      <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
+    </div>
   </aside>
 </div>
+<div class="pop" id="wxPop" hidden>
+  <div class="card" role="dialog" aria-label="Ort fürs Wetter">
+    <h2>Ort fürs Wetter <button class="ico" id="wxClose" type="button" aria-label="Schließen">×</button></h2>
+    <button class="btn" id="wxGeo" type="button">Meinen Standort verwenden</button>
+    <form id="wxForm" autocomplete="off"><input id="wxQ" placeholder="Stadt, z. B. Berlin" aria-label="Stadt"><button class="btn go" type="submit">Suchen</button></form>
+    <div class="res" id="wxRes"></div>
+    <div class="stat bad" id="wxErr" role="status"></div>
+  </div>
+</div>
+<script type="text/plain" id="gasCode">// Desk Panel – heutige Google-Kalender-Termine als JSON
+function doGet(e) {
+  var days = Math.max(1, Math.min(7, Number((e && e.parameter && e.parameter.days) || 1)));
+  var start = new Date(); start.setHours(0, 0, 0, 0);
+  var end = new Date(start); end.setDate(end.getDate() + days);
+  var out = [];
+  CalendarApp.getAllCalendars().forEach(function (cal) {
+    if (cal.isHidden() || !cal.isSelected()) return;
+    cal.getEvents(start, end).forEach(function (ev) {
+      if (ev.getMyStatus && ev.getMyStatus() === CalendarApp.GuestStatus.NO) return;
+      out.push({
+        title: ev.getTitle() || '(ohne Titel)',
+        start: ev.getStartTime().toISOString(),
+        end: ev.getEndTime().toISOString(),
+        allDay: ev.isAllDayEvent(),
+        location: ev.getLocation() || '',
+        calendar: cal.getName(),
+        color: cal.getColor()
+      });
+    });
+  });
+  out.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
+  return ContentService.createTextOutput(JSON.stringify({ events: out, updated: new Date().toISOString() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+</script>
 <div class="night"></div>
 <div class="toast" id="toast"></div>
 
@@ -272,6 +358,7 @@ const tick=()=>{
     $('date').innerHTML=`${esc(fmtDate.format(d))} <span>· KW ${kw(d)}</span>`;
     const f=(d.getHours()*60+d.getMinutes())/1440;
     $('fill').style.width=(f*100).toFixed(2)+'%';
+    if(window.dpMinute)window.dpMinute(d);
   }
   timerTick();
 };
@@ -347,10 +434,12 @@ $('fsBtn').addEventListener('click',async()=>{
 });
 
 /* tabs */
-const setTab=m=>{document.body.classList.toggle('music',m);$('tabM').setAttribute('aria-selected',m);$('tabF').setAttribute('aria-selected',!m);store.set('dp_tab',m)};
-setTab(store.get('dp_tab',false));
-$('tabF').addEventListener('click',()=>setTab(false));
-$('tabM').addEventListener('click',()=>setTab(true));
+const TABS={focus:'tabF',cal:'tabC',music:'tabM'};
+const setTab=t=>{if(t===true)t='music';if(!TABS[t])t='focus';document.body.classList.toggle('music',t==='music');document.body.classList.toggle('showcal',t==='cal');for(const k in TABS)$(TABS[k]).setAttribute('aria-selected',k===t);store.set('dp_tab',t)};
+setTab(store.get('dp_tab','focus'));
+$('tabF').addEventListener('click',()=>setTab('focus'));
+$('tabC').addEventListener('click',()=>setTab('cal'));
+$('tabM').addEventListener('click',()=>setTab('music'));
 $('np').addEventListener('click',e=>{if(!e.target.closest('a'))setTab(true)});
 $('np').style.cursor='pointer';
 
@@ -520,7 +609,9 @@ $('spForm').addEventListener('submit',saveCid);
 $('spCid').addEventListener('input',()=>{$('spErr1').textContent='';const v=$('spCid').value.replace(/[^0-9a-z]/gi,'');if(v.length===32)saveCid()});
 $('spGo').addEventListener('click',saveCid);
 $('spGo').addEventListener('touchend',e=>{e.preventDefault();saveCid()});
-$('spLogin').addEventListener('click',()=>login().catch(()=>toast('Anmeldung konnte nicht starten')));
+const LOCAL=location.protocol!=='https:';
+const localMsg='Diese Seite ist als Datei auf deinem Gerät geöffnet (Adresse beginnt mit „'+location.protocol+'“). Spotify lehnt das als unsicher ab. Öffne das Panel stattdessen über deine GitHub-Adresse, z. B. https://jaypeew.github.io/desk-panel/';
+$('spLogin').addEventListener('click',()=>{if(LOCAL){$('spErr').textContent=localMsg;$('spErr').classList.add('bad');return}login().catch(()=>toast('Anmeldung konnte nicht starten'))});
 $('spReset').addEventListener('click',()=>{cid='';store.set('sp_cid','');showSetup()});
 $('spOut').addEventListener('click',()=>{tok=null;store.set('sp_tok',null);st=null;lastId='';renderSp();showSetup()});
 
@@ -532,10 +623,141 @@ $('spOut').addEventListener('click',()=>{tok=null;store.set('sp_tok',null);st=nu
     if(q.get('error')){const m='Spotify hat die Anmeldung abgelehnt: '+q.get('error');toast(m);$('spErr').textContent=m;$('spErr').classList.add('bad')}
     else{try{$('spErr').textContent='';await tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,client_id:cid,code_verifier:store.get('sp_ver','')});toast('Mit Spotify verbunden')}catch(e){const m='Anmeldung fehlgeschlagen: '+e.message;toast(m);$('spErr').textContent=m;$('spErr').classList.add('bad')}}
   }
-  if(location.protocol==='file:')toast('Spotify-Anmeldung braucht eine https-Adresse, z. B. GitHub Pages');
+  if(LOCAL){const w=document.createElement('div');w.className='stat bad';w.textContent=localMsg;$('spSetup').prepend(w)}
   showSetup();renderSp();
   if(tok){stat('Verbunden, frage Spotify ab …');schedule(50)}
 })();
+
+/* weather (Open-Meteo, no key) */
+const WXC={0:['Klar','sun'],1:['Überwiegend klar','sun'],2:['Teils bewölkt','part'],3:['Bewölkt','cloud'],45:['Nebel','fog'],48:['Nebel','fog'],
+  51:['Nieselregen','rain'],53:['Nieselregen','rain'],55:['Nieselregen','rain'],56:['Gefrierender Niesel','rain'],57:['Gefrierender Niesel','rain'],
+  61:['Leichter Regen','rain'],63:['Regen','rain'],65:['Starker Regen','rain'],66:['Eisregen','rain'],67:['Eisregen','rain'],
+  71:['Leichter Schnee','snow'],73:['Schnee','snow'],75:['Starker Schnee','snow'],77:['Schneegriesel','snow'],
+  80:['Regenschauer','rain'],81:['Regenschauer','rain'],82:['Starke Schauer','rain'],85:['Schneeschauer','snow'],86:['Schneeschauer','snow'],
+  95:['Gewitter','storm'],96:['Gewitter mit Hagel','storm'],99:['Gewitter mit Hagel','storm']};
+const CLOUD='<path d="M7 17h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 10 3.5 3.5 0 0 0 7 17z"/>';
+const CLOUDUP='<path d="M7 14h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 7 3.5 3.5 0 0 0 7 14z"/>';
+const ICONS={
+  sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+  moon:'<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
+  part:'<path d="M8 2.5V4M3 7.5h1.5M4.5 4l1 1M11.5 4l-1 1"/><path d="M5 11a3.5 3.5 0 1 1 6.4-2.6"/><path d="M9 20h8.5a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8.4 13.6 3.2 3.2 0 0 0 9 20z"/>',
+  cloud:CLOUD,
+  fog:'<path d="M4 9h16M3 13h18M5 17h14"/>',
+  rain:CLOUDUP+'<path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/>',
+  snow:CLOUDUP+'<path d="M8 18h.01M12 20h.01M16 18h.01M10 21.5h.01M14 21.5h.01" stroke-width="2.4"/>',
+  storm:CLOUDUP+'<path d="M12.5 14l-2 4h3l-2 4"/>'
+};
+let loc=store.get('dp_loc',null);
+const wxRender=(t,desc,minmax,icon)=>{$('wxT').textContent=t;$('wxD').textContent=desc;$('wxM').textContent=minmax||'';$('wxI').innerHTML=ICONS[icon]||ICONS.cloud};
+async function loadWx(){
+  if(!loc){wxRender('--°','Ort fürs Wetter festlegen','', 'cloud');return}
+  try{
+    const u='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(loc.lat)+'&longitude='+encodeURIComponent(loc.lon)+'&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1';
+    const r=await fetch(u);if(!r.ok)throw new Error(r.status);
+    const j=await r.json();const c=j.current||{};
+    const w=WXC[c.weather_code]||['Wetter','cloud'];
+    let ic=w[1];if(ic==='sun'&&c.is_day===0)ic='moon';
+    const mx=j.daily&&j.daily.temperature_2m_max?Math.round(j.daily.temperature_2m_max[0]):null;
+    const mn=j.daily&&j.daily.temperature_2m_min?Math.round(j.daily.temperature_2m_min[0]):null;
+    wxRender(Math.round(c.temperature_2m)+'°',w[0]+' · '+loc.name,mx!=null?'max '+mx+'° · min '+mn+'°':'',ic);
+  }catch(e){wxRender('--°','Wetter nicht erreichbar','','cloud')}
+}
+const wxOpen=()=>{$('wxPop').hidden=false;$('wxErr').textContent='';$('wxRes').innerHTML='';setTimeout(()=>$('wxQ').focus(),50)};
+const wxClose=()=>{$('wxPop').hidden=true};
+const wxSet=l=>{loc=l;store.set('dp_loc',l);wxClose();loadWx()};
+$('wx').addEventListener('click',wxOpen);
+$('wxClose').addEventListener('click',wxClose);
+$('wxPop').addEventListener('click',e=>{if(e.target===$('wxPop'))wxClose()});
+$('wxGeo').addEventListener('click',()=>{
+  if(!navigator.geolocation){$('wxErr').textContent='Standort wird hier nicht unterstützt. Bitte Stadt suchen.';return}
+  $('wxErr').textContent='';$('wxGeo').textContent='Standort wird ermittelt …';
+  navigator.geolocation.getCurrentPosition(async p=>{
+    const lat=p.coords.latitude.toFixed(3),lon=p.coords.longitude.toFixed(3);let name='Mein Standort';
+    try{const r=await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=de');const j=await r.json();name=j.city||j.locality||name}catch(e){}
+    $('wxGeo').textContent='Meinen Standort verwenden';wxSet({lat,lon,name:String(name)});
+  },err=>{$('wxGeo').textContent='Meinen Standort verwenden';$('wxErr').textContent=err.code===1?'Standort nicht erlaubt. Such stattdessen deine Stadt.':'Standort nicht gefunden. Such stattdessen deine Stadt.'},{timeout:12000,maximumAge:3600e3});
+});
+$('wxForm').addEventListener('submit',async e=>{
+  e.preventDefault();const q=$('wxQ').value.trim();if(!q)return;
+  $('wxErr').textContent='';$('wxRes').innerHTML='';
+  try{
+    const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=de&name='+encodeURIComponent(q));const j=await r.json();
+    const res=j.results||[];
+    if(!res.length){$('wxErr').textContent='Nichts gefunden. Andere Schreibweise probieren?';return}
+    $('wxRes').innerHTML=res.map((x,i)=>`<button class="btn" type="button" data-i="${i}">${esc(x.name)}<span class="wd" style="display:block;color:var(--dim);font-size:13px">${esc([x.admin1,x.country].filter(Boolean).join(', '))}</span></button>`).join('');
+    $('wxRes').onclick=ev=>{const b=ev.target.closest('[data-i]');if(!b)return;const x=res[+b.dataset.i];wxSet({lat:x.latitude.toFixed(3),lon:x.longitude.toFixed(3),name:String(x.name)})};
+  }catch(err){$('wxErr').textContent='Suche nicht erreichbar.'}
+});
+loadWx();setInterval(loadWx,15*60e3);
+
+/* google calendar via apps script link */
+let calUrl=store.get('dp_cal','');
+let evs=[],calDay=new Date().toDateString();
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const dur=ms=>{const m=Math.round(ms/60000);if(m<60)return m+' Min';const h=Math.floor(m/60),r=m%60;return h+' Std'+(r?' '+r+' Min':'')};
+const okColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#8e9195';
+const dayBounds=()=>{const a=new Date();a.setHours(0,0,0,0);const b=new Date(a);b.setDate(b.getDate()+1);return [a,b]};
+function calShow(){
+  const has=!!calUrl;
+  $('calSetup').hidden=has;$('ag').hidden=!has;$('calFoot').hidden=!has;
+  if(!has){$('nx').innerHTML='';$('evs').innerHTML='';$('calN').textContent=''}
+}
+function renderCal(){
+  if(!calUrl)return;
+  const [a,b]=dayBounds(),now=new Date();
+  const today=evs.filter(e=>e.s<b&&e.e>a);
+  const all=today.filter(e=>e.allDay),timed=today.filter(e=>!e.allDay);
+  const open=timed.filter(e=>e.e>now).length;
+  $('calN').textContent=today.length?(open?open+' offen':'alles vorbei'):'';
+  $('ag').innerHTML=today.length?all.concat(timed).map(e=>{
+    const past=!e.allDay&&e.e<=now,cur=!e.allDay&&e.s<=now&&e.e>now;
+    const tm=e.allDay?'<span class="tm">Ganztägig</span>':`<span class="tm">${hm(e.s<a?a:e.s)}<small>bis ${hm(e.e)}</small></span>`;
+    return `<li class="${past?'past':''}${cur?' now':''}">${tm}<span class="ti"><span class="dot" style="background:${okColor(e.color)}"></span>${esc(e.title)}${e.location?`<span class="lo">${esc(e.location)}</span>`:''}</span></li>`;
+  }).join(''):'<li><span class="empty">Heute keine Termine.</span></li>';
+  /* blocks on the day scale */
+  $('evs').innerHTML=timed.map(e=>{
+    const s=Math.max(e.s,a),en=Math.min(e.e,b);
+    const l=(s-a)/864e5*100,w=Math.max(.4,(en-s)/864e5*100);
+    return `<div class="ev" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%" title="${esc(e.title)}"></div>`;
+  }).join('');
+  /* next-up line under the date */
+  const cur=timed.find(e=>e.s<=now&&e.e>now);
+  const nxt=timed.find(e=>e.s>now);
+  let h='';
+  if(cur)h=`<span class="now">Jetzt</span> <b>${esc(cur.title)}</b> · noch ${dur(cur.e-now)}`;
+  if(nxt)h+=(h?' · danach ':'')+`${cur?'':'Als Nächstes '}<b>${hm(nxt.s)} ${esc(nxt.title)}</b>${cur?'':' · in '+dur(nxt.s-now)}`;
+  if(!h)h=today.length?'Heute keine weiteren Termine':'Heute keine Termine';
+  $('nx').innerHTML=h;
+}
+async function loadCal(){
+  calShow();if(!calUrl)return;
+  try{
+    const r=await fetch(calUrl+(calUrl.includes('?')?'&':'?')+'days=1&t='+Date.now());
+    const txt=await r.text();let j;
+    try{j=JSON.parse(txt)}catch(e){throw new Error('Google hat keinen Kalender geschickt. Steht die Web-App auf Zugriff „Jeder“?')}
+    if(j.error)throw new Error(String(j.error));
+    evs=(j.events||[]).map(e=>({title:String(e.title||''),location:String(e.location||''),color:String(e.color||''),allDay:!!e.allDay,s:new Date(e.start),e:new Date(e.end)})).filter(e=>!isNaN(e.s)&&!isNaN(e.e));
+    evs.sort((x,y)=>x.s-y.s);
+    const t=new Date();$('calStat').textContent='Aktualisiert '+hm(t);$('calStat').classList.remove('bad');
+    renderCal();
+  }catch(e){
+    const m=e instanceof TypeError?'Kalender nicht erreichbar. Prüf, ob die Web-App auf Zugriff „Jeder“ steht und der Link auf /exec endet.':e.message;
+    $('calStat').textContent=m;$('calStat').classList.add('bad');
+    if(!evs.length)$('nx').textContent='';
+  }
+}
+window.dpMinute=d=>{
+  if(d.toDateString()!==calDay){calDay=d.toDateString();loadCal()}else renderCal();
+};
+$('calCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('gasCode').textContent.trim());toast('Code kopiert')}catch(e){toast('Kopieren ging nicht')}});
+$('calForm').addEventListener('submit',e=>{
+  e.preventDefault();const v=$('calUrl').value.trim();
+  if(!/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/.test(v)){$('calErr').textContent='Der Link muss mit https://script.google.com/macros/s/ beginnen und auf /exec enden. Nimm den Link der Web-App, nicht den des Editors.';return}
+  $('calErr').textContent='';calUrl=v;store.set('dp_cal',v);loadCal();toast('Kalender verbunden');
+});
+$('calReset').addEventListener('click',()=>{calUrl='';store.set('dp_cal','');evs=[];$('calUrl').value='';loadCal()});
+$('nx').addEventListener('click',()=>setTab('cal'));
+loadCal();setInterval(loadCal,5*60e3);
 
 tick();setInterval(tick,1000);
 }

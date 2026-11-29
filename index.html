@@ -58,7 +58,7 @@ a.ico{color:inherit;text-decoration:none}
 .tab[aria-selected=true]{background:#2a2d30;color:var(--ink)}
 .tab:focus-visible{outline:2px solid var(--acc)}
 .view{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;flex:1;min-height:0}
-.mus{display:none;flex:1;flex-direction:column;justify-content:center;gap:clamp(8px,2.5vh,18px)}
+.mus{display:none;flex:1;flex-direction:column;justify-content:safe center;overflow-y:auto;gap:clamp(8px,2.5vh,18px)}
 body.music #vFocus{display:none}body.music .mus{display:flex}
 body.music .np{display:none}
 .mhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
@@ -115,7 +115,7 @@ body.nm{filter:brightness(.55)}
 }
 @media(max-height:420px) and (min-aspect-ratio:1/1){.card{padding:10px 12px}.btn{height:40px}.ico{width:40px;height:40px}.note{display:none}}
 @media(prefers-reduced-motion:reduce){.mus.on .vinyl,.np.on .disc,.time .colon,.tread.done{animation:none}.bar i{transition:none}}
-.mus{position:relative;overflow:hidden}
+.mus{position:relative}
 .mus::before{content:"";position:absolute;inset:-30px;background:var(--cov,none) center/cover;filter:blur(36px) saturate(1.3);opacity:.28;pointer-events:none}
 .mus>*{position:relative}
 .art{width:clamp(88px,28vh,170px);aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:#222;box-shadow:0 10px 24px rgba(0,0,0,.45);flex:none}
@@ -143,6 +143,7 @@ body.nm{filter:brightness(.55)}
 .uri{display:flex;gap:6px;align-items:center}
 .uri code{flex:1;background:#111214;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;overflow-wrap:anywhere;user-select:text}
 .link{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;padding:8px 0;align-self:flex-start;font-size:14px}
+.stat{font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--dim);overflow-wrap:anywhere}.stat.bad{color:#ff8a6b}.stat:empty{display:none}
 .np .mini{display:flex;gap:4px}
 .np .ico svg{fill:currentColor;stroke:none}
 .mfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -196,6 +197,7 @@ body.nm{filter:brightness(.55)}
           <div class="note">Client ID gespeichert. Jetzt einmal bei Spotify anmelden und zustimmen.</div>
           <div class="mrow"><button class="btn open" id="spLogin" type="button">Mit Spotify anmelden</button></div>
           <button class="link" id="spReset" type="button">Client ID ändern</button>
+          <div class="stat" id="spErr" role="status"></div>
         </div>
       </div>
       <div class="mus-player" id="spPlayer" hidden style="display:flex;flex-direction:column;gap:clamp(8px,2.5vh,18px)">
@@ -215,6 +217,7 @@ body.nm{filter:brightness(.55)}
           <button class="c" id="cNext" aria-label="Nächster Song"><svg viewBox="0 0 24 24"><path d="M16.5 5h2v14h-2zM5 5l10 7-10 7z"/></svg></button>
           <button class="c sm heart" id="cLike" aria-pressed="false" aria-label="In Lieblingssongs speichern"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
         </div>
+        <div class="stat" id="mStat" role="status"></div>
         <div class="mfoot"><span class="dev" id="mDev"></span><button class="link" id="spOut" type="button">Abmelden</button></div>
       </div>
     </div>
@@ -394,6 +397,7 @@ const explain=e=>{
   return 'Spotify: '+e.message;
 };
 
+const stat=(t,bad)=>{const e=$('mStat');e.textContent=t||'';e.classList.toggle('bad',!!bad)};
 /* render */
 const setPlayIcons=p=>{$('cPlayP').setAttribute('d',p?PAUSE:PLAY);$('sPlayP').setAttribute('d',p?PAUSE:PLAY);$('cPlay').setAttribute('aria-label',p?'Pause':'Abspielen')};
 function renderSp(){
@@ -445,10 +449,11 @@ async function poll(){
       if(st.item.type==='track'){try{const r=await api('GET','/me/library/contains?uris='+encodeURIComponent(id));liked=Array.isArray(r)&&!!r[0]}catch(e){}}
     }
     renderSp();
+    const tm=new Date();stat(st?'':'Verbunden ✓ ('+pad(tm.getHours())+':'+pad(tm.getMinutes())+':'+pad(tm.getSeconds())+') · Spotify meldet keine Wiedergabe. Starte einen Song in der Spotify-App.');
   }catch(e){
     if(e.message==='nologin')return;
     if(/invalid_grant|refresh/i.test(e.message)){tok=null;store.set('sp_tok',null);showSetup();toast('Bitte neu bei Spotify anmelden');return}
-    if(e.status!==429)console.warn(e);
+    stat('Fehler beim Abfragen: '+explain(e)+(e.status?' (Code '+e.status+(e.reason?', '+e.reason:'')+')':''),true);
   }
 }
 function schedule(ms){clearTimeout(pollT);pollT=setTimeout(async()=>{await poll();schedule(st&&st.is_playing?4000:8000)},ms)}
@@ -456,7 +461,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule(1
 
 async function act(fn,after){
   if(busy)return;busy=true;
-  try{await fn();schedule(after||450)}catch(e){toast(explain(e));schedule(800)}
+  try{await fn();schedule(after||450)}catch(e){if(e.message==='nologin'){setTab(true);showSetup();toast('Erst mit Spotify verbinden: Client ID eintragen und anmelden')}else{toast(explain(e));schedule(800)}}
   busy=false;
 }
 const togglePlay=()=>act(async()=>{
@@ -495,6 +500,7 @@ $('mImg').addEventListener('error',()=>$('mArt').classList.remove('has'));
 function showSetup(){
   const logged=!!tok;
   $('spSetup').hidden=logged;$('spPlayer').hidden=!logged;
+  document.querySelector('.np .mini').hidden=!logged;
   $('spStep1').hidden=!!cid;$('spStep2').hidden=!cid;
   $('spUri').textContent=REDIRECT;
   if(!logged){$('npT').textContent='Spotify';$('npA').textContent='Tippe auf Musik zum Verbinden'}
@@ -510,12 +516,12 @@ $('spOut').addEventListener('click',()=>{tok=null;store.set('sp_tok',null);st=nu
   if(q.get('code')||q.get('error')){
     history.replaceState(null,'',REDIRECT+location.hash);
     setTab(true);
-    if(q.get('error'))toast('Spotify-Anmeldung abgebrochen');
-    else{try{await tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,client_id:cid,code_verifier:store.get('sp_ver','')});toast('Mit Spotify verbunden')}catch(e){toast('Anmeldung fehlgeschlagen: '+e.message)}}
+    if(q.get('error')){const m='Spotify hat die Anmeldung abgelehnt: '+q.get('error');toast(m);$('spErr').textContent=m;$('spErr').classList.add('bad')}
+    else{try{$('spErr').textContent='';await tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,client_id:cid,code_verifier:store.get('sp_ver','')});toast('Mit Spotify verbunden')}catch(e){const m='Anmeldung fehlgeschlagen: '+e.message;toast(m);$('spErr').textContent=m;$('spErr').classList.add('bad')}}
   }
   if(location.protocol==='file:')toast('Spotify-Anmeldung braucht eine https-Adresse, z. B. GitHub Pages');
   showSetup();renderSp();
-  if(tok)schedule(50);
+  if(tok){stat('Verbunden, frage Spotify ab …');schedule(50)}
 })();
 
 tick();setInterval(tick,1000);

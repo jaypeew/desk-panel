@@ -167,7 +167,7 @@ body.nm .card,body.nm .now,body.nm .tabs{border-color:#202224}
 .nx:empty{display:none}
 .ev{position:absolute;top:0;bottom:18px;background:rgba(236,234,230,.16);border-left:1px solid rgba(236,234,230,.55);border-radius:2px;min-width:3px}
 .pop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:20;padding:16px}
-.pop .card{width:min(440px,100%);display:flex;flex-direction:column;gap:10px;max-height:100%;overflow-y:auto}
+.pop .card{background:#1c212d;border-color:rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.5);width:min(440px,100%);display:flex;flex-direction:column;gap:10px;max-height:100%;overflow-y:auto}
 .res{display:flex;flex-direction:column;gap:6px}
 .res .btn{text-align:left;white-space:normal;height:auto;min-height:44px;padding:8px 12px}
 .calv{display:none;flex:1;flex-direction:column;gap:8px;min-height:0}
@@ -191,6 +191,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .mag .r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mag .r.cur b{color:var(--acc)}
 .mag .more,.mag .hint{font-size:13px;color:var(--dim)}
+.mag .none{font-size:15px;color:var(--dim)}
 .mag .hint u{color:var(--ink)}
 .drow{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
 .bus{display:flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap;flex-wrap:wrap}
@@ -323,6 +324,15 @@ body.nm .drop{display:none}
  .sbus>.hd,.scal>.hd,.spk>.hd{display:none}
 }
 @media(prefers-reduced-motion:reduce){.drop{display:none}}
+.art{display:none}
+.mus{gap:6px!important}
+.mus .mt{font-size:18px!important;-webkit-line-clamp:1}
+.mus .mx{display:none}
+.mus .ma{font-size:14px;margin-top:0}
+.mus .mhead{grid-template-columns:minmax(0,1fr)}
+.c{width:40px;height:40px}.c.big{width:48px;height:48px}.c svg{width:22px;height:22px}.c.sm svg{width:20px;height:20px}
+.prog{font-size:12px}.ptrack{height:18px}
+.mus .mfoot{margin-top:2px}
 </style>
 </head>
 <body>
@@ -335,7 +345,7 @@ body.nm .drop{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 37</span>
+        <span id="bat" class="bat">Version 38</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -1173,7 +1183,7 @@ function renderCal(){
   $('mag').innerHTML=show.length?show.map(e=>{
     const c=!e.allDay&&e.s<=now;
     return `<div class="r${c?' cur':''}"><b>${e.allDay?'Ganzt.':c?'Jetzt':hm(e.s)}</b><span>${esc(e.title)}</span></div>`;
-  }).join('')+(upcoming.length>maxR?`<div class="more">+ ${upcoming.length-maxR} weitere</div>`:''):`<div class="more">${today.length?'Heute keine weiteren Termine':'Heute keine Termine'}</div>`;
+  }).join('')+(upcoming.length>maxR?`<div class="more">+ ${upcoming.length-maxR} weitere</div>`:''):`<div class="none">${today.length?'Heute keine weiteren Termine':'Heute keine Termine'}</div>`;
 }
 async function loadCal(){
   calShow();if(!calUrl)return;

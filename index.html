@@ -461,7 +461,7 @@ body.nm .it{color:#4d5157}body.nm .id{color:#3c4045}body.nm .ii{color:#33363a}
     <div class="trow">
       <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
       <div class="tools">
-        <span id="bat" class="bat">Version 48</span>
+        <span id="bat" class="bat">Version 50</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -1601,7 +1601,7 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
 {
   const W={lat:53.079,lon:8.807,stop:'Arbeit-Haltestelle',re:/arbeit.?haltestelle/i,line:'5'};
   const H={stop:'HSB-Haltestelle',q:'HSB-Haltestelle Bremen',re:/hsb.?haltestelle/i};
-  const LEAD=60*60e3;
+  const LEAD=60*60e3,FLEX=60*60e3; /* Arbeit: Gleitzeit ±1 Std, Hochschule: pünktlich */
   const L5_COL=['#00a0dc','#ffffff'];
   let l5=[],l5Err='',l5At=0,l5Busy=false;
   let pl=[],plErr='',plAt=0,plBusy=false;
@@ -1609,7 +1609,7 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
   const todayK=()=>{const [a,b]=dayBounds();return (evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b).map(e=>({e,k:kindOf(e.title)})).filter(x=>x.k)};
   const destEvs=()=>{
     const now=Date.now(),out=[],seen={};
-    for(const x of todayK()){const st=x.e.s.getTime();if(!seen[x.k]&&st>now&&st-now<=LEAD){out.push(x);seen[x.k]=1}}
+    for(const x of todayK()){const st=x.e.s.getTime(),end=x.k==='work'?st+FLEX:st;if(!seen[x.k]&&now<end&&st-now<=LEAD){out.push(x);seen[x.k]=1}}
     return out;
   };
   /* coming from work? then the Hochschule route starts at the office */
@@ -1727,14 +1727,15 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
   const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>';
   const ICON_H='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6"/></svg>';
   function cardHtml(de,maxR,nextOut,mini){
-    const ev=de.e,isW=de.k==='work',now=Date.now(),start=ev.s.getTime();
+    const ev=de.e,isW=de.k==='work',now=Date.now(),start=ev.s.getTime()+(isW?FLEX:0);
     const off=!isW&&fromWork(de);
     const list=isW?workRows():(plOrig===(off?'office':'home')?hsbRows():[]);
     const err=isW?(l5Err||busErr):plErr,at=isW?l5At:plAt;
-    const head=`<div class="hd">${isW?ICON:ICON_H}<span class="wkh">${isW?'Arbeit':'Hochschule'} ${hm(ev.s)}${off?' · ab Büro':''}</span><span class="wkb">`;
+    const head=`<div class="hd">${isW?ICON:ICON_H}<span class="wkh">${isW?'Arbeit':'Hochschule'} ${hm(ev.s)}${isW?' <small style="font-weight:400;opacity:.75">±1 Std</small>':''}${off?' · ab Büro':''}</span><span class="wkb">`;
     if(!list.length)return `<div class="card wkc blk swk${isW?'':' hsbc'}">${head}</span></div><div class="wkl"><div class="wc"><span class="wv">${err&&at?esc(err):at?'Gerade keine passende Verbindung im Fahrplan.':'Verbindungen werden geladen …'}</span></div></div></div>`;
     const ok=list.filter(c=>c.arr<=start),lastOk=ok[ok.length-1];
-    const best=lastOk?`spätestens <b>${hm(new Date(lastOk.leave))}</b> los`:`<span class="lt">pünktlich nicht mehr drin</span>`;
+    const firstOk=list.find(c=>c.arr<=start&&c.leave>=now-30e3);
+    const best=!lastOk?`<span class="lt">${isW?'bis '+hm(new Date(start))+' nicht mehr drin':'pünktlich nicht mehr drin'}</span>`:ok.length<list.length?`spätestens <b>${hm(new Date(lastOk.leave))}</b> los`:`nächste <b>${hm(new Date((firstOk||lastOk).leave))}</b> los`;
     let goSet=false;
     const rows=list.slice(0,maxR).map(c=>{
       const m=Math.round((c.leave-now)/60e3);

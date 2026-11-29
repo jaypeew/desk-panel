@@ -238,9 +238,14 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 }
 @media(max-width:520px){.bus{grid-template-columns:max-content max-content!important}.bus .st{grid-column:1/-1;margin-top:2px}}
 .pkc{padding:6px 12px;display:flex;flex-direction:column}
-.pr{display:grid;grid-template-columns:max-content minmax(0,1fr) 18px;gap:10px;align-items:center;padding:6px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}
+.pr{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px;align-items:center;padding:6px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}
 .pr:first-child{border-top:0}
-.pr svg{width:18px;height:18px;fill:none;stroke:var(--dim);stroke-width:2}
+.pw{display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:center;border-top:1px solid var(--line)}
+.pw:first-child{border-top:0}
+.pw .pr{border-top:0}
+.pkx{width:40px;height:40px;border:0;background:none;border-radius:10px;cursor:pointer;display:grid;place-items:center;color:var(--dim)}
+.pkx:hover{background:#2a2d30;color:var(--ok)}
+.pkx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2}
 .cr{font-size:12px;font-weight:700;border-radius:6px;padding:0 7px;line-height:22px;min-width:52px;text-align:center}
 .cr.dh{background:#ffcc00;color:#8a0410}.cr.hm{background:#0b5fa5;color:#e8f3fc}
 .pi{display:flex;flex-direction:column;min-width:0;line-height:1.3}
@@ -262,7 +267,9 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
  body.extra .ptrack{height:16px}
  .pr .kw{display:none}
  .pr .pi b{min-width:4em}
- .pr{padding:4px 0}
+ .pr{padding:3px 0}
+ .pkx{width:32px;height:32px}
+ .pw{grid-template-columns:minmax(0,1fr) 32px}
  .pr .pi{flex-direction:row;gap:8px;align-items:baseline}
  .pr .pi b{flex:0 1 auto}
 }
@@ -278,7 +285,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 28</span>
+        <span id="bat" class="bat">Version 30</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
@@ -389,6 +396,8 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 <script type="text/plain" id="gasCode">// Desk Panel – Google-Kalender (heute), Pakete aus Gmail (DHL/Hermes), Fahrplan-Weiterleitung (Transitous) und Werder-Spiele
 // Geheimwort: Trag hier ein eigenes Wort ein (nur Buchstaben/Zahlen) und häng es im Panel an den Link an: …/exec?k=DEINWORT
 var SECRET = '';
+// DHL-API-Schlüssel (developer.dhl.com, "Shipment Tracking - Unified"). Leer lassen = nur Mail-Erkennung.
+var DHL_KEY = '';
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
@@ -481,6 +490,22 @@ function pakete_() {
       }
     });
   });
+  if (DHL_KEY) {
+    var n = 0;
+    Object.keys(map).forEach(function (k) {
+      var x = map[k];
+      if (x.carrier !== 'DHL' || !x.num || x.status === 'Zugestellt' || n >= 6) return;
+      var d = dhl_(x.num, n > 0);
+      if (d && d.used) n++;
+      if (d && d.ok) {
+        x.status = d.status || x.status;
+        if (d.day) x.day = d.day;
+        if (d.window) x.window = d.window;
+        x.detail = d.detail || '';
+        x.src = 'dhl';
+      }
+    });
+  }
   var now = Date.now();
   var list = Object.keys(map).map(function (k) { return map[k]; }).filter(function (x) {
     return x.status !== 'Zugestellt' || now - new Date(x.date).getTime() < 2 * 864e5;
@@ -544,6 +569,39 @@ function mk_(base, d, m, y) {
   var r = new Date(yr, m - 1, d, 12);
   if (!y && r.getTime() < base.getTime() - 60 * 864e5) r.setFullYear(yr + 1);
   return r;
+}
+
+// ---- DHL Sendungsverfolgung (offizielle API) ----
+function dhl_(num, wait) {
+  var cache = CacheService.getScriptCache();
+  var key = 'dhl_' + num;
+  var hit = cache.get(key);
+  if (hit) { var c = JSON.parse(hit); c.used = false; return c; }
+  if (wait) Utilities.sleep(5200);
+  var r = UrlFetchApp.fetch('https://api-eu.dhl.com/track/shipments?language=de&trackingNumber=' + encodeURIComponent(num), {
+    muteHttpExceptions: true, headers: { 'DHL-API-Key': DHL_KEY, 'Accept': 'application/json' }
+  });
+  var code = r.getResponseCode();
+  if (code === 404) { var nf = { ok: false, used: true }; cache.put(key, JSON.stringify(nf), 3600); return nf; }
+  if (code !== 200) return { ok: false, used: true, err: code };
+  var s = (JSON.parse(r.getContentText()).shipments || [])[0] || {};
+  var st = s.status || {};
+  var desc = String(st.description || st.status || '');
+  var tz = Session.getScriptTimeZone() || 'Europe/Berlin';
+  var out = { ok: true, used: true, detail: desc };
+  var sc = String(st.statusCode || '').toLowerCase();
+  if (sc === 'delivered' || /zugestellt|delivered/i.test(desc) && !/wird .{0,20}zugestellt/i.test(desc)) out.status = 'Zugestellt';
+  else if (/abholbereit|zur abholung|kann .{0,40}abgeholt|liegt .{0,40}(filiale|packstation|paketshop|postfiliale)/i.test(desc)) out.status = 'Abholbereit';
+  else if (/zustellfahrzeug|in zustellung|wird heute zugestellt|out for delivery/i.test(desc)) { out.status = 'Kommt heute'; out.day = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'); }
+  else if (sc === 'transit' || sc === 'pre-transit') out.status = 'Unterwegs';
+  var tf = s.estimatedDeliveryTimeFrame || {};
+  var eta = tf.estimatedFrom || s.estimatedTimeOfDelivery || '';
+  if (eta && !out.day) out.day = String(eta).slice(0, 10);
+  if (tf.estimatedFrom && tf.estimatedThrough && /T\d/.test(tf.estimatedFrom)) {
+    out.window = Utilities.formatDate(new Date(tf.estimatedFrom), tz, 'HH:mm') + '–' + Utilities.formatDate(new Date(tf.estimatedThrough), tz, 'HH:mm');
+  }
+  cache.put(key, JSON.stringify(out), out.status === 'Kommt heute' ? 900 : 1800);
+  return out;
 }
 </script>
 <div class="night"></div>
@@ -1124,10 +1182,13 @@ window.updExtraW=()=>updExtra();
 const updExtra=()=>document.body.classList.toggle('extra',!$('pk').hidden||!$('wb').hidden);
 const dayKey=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
 const ymd=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+let pkDone=store.get('dp_pk_done',{});
+const pkId=p=>p.num||(p.carrier+'|'+p.subject+'|'+p.date);
 function pakWhen(p){
   const md=dayKey(p.date),today=dayKey(Date.now());
+  if(pkDone[pkId(p)])return null;
   if(p.status==='Zugestellt')return null;
-  if(p.status==='Abholbereit')return 'pick';
+  if(p.status==='Abholbereit')return today-md<=7*864e5?'pick':null;
   if(/^\d{4}-\d{2}-\d{2}$/.test(p.day||'')){if(p.day===ymd(Date.now()))return 'today';if(p.day===ymd(Date.now()+864e5))return 'tomorrow';return null}
   let d=null;
   if(p.status==='Kommt heute')d=md;else if(p.status==='Kommt morgen')d=md+864e5;else return null;
@@ -1154,10 +1215,17 @@ function renderPak(){
     const title=p.shop||String(p.subject||'').replace(/^(ihre?|deine?)\s+/i,'').slice(0,40);
     const w=pakWhen(p);
     const st=w==='pick'?'<span class="ps pick">abholbereit</span>':`<span class="ps ${w==='today'?'today':'soon'}"><span class="kw">kommt </span>${w==='today'?'heute':'morgen'}${p.window?' '+esc(p.window):''}</span>`;
-    return `<a class="pr" href="${esc(trackUrl(p))}" target="_blank" rel="noopener"><span class="cr ${p.carrier==='Hermes'?'hm':'dh'}">${esc(p.carrier)}</span><span class="pi"><b>${esc(title)}</b>${st}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`;
+    return `<div class="pw"><a class="pr" href="${esc(trackUrl(p))}" target="_blank" rel="noopener"><span class="cr ${p.carrier==='Hermes'?'hm':'dh'}">${esc(p.carrier)}</span><span class="pi"><b>${esc(title)}</b>${st}</span></a><button class="pkx" type="button" data-id="${esc(pkId(p))}" aria-label="Erledigt, ausblenden" title="Erledigt, ausblenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button></div>`;
   }).join('')+(rel.length>maxP?`<div class="pd">+ ${rel.length-maxP} weitere</div>`:'');
   el.hidden=false;updExtra();
 }
+$('pk').addEventListener('click',e=>{
+  const b=e.target.closest('.pkx');if(!b)return;
+  e.preventDefault();
+  pkDone[b.dataset.id]=Date.now();
+  for(const k in pkDone)if(Date.now()-pkDone[k]>60*864e5)delete pkDone[k];
+  store.set('dp_pk_done',pkDone);toast('Paket ausgeblendet');renderPak();
+});
 async function loadPak(){
   if(!calUrl){paks=[];renderPak();return}
   try{

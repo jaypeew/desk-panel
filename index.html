@@ -208,7 +208,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 11</span>
+        <span id="bat" class="bat">Version 12</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
@@ -327,9 +327,23 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
     <div class="stat bad" id="wxErr" role="status"></div>
   </div>
 </div>
-<script type="text/plain" id="gasCode">// Desk Panel – heutige Google-Kalender-Termine als JSON
+<script type="text/plain" id="gasCode">// Desk Panel – Google-Kalender (heute) + nächste Busse Klinikum Bremen-Mitte → Hauptbahnhof
+var BUS_STOP = 'Klinikum Bremen-Mitte';
+var BUS_TO = /hauptbahnhof|hbf/i;
+
 function doGet(e) {
-  var days = Math.max(1, Math.min(7, Number((e && e.parameter && e.parameter.days) || 1)));
+  var p = (e && e.parameter) || {};
+  var data;
+  try {
+    data = p.bus ? bus_() : calendar_(p);
+  } catch (err) {
+    data = { error: String(err && err.message || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function calendar_(p) {
+  var days = Math.max(1, Math.min(7, Number(p.days || 1)));
   var start = new Date(); start.setHours(0, 0, 0, 0);
   var end = new Date(start); end.setDate(end.getDate() + days);
   var out = [];
@@ -349,8 +363,50 @@ function doGet(e) {
     });
   });
   out.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
-  return ContentService.createTextOutput(JSON.stringify({ events: out, updated: new Date().toISOString() }))
-    .setMimeType(ContentService.MimeType.JSON);
+  return { events: out, updated: new Date().toISOString() };
+}
+
+function fetchJson_(url) {
+  var r = UrlFetchApp.fetch(url, {
+    muteHttpExceptions: true,
+    headers: { 'Accept': 'application/json', 'Accept-Language': 'de-DE' }
+  });
+  if (r.getResponseCode() !== 200) throw new Error('bahn.de antwortet mit Code ' + r.getResponseCode());
+  return JSON.parse(r.getContentText());
+}
+
+function bus_() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('bus');
+  if (hit) return JSON.parse(hit);
+  var props = PropertiesService.getScriptProperties();
+  var stop = props.getProperty('busStop');
+  if (!stop) {
+    var res = fetchJson_('https://www.bahn.de/web/api/reiseloesung/orte?typ=ALL&limit=10&suchbegriff=' + encodeURIComponent(BUS_STOP));
+    var s = (res || []).filter(function (x) { return x.extId && /klinikum/i.test(x.name || ''); })[0] || (res || []).filter(function (x) { return x.extId; })[0];
+    if (!s) throw new Error('Haltestelle nicht gefunden');
+    stop = JSON.stringify({ extId: s.extId, id: s.id || '', name: s.name });
+    props.setProperty('busStop', stop);
+  }
+  var st = JSON.parse(stop);
+  var url = 'https://www.bahn.de/web/api/reiseloesung/abfahrten?mitVias=true&maxVias=20&ortExtId=' + encodeURIComponent(st.extId) + (st.id ? '&ortId=' + encodeURIComponent(st.id) : '');
+  var data = fetchJson_(url);
+  var deps = (data.entries || []).filter(function (en) {
+    return BUS_TO.test((en.ueber || []).join('|') + '|' + (en.terminus || ''));
+  }).slice(0, 6).map(function (en) {
+    var vm = en.verkehrmittel || en.verkehrsmittel || {};
+    var msgs = JSON.stringify(en.meldungen || []);
+    return {
+      line: vm.mittelText || vm.kurzText || vm.name || '',
+      planned: en.zeit || null,
+      actual: en.ezZeit || null,
+      to: en.terminus || '',
+      cancelled: /fällt aus|entfällt|ausfall|cancel/i.test(msgs)
+    };
+  });
+  var out = { stop: st.name, deps: deps, updated: new Date().toISOString() };
+  cache.put('bus', JSON.stringify(out), 30);
+  return out;
 }
 </script>
 <div class="night"></div>
@@ -732,7 +788,7 @@ const dayBounds=()=>{const a=new Date();a.setHours(0,0,0,0);const b=new Date(a);
 function calShow(){
   const has=!!calUrl;
   $('calSetup').hidden=has;$('ag').hidden=!has;$('calFoot').hidden=!has;
-  if(!has){$('nx').innerHTML='';$('evs').innerHTML='';$('calN').textContent='';$('mag').innerHTML='<div class="hint">Termine: <u>Google-Kalender verbinden</u></div>'}
+  if(!has){$('nx').innerHTML='';$('evs').innerHTML='';$('calN').textContent='';$('mag').innerHTML='<div class="hint">Termine &amp; Bus: <u>Google-Skript verbinden</u></div>'}
 }
 function renderCal(){
   if(!calUrl)return;
@@ -792,62 +848,49 @@ $('calCopy').addEventListener('click',async()=>{try{await navigator.clipboard.wr
 $('calForm').addEventListener('submit',e=>{
   e.preventDefault();const v=$('calUrl').value.trim();
   if(!/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/.test(v)){$('calErr').textContent='Der Link muss mit https://script.google.com/macros/s/ beginnen und auf /exec enden. Nimm den Link der Web-App, nicht den des Editors.';return}
-  $('calErr').textContent='';calUrl=v;store.set('dp_cal',v);loadCal();toast('Kalender verbunden');
+  $('calErr').textContent='';calUrl=v;store.set('dp_cal',v);loadCal();loadBus();toast('Skript verbunden');
 });
-$('calReset').addEventListener('click',()=>{calUrl='';store.set('dp_cal','');evs=[];$('calUrl').value='';loadCal()});
+$('calReset').addEventListener('click',()=>{calUrl='';store.set('dp_cal','');evs=[];$('calUrl').value='';loadCal();loadBus()});
 $('nx').addEventListener('click',()=>setTab('cal'));
 $('mag').addEventListener('click',()=>setTab('cal'));
 $('mag').addEventListener('keydown',e=>{if(e.key==='Enter')setTab('cal')});
 loadCal();setInterval(loadCal,5*60e3);
 
-/* next bus Klinikum Bremen-Mitte -> Bremen Hbf (realtime via v6.db.transport.rest) */
-const TAPI='https://v6.db.transport.rest';
-const BUS={from:'Klinikum Bremen-Mitte',fromRe:/klinikum.*mitte|mitte.*klinikum/i,to:'Bremen Hbf',toRe:/bremen.*(hbf|hauptbahnhof)/i};
-let busIds=store.get('dp_bus_ids2',null),busDeps=[],busErr='',busT=null;
-async function tget(path){const r=await fetch(TAPI+path,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
-async function busResolve(){
-  const q=s=>tget('/locations?results=8&addresses=false&poi=false&query='+encodeURIComponent(s));
-  const [a,b]=await Promise.all([q(BUS.from),q(BUS.to)]);
-  const pick=(list,re)=>(list||[]).find(x=>(x.type==='stop'||x.type==='station')&&re.test(x.name))||(list||[]).find(x=>x.type==='stop'||x.type==='station');
-  const f=pick(a,BUS.fromRe),t=pick(b,BUS.toRe);
-  if(!f||!t)throw new Error('Haltestelle nicht gefunden');
-  busIds={from:String(f.id),fromName:String(f.name),to:String(t.id),toName:String(t.name)};store.set('dp_bus_ids2',busIds);
-}
+/* next bus Klinikum Bremen-Mitte -> Hbf, via the Google script (bahn.de departure board) */
+let busDeps=[],busErr='',busStop='';
 function renderBus(){
   const el=$('bus');const now=Date.now();
-  const list=busDeps.filter(d=>d.when-now>-30e3&&!d.cancelledHide).slice(0,2);
-  if(!list.length){el.innerHTML=busErr?`<span class="bm">Bus: ${esc(busErr)}</span>`:'<span class="bm">Bus zum Hbf wird geladen …</span>';return}
+  if(!calUrl){el.innerHTML='<span class="bm">Bus: Google-Skript verbinden</span>';return}
+  const list=busDeps.filter(d=>d.when-now>-30e3).slice(0,2);
+  if(!list.length){el.innerHTML=`<span class="bm">Bus: ${esc(busErr||'wird geladen …')}</span>`;return}
   const d=list[0];const mins=Math.max(0,Math.round((d.when-now)/60000));
   const dl=d.delay>=60?`<span class="late">+${Math.round(d.delay/60)}</span>`:(d.rt?'<span class="ontime">pünktlich</span>':'');
   const nx=list[1]?`<span class="bm">dann ${hm(new Date(list[1].when))}${list[1].delay>=60?' +'+Math.round(list[1].delay/60):''}</span>`:'';
-  el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg>`+
+  el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg>`+
     `<span class="ln">${esc(d.line)}</span>`+
-    (d.cancelled?`<span class="late">fällt aus</span> <span class="bm">${hm(new Date(d.when))}</span>`:`<b>${mins<1?'jetzt':'in '+mins+' Min'}</b><span class="bm">${hm(new Date(d.when))}</span>${dl}`)+
+    (d.cancelled?`<span class="late">fällt aus</span><span class="bm">${hm(new Date(d.when))}</span>`:`<b>${mins<1?'jetzt':'in '+mins+' Min'}</b><span class="bm">${hm(new Date(d.when))}</span>${dl}`)+
     `<span class="bm">→ Hbf</span>${nx}`;
-  el.title='Von '+(busIds?busIds.fromName:BUS.from)+' nach '+(busIds?busIds.toName:BUS.to);
+  el.title=busStop?'Ab '+busStop:'';
 }
 async function loadBus(){
   if(document.hidden)return;
+  if(!calUrl){busDeps=[];renderBus();return}
   try{
-    if(!busIds)await busResolve();
-    const j=await tget('/journeys?results=4&stopovers=false&remarks=false&tickets=false&polylines=false&from='+encodeURIComponent(busIds.from)+'&to='+encodeURIComponent(busIds.to));
-    const out=[];
-    for(const jr of (j.journeys||[])){
-      const leg=(jr.legs||[]).find(l=>!l.walking&&l.line);
-      if(!leg)continue;
-      const when=new Date(leg.departure||leg.plannedDeparture).getTime();
-      if(isNaN(when))continue;
-      out.push({when,line:String(leg.line.name||leg.line.fahrtNr||'Bus').replace(/^Bus\s*/i,''),delay:Number(leg.departureDelay)||0,rt:leg.departureDelay!=null,cancelled:!!leg.cancelled});
-    }
-    out.sort((x,y)=>x.when-y.when);
-    const seen=new Set();busDeps=out.filter(d=>{const k=d.line+d.when;if(seen.has(k))return false;seen.add(k);return true});
-    busErr=busDeps.length?'':'gerade keine Verbindung';
-  }catch(e){
-    busErr='Fahrplan gerade nicht erreichbar';
-    if(/nicht gefunden/.test(e.message)){busIds=null;store.set('dp_bus_ids2',null)}
-  }
+    const r=await fetch(calUrl+(calUrl.includes('?')?'&':'?')+'bus=1&t='+Date.now());
+    const txt=await r.text();let j;
+    try{j=JSON.parse(txt)}catch(e){throw new Error('Skript antwortet nicht')}
+    if(j.error)throw new Error(String(j.error));
+    if(!Array.isArray(j.deps))throw new Error('bitte neuen Skript-Code bereitstellen');
+    busStop=String(j.stop||'');
+    busDeps=j.deps.map(d=>{
+      const p=new Date(d.planned),a=d.actual?new Date(d.actual):null,ok=a&&!isNaN(a);
+      return {when:(ok?a:p).getTime(),line:String(d.line||'').replace(/^(Bus|STR|Tram)\s*/i,'')||'Bus',delay:ok?Math.round((a-p)/1000):0,rt:!!ok,cancelled:!!d.cancelled};
+    }).filter(d=>!isNaN(d.when)).sort((x,y)=>x.when-y.when);
+    busErr=busDeps.length?'':'gerade keine Abfahrt zum Hbf';
+  }catch(e){busErr=e instanceof TypeError?'Skript nicht erreichbar':e.message}
   renderBus();
 }
+$('bus').addEventListener('click',()=>{if(!calUrl)setTab('cal')});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadBus()});
 loadBus();setInterval(loadBus,60e3);setInterval(renderBus,15e3);
 

@@ -99,7 +99,8 @@ body.music .np{display:none}
 .del:hover{opacity:1;color:var(--ink)}
 .empty{color:var(--dim);font-size:15px;padding:10px 0}
 form{display:flex;gap:6px}
-form input{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:#111214;padding:0 12px;font-size:16px}
+#spForm{flex-wrap:wrap}#spForm .btn{flex:1 0 120px}
+form input{flex:1 1 200px;height:44px;border-radius:12px;border:1px solid var(--line);background:#111214;padding:0 12px;font-size:16px}
 .note{font-size:13px;color:var(--dim);margin-top:6px}
 .night{position:fixed;inset:0;pointer-events:none;background:#000;mix-blend-mode:multiply;opacity:0;transition:opacity .6s}
 body.nm .night{opacity:1;background:#ff1a00}
@@ -191,7 +192,8 @@ body.nm{filter:brightness(.55)}
             <li>Als Redirect URI genau diese Adresse eintragen:</li>
           </ol>
           <div class="uri"><code id="spUri"></code><button class="btn" id="spCopy" type="button">Kopieren</button></div>
-          <form id="spForm" autocomplete="off"><input id="spCid" placeholder="Client ID der App" spellcheck="false" aria-label="Client ID"><button class="btn go" type="submit">Weiter</button></form>
+          <form id="spForm" autocomplete="off" novalidate><input id="spCid" placeholder="Client ID der App" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Client ID"><button class="btn go" id="spGo" type="submit">Weiter</button></form>
+          <div class="stat bad" id="spErr1" role="status"></div>
         </div>
         <div id="spStep2" class="setup" hidden>
           <div class="note">Client ID gespeichert. Jetzt einmal bei Spotify anmelden und zustimmen.</div>
@@ -506,7 +508,16 @@ function showSetup(){
   if(!logged){$('npT').textContent='Spotify';$('npA').textContent='Tippe auf Musik zum Verbinden'}
 }
 $('spCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(REDIRECT);toast('Kopiert')}catch(e){toast('Bitte manuell markieren und kopieren')}});
-$('spForm').addEventListener('submit',e=>{e.preventDefault();const v=$('spCid').value.trim();if(!/^[0-9a-f]{32}$/i.test(v)){toast('Die Client ID hat 32 Zeichen (0–9, a–f)');return}cid=v;store.set('sp_cid',cid);showSetup()});
+const saveCid=e=>{
+  if(e)e.preventDefault();
+  const raw=$('spCid').value;const v=raw.replace(/[^0-9a-z]/gi,'').toLowerCase();
+  const err=$('spErr1');
+  if(!v){err.textContent='Bitte zuerst die Client ID einfügen.';return}
+  if(v.length!==32){err.textContent='Das sind '+v.length+' Zeichen, die Client ID hat genau 32. Prüf, ob du die Client ID (nicht das Client Secret) komplett kopiert hast.';return}
+  err.textContent='';cid=v;store.set('sp_cid',cid);showSetup();toast('Client ID gespeichert');
+};
+$('spForm').addEventListener('submit',saveCid);
+$('spCid').addEventListener('input',()=>{$('spErr1').textContent=''});
 $('spLogin').addEventListener('click',()=>login().catch(()=>toast('Anmeldung konnte nicht starten')));
 $('spReset').addEventListener('click',()=>{cid='';store.set('sp_cid','');showSetup()});
 $('spOut').addEventListener('click',()=>{tok=null;store.set('sp_tok',null);st=null;lastId='';renderSp();showSetup()});

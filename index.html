@@ -21,6 +21,7 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Geist,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none}
 button,input{font:inherit;color:inherit}
+input{-webkit-user-select:text;user-select:text}
 .app{height:100%;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .clock{display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,2vh,18px);position:relative}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--dim);font-size:15px}
@@ -106,7 +107,7 @@ form input{flex:1 1 200px;height:44px;border-radius:12px;border:1px solid var(--
 body.nm .night{opacity:1;background:#ff1a00}
 body.nm{filter:brightness(.55)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a2c2f;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none}
-.toast.on{opacity:1}
+.toast.on{opacity:1;pointer-events:auto}
 @media(max-width:700px),(max-aspect-ratio:1/1){
  html,body{height:auto}
  .app{grid-template-columns:minmax(0,1fr);height:auto;min-height:100%}
@@ -155,7 +156,7 @@ body.nm{filter:brightness(.55)}
 <div class="app">
   <section class="clock" aria-label="Uhr">
     <div class="top">
-      <span id="bat">Desk Panel</span>
+      <span id="bat">Desk Panel · Version 6</span>
       <div class="tools">
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -328,7 +329,6 @@ $('list').addEventListener('click',e=>{
   else return;
   persist();render();
 });
-$('toast').style.pointerEvents='auto';
 $('toast').addEventListener('click',()=>{if(lastDel){todos.splice(lastDel.i,0,lastDel.x);lastDel=null;persist();render();toast('Wiederhergestellt')}});
 $('addForm').addEventListener('submit',e=>{e.preventDefault();const v=$('addIn').value.trim();if(!v)return;todos.push({t:v,d:false});$('addIn').value='';persist();render()});
 render();
@@ -355,7 +355,7 @@ $('np').addEventListener('click',e=>{if(!e.target.closest('a'))setTab(true)});
 $('np').style.cursor='pointer';
 
 /* spotify web api (PKCE, runs fully in this page) */
-const REDIRECT=location.origin+location.pathname;
+const REDIRECT=location.origin+location.pathname.replace(/index\.html$/,'').replace(/([^/])$/,'$1/');
 const SCOPES='user-read-playback-state user-modify-playback-state user-read-currently-playing user-library-read user-library-modify';
 let cid=store.get('sp_cid','');
 let tok=store.get('sp_tok',null);
@@ -517,7 +517,9 @@ const saveCid=e=>{
   err.textContent='';cid=v;store.set('sp_cid',cid);showSetup();toast('Client ID gespeichert');
 };
 $('spForm').addEventListener('submit',saveCid);
-$('spCid').addEventListener('input',()=>{$('spErr1').textContent=''});
+$('spCid').addEventListener('input',()=>{$('spErr1').textContent='';const v=$('spCid').value.replace(/[^0-9a-z]/gi,'');if(v.length===32)saveCid()});
+$('spGo').addEventListener('click',saveCid);
+$('spGo').addEventListener('touchend',e=>{e.preventDefault();saveCid()});
 $('spLogin').addEventListener('click',()=>login().catch(()=>toast('Anmeldung konnte nicht starten')));
 $('spReset').addEventListener('click',()=>{cid='';store.set('sp_cid','');showSetup()});
 $('spOut').addEventListener('click',()=>{tok=null;store.set('sp_tok',null);st=null;lastId='';renderSp();showSetup()});

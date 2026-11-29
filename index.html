@@ -15,7 +15,7 @@
    COLOUR night graphite ground (fixed, one world), warm white ink, signal orange pointer, dim red night mode
    TYPE Geist light for digits, Geist for everything else
    LAYOUT phone landscape: clock 60% left, timer + to-dos stacked right; portrait: clock, timer, to-dos stacked */
-:root{color-scheme:dark;--bg:#121314;--panel:#1b1d1f;--line:#2c2f32;--ink:#eceae6;--dim:#8e9195;--acc:#ff5a14;--ok:#7fd1a2}
+:root{color-scheme:dark;--bg:#121314;--panel:rgba(255,255,255,.065);--line:rgba(255,255,255,.1);--ink:#eceae6;--dim:#8e9195;--acc:#ff5a14;--ok:#7fd1a2}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
@@ -82,7 +82,7 @@ body.music .np{display:none}
 .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:10px}
 .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s linear}
 .row{display:flex;flex-wrap:wrap;gap:6px}
-.btn{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#232528;cursor:pointer;white-space:nowrap}
+.btn{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:#4a4e52}
 .btn.sel{border-color:var(--acc);color:var(--acc)}
 .btn.go{background:var(--acc);border-color:var(--acc);color:#140800;font-weight:600;flex:1}
@@ -100,7 +100,7 @@ body.music .np{display:none}
 .del:hover{opacity:1;color:var(--ink)}
 .empty{color:var(--dim);font-size:15px;padding:10px 0}
 form{display:flex;gap:6px}
-#spForm,#calForm,#wxForm,#xfForm,#pinForm,#xfLockX{flex-wrap:wrap}#spForm .btn,#calForm .btn,#wxForm .btn,#xfForm .btn,#pinForm .btn,#xfLock .btn{flex:1 0 120px}
+#spForm,#calForm,#wxForm,#xfForm,#pinForm,#xfLockX{flex-wrap:wrap}#spForm .btn,#calForm .btn,#wxForm .btn,#xfForm .btn,#pinForm .btn,#xfLock .btn,#walkForm .btn{flex:1 0 120px}
 form input{flex:1 1 200px;height:44px;border-radius:12px;border:1px solid var(--line);background:#111214;padding:0 12px;font-size:16px}
 .note{font-size:13px;color:var(--dim);margin-top:6px}
 .night{position:fixed;inset:0;pointer-events:none;background:#000;opacity:0;transition:opacity .8s}
@@ -204,7 +204,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .ghome:hover{border-color:#4a4e52}.ghome:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .ghome svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .ghome b{display:block;font-weight:500;font-size:16px;line-height:1.2}.ghome small{display:block;color:var(--dim);font-size:13px}
-.now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
 .now[hidden]{display:none}
 .rnh{display:flex;align-items:center;gap:8px}.rnh b{font-size:17px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rnh svg{width:22px;height:22px;fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -226,7 +226,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .wbs{font-size:13px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wbs .lv{color:#ff5a14;font-weight:600}
 @media(max-height:430px) and (min-aspect-ratio:1/1){
- .time{font-size:min(14vw,24vh)}
+ .time{font-size:min(14vw,21vh)}
  .mag .more{display:none}
  .clock{gap:5px}
  .now{padding:7px 12px}.rnb{height:22px;margin-top:4px}.rnl{display:none}
@@ -278,7 +278,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .xfo{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
 .xfo input{width:20px;height:20px}
 .devl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto}
-.devl button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;min-height:52px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#232528;color:var(--ink);cursor:pointer;font-size:16px}
+.devl button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;min-height:52px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);cursor:pointer;font-size:16px}
 .devl button:hover{border-color:#4a4e52}
 .devl button.on{border-color:#1db954}
 .devl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6}
@@ -288,6 +288,41 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .devl li.empty{color:var(--dim);font-size:15px;padding:8px 0}
 .mfoot .dev.link{text-decoration:none;color:var(--dim);font-size:13px;padding:6px 0;text-align:left}
 .mfoot .dev.link:hover{color:var(--ink)}
+
+body{background:#101727;transition:background 2s}
+.blk{border-left:3px solid var(--c,#555)!important;background:var(--panel);border-radius:14px;padding:8px 12px}
+.blk>.hd{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:.01em;color:var(--c2,#ccc);margin-bottom:5px}
+.blk>.hd svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sbus{--c:#e8475f;--c2:#ff8f9e}.scal{--c:#7f8cff;--c2:#b0b7ff}.swx{--c:#5aa9ff;--c2:#8cc6ff}
+.smu{--c:#1db954;--c2:#6fe39b}.spk{--c:#ffcc00;--c2:#ffd95a}.swb{--c:#1d9a4b;--c2:#6fd496;background:rgba(29,154,75,.14)}
+.blk.mus,.blk.pkc,.blk.wb{border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bus svg{display:none}
+.bus .ln{border:0;min-width:32px;text-align:center;line-height:24px;border-radius:7px;font-weight:600}
+.bus .ch b{font-size:16px}
+.bus .ch.go b,.bus .ch.go .lg{color:#ffd54a}.bus .ch.soon b{color:#ffe9a8}.bus .ch.miss{opacity:.45}
+.bus .lg{font-size:13px;font-weight:700}
+.bus .st{cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.25);text-underline-offset:3px}
+.rnh svg.rn{stroke:#7cc0ff}
+.now{position:relative;overflow:hidden}
+.drop{position:absolute;top:-12px;width:2px;height:11px;border-radius:2px;background:#7cc0ff;opacity:0;animation:fall 1.15s linear infinite;pointer-events:none}
+.drop.sn{width:4px;height:4px;border-radius:50%;background:#eef3f8;animation-duration:2.6s}
+@keyframes fall{0%{transform:translateY(0);opacity:0}15%{opacity:.75}100%{transform:translateY(150px);opacity:0}}
+body.nm .drop{display:none}
+.c.big{background:#1db954!important;color:#04170a!important}
+.c.big:hover{background:#2ad466!important}
+.ptrack i,.ptrack i::after{background:#1db954!important}
+.wx svg{stroke:none!important}
+.tabs{background:rgba(0,0,0,.18)}
+.wpop input{width:100%}
+@media(max-height:430px) and (min-aspect-ratio:1/1){
+ .blk{padding:5px 10px}
+ .clock{gap:4px!important}
+ .bus{gap:2px 12px!important}
+ .now{padding-top:5px!important;padding-bottom:5px!important}
+ .rnb{height:18px!important}
+ .sbus>.hd,.scal>.hd,.spk>.hd{display:none}
+}
+@media(prefers-reduced-motion:reduce){.drop{display:none}}
 </style>
 </head>
 <body>
@@ -300,7 +335,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 36</span>
+        <span id="bat" class="bat">Version 37</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -308,10 +343,10 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
     </div>
     <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
     <div class="date" id="date">&nbsp;</div>
-    <div class="bus" id="bus" role="status"></div>
+    <div class="blk sbus"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Zum Hauptbahnhof</span></div><div class="bus" id="bus" role="status"></div></div>
     <div class="nx" id="nx"></div>
-    <div class="mag" id="mag" role="button" tabindex="0" aria-label="Termine öffnen"></div>
-    <div class="now" id="now" hidden>
+    <div class="blk scal"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Heute</span></div><div class="mag" id="mag" role="button" tabindex="0" aria-label="Termine öffnen"></div></div>
+    <div class="now blk swx" id="now" hidden>
       <div class="rn">
         <div class="rnh"><svg viewBox="0 0 24 24" id="rnI" aria-hidden="true"></svg><b id="rnH"></b></div>
         <div class="rns" id="rnS"></div>
@@ -338,7 +373,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
       <button class="tab" role="tab" id="tabM" aria-selected="true">Musik</button>
       <button class="tab" role="tab" id="tabC" aria-selected="false">Termine</button>
     </div>
-    <div class="card mus" id="vMusic">
+    <div class="card mus blk smu" id="vMusic">
       <div class="setup" id="spSetup">
         <div class="mt" style="font-size:24px">Spotify verbinden</div>
         <div id="spStep1" class="setup">
@@ -396,8 +431,8 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
       <div class="note" style="margin:0">Fahrplandaten: <a href="https://transitous.org/sources/" target="_blank" rel="noopener" style="color:inherit">Transitous und Datenquellen</a></div>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
     </div>
-    <div class="card pkc" id="pk" role="status" hidden></div>
-    <div class="card wb" id="wb" role="status" hidden></div>
+    <div class="card pkc blk spk" id="pkw" hidden><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Pakete</span></div><div id="pk" role="status"></div></div>
+    <div class="card wb blk swb" id="wb" role="status" hidden></div>
   </aside>
 </div>
 <div class="pop" id="wxPop" hidden>
@@ -621,6 +656,13 @@ function dhl_(num, wait) {
   return out;
 }
 </script>
+<div class="pop" id="walkPop" hidden>
+  <div class="card wpop" role="dialog" aria-label="Fußweg zur Haltestelle">
+    <h2 id="walkT">Fußweg <button class="ico" id="walkClose" type="button" aria-label="Schließen">×</button></h2>
+    <div class="note" style="margin:0">Wie viele Minuten brauchst du zu Fuß bis zur Haltestelle? Dann zeigt das Panel, wann du los musst.</div>
+    <form id="walkForm" autocomplete="off"><input id="walkIn" type="number" min="0" max="30" step="1" inputmode="numeric" aria-label="Minuten"><button class="btn go" type="submit">Speichern</button></form>
+  </div>
+</div>
 <div class="pop" id="devPop" hidden>
   <div class="card" role="dialog" aria-label="Wiedergabe auf Gerät">
     <h2>Abspielen auf <button class="ico" id="devClose" type="button" aria-label="Schließen">×</button></h2>
@@ -992,7 +1034,9 @@ function renderNow(j){
   $('wiS').textContent=ws+' km/h';$('wiS').classList.toggle('hot',wg>=60);
   $('wiG').textContent='Böen '+wg+' · '+DIRS[Math.round(wd/45)%8];
   $('wiA').setAttribute('transform','rotate('+((wd+180)%360)+' 30 30)');
-  $('now').hidden=false;
+  const box=$('now');box.querySelectorAll('.drop').forEach(x=>x.remove());
+  if(first>=0){for(let i=0;i<16;i++){const d=document.createElement('span');d.className='drop'+(snowy?' sn':'');d.style.left=(3+i*6.2)+'%';d.style.animationDelay=((i*0.37)%(snowy?2.6:1.15)).toFixed(2)+'s';box.appendChild(d)}}
+  box.hidden=false;
 }
 
 /* weather (Open-Meteo, no key) */
@@ -1016,7 +1060,28 @@ const ICONS={
 };
 let loc=store.get('dp_loc',null);
 if(!store.get('dp_loc_v10',false)){loc={lat:'53.079',lon:'8.807',name:'Bremen'};store.set('dp_loc',loc);store.set('dp_loc_v10',true)}
-const wxRender=(t,desc,minmax,icon)=>{$('wxT').textContent=t;$('wxD').textContent=desc;$('wxM').textContent=minmax||'';$('wxI').innerHTML=ICONS[icon]||ICONS.cloud};
+const CL='<path d="M7.5 18h9.5a4 4 0 0 0 .6-7.95A5.8 5.8 0 0 0 6.6 11 3.5 3.5 0 0 0 7.5 18z" fill="#dfe6ef"/><path d="M9.5 18h7.5a4 4 0 0 0 1.6-7.7 5 5 0 0 1-9.1 7.7z" fill="#c3cede"/>';
+const CLU='<g transform="translate(0,-3)">'+CL+'</g>';
+const ICONS_C={
+  sun:'<circle cx="12" cy="12" r="5" fill="#ffcf4a"/><g stroke="#ffcf4a" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g>',
+  moon:'<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" fill="#efe7c7"/>',
+  part:'<circle cx="8.5" cy="8.5" r="4" fill="#ffcf4a"/>'+CL,
+  cloud:CL,
+  fog:'<g stroke="#b8c2d0" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M3 13h18M5 17h14"/></g>',
+  rain:CLU+'<g stroke="#7cc0ff" stroke-width="2" stroke-linecap="round"><path d="M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3"/></g>',
+  snow:CLU+'<g fill="#ffffff"><circle cx="8.5" cy="19" r="1.2"/><circle cx="12.5" cy="21" r="1.2"/><circle cx="16.5" cy="19" r="1.2"/></g>',
+  storm:'<g transform="translate(0,-3)"><path d="M7.5 18h9.5a4 4 0 0 0 .6-7.95A5.8 5.8 0 0 0 6.6 11 3.5 3.5 0 0 0 7.5 18z" fill="#9aa6b8"/></g><path d="M12.5 13.5l-2.5 4.5h3l-1.5 4.5 4.5-6h-3l1.5-3z" fill="#ffd54a"/>'
+};
+let wxNow={code:3,day:true};
+function setSky(){
+  const h=new Date().getHours();
+  let p=h>=22||h<6?['#111a2e','#070a12']:h<9?['#3b3152','#161a2b']:h<16?['#2a4262','#121a29']:h<19?['#4d3248','#1a1729']:['#1e2846','#0b101d'];
+  const gloom=wxNow.code===3||wxNow.code===45||wxNow.code===48||wxNow.code>=51;
+  if(gloom)p=p.map(c=>`color-mix(in srgb, ${c} 62%, #3b4049)`);
+  document.body.style.background=`linear-gradient(160deg, ${p[0]} 0%, ${p[1]} 100%) fixed`;
+}
+const wxRender=(t,desc,minmax,icon)=>{$('wxT').textContent=t;$('wxD').textContent=desc;$('wxM').textContent=minmax||'';$('wxI').innerHTML=ICONS_C[icon]||ICONS_C.cloud};
+setSky();setInterval(setSky,5*60e3);
 async function loadWx(){
   if(!loc){wxRender('--°','Ort fürs Wetter festlegen','', 'cloud');return}
   try{
@@ -1025,6 +1090,7 @@ async function loadWx(){
     const j=await r.json();const c=j.current||{};
     const w=WXC[c.weather_code]||['Wetter','cloud'];
     let ic=w[1];if(ic==='sun'&&c.is_day===0)ic='moon';
+    wxNow={code:+c.weather_code||0,day:c.is_day!==0};setSky();
     const mx=j.daily&&j.daily.temperature_2m_max?Math.round(j.daily.temperature_2m_max[0]):null;
     const mn=j.daily&&j.daily.temperature_2m_min?Math.round(j.daily.temperature_2m_min[0]):null;
     wxRender(Math.round(c.temperature_2m)+'°',w[0]+' · '+loc.name,mx!=null?'max '+mx+'° · min '+mn+'°':'',ic);
@@ -1180,22 +1246,32 @@ async function stoptimes(st){
   throw last;
 }
 const normLine=s=>String(s||'').toUpperCase().replace(/^(BUS|STR|TRAM)\s*/,'').replace(/\s+/g,'');
-function busChip(ln,now){
+const LINE_COL={'1':['#5fb36b','#06210c'],'4':['#ffd54a','#3a2a00'],'25':['#e8475f','#ffffff'],'25X':['#4a5578','#ffffff']};
+let walk=store.get('dp_walk',{klinikum:5,holler:5});
+const hexOk=c=>/^#?[0-9a-f]{6}$/i.test(c||'')?(c[0]==='#'?c:'#'+c):'';
+function busChip(ln,now,key){
   const l=(busByLine[ln]||[]).filter(d=>d.when-now>-30e3);
-  const d=l[0],n2=l[1];
-  if(!d)return `<span class="ch"><span class="ln">${esc(ln)}</span><span class="bm">–</span></span>`;
-  const mins=Math.max(0,Math.round((d.when-now)/60000));
+  const mm=d=>Math.max(0,Math.round((d.when-now)/60000));
+  const w=+walk[key]||0;
+  let i=l.findIndex(d=>!d.cancelled&&mm(d)>=w);if(i<0)i=0;
+  const d=l[i],n2=l[i+1];
+  const col=d&&hexOk(d.c)?[hexOk(d.c),hexOk(d.tc)||'#ffffff']:(LINE_COL[ln]||['#3a3d41','#ffffff']);
+  const badge=`<span class="ln" style="background:${col[0]};color:${col[1]}">${esc(ln)}</span>`;
+  if(!d)return `<span class="ch">${badge}<span class="bm">–</span></span>`;
+  const mins=mm(d),diff=mins-w;
+  const cls=d.cancelled?'':mins<w?' miss':diff<=1?' go':diff<=5?' soon':'';
   const main=d.cancelled?'<span class="late">fällt aus</span>':`<b>${mins<1?'jetzt':mins+' Min'}</b>`;
   const dl=d.cancelled?'':d.delay>=60?`<span class="late">+${Math.round(d.delay/60)}</span>`:d.rt?'<span class="rtd" title="Echtzeit"></span>':'';
-  const nx=n2?`<span class="bm">· ${Math.max(0,Math.round((n2.when-now)/60000))}</span>`:'';
-  return `<span class="ch" title="${esc(d.stop)} → Hbf, ${hm(new Date(d.when))}${d.rt?' (Echtzeit)':' (Fahrplan)'}"><span class="ln">${esc(ln)}</span>${main}${dl}${nx}</span>`;
+  const go=!d.cancelled&&w&&mins>=w&&diff<=1?'<span class="lg">los!</span>':'';
+  const nx=n2&&!go?`<span class="bm">· ${mm(n2)}</span>`:'';
+  return `<span class="ch${cls}" title="${esc(d.stop)} → Hbf, ${hm(new Date(d.when))}${d.rt?' (Echtzeit)':' (Fahrplan)'} · Fußweg ${w} Min">${badge}${main}${dl}${go}${nx}</span>`;
 }
 function renderBus(){
   const el=$('bus');const now=Date.now();
   const any=LINE_ORDER.some(ln=>(busByLine[ln]||[]).length);
   if(!any&&busErr){el.innerHTML=`<span class="bm">Bus: ${esc(busErr)}</span>`;return}
   const anyRt=LINE_ORDER.some(ln=>(busByLine[ln]||[]).some(d=>d.rt));
-  el.innerHTML=BOARD.map(b=>`<span class="st">${esc(b.label)}</span>${b.lines.map(ln=>busChip(ln,now)).join('')}`).join('')+(anyRt?'':'<span class="bk">nur Fahrplanzeiten, keine Echtzeit verfügbar</span>');
+  el.innerHTML=BOARD.map(b=>`<span class="st" data-k="${b.key}" title="Fußweg einstellen">${esc(b.label)}</span>${b.lines.map(ln=>busChip(ln,now,b.key)).join('')}`).join('')+(anyRt?'':'<span class="bk">nur Fahrplanzeiten, keine Echtzeit verfügbar</span>');
 }
 async function loadBus(){
   if(document.hidden)return;
@@ -1212,7 +1288,7 @@ async function loadBus(){
         const p=s.place||{};
         const sch=new Date(p.scheduledDeparture||p.departure),act=new Date(p.departure||p.scheduledDeparture);
         if(isNaN(act))continue;
-        (next[ln]=next[ln]||[]).push({when:act.getTime(),stop:st.name,delay:s.realTime&&!isNaN(sch)?Math.round((act-sch)/1000):0,rt:!!s.realTime,cancelled:!!(s.cancelled||s.tripCancelled||p.cancelled)});
+        (next[ln]=next[ln]||[]).push({when:act.getTime(),stop:st.name,c:s.routeColor||'',tc:s.routeTextColor||'',delay:s.realTime&&!isNaN(sch)?Math.round((act-sch)/1000):0,rt:!!s.realTime,cancelled:!!(s.cancelled||s.tripCancelled||p.cancelled)});
       }
     }catch(e){
       err=e instanceof TypeError?'Fahrplan gerade nicht erreichbar':(e.message||'Fahrplan nicht erreichbar');
@@ -1224,7 +1300,14 @@ async function loadBus(){
   busErr=err;
   renderBus();
 }
-$('bus').addEventListener('click',()=>{window.open('https://transitous.org/sources/','_blank','noopener')});
+let walkKey='';
+$('bus').addEventListener('click',e=>{
+  const st=e.target.closest('.st');
+  if(st){walkKey=st.dataset.k;const b=BOARD.find(x=>x.key===walkKey);$('walkT').firstChild.textContent='Fußweg zu '+(b?b.label:'Haltestelle')+' ';$('walkIn').value=walk[walkKey]??5;$('walkPop').hidden=false;setTimeout(()=>$('walkIn').select(),50);return}
+  window.open('https://transitous.org/sources/','_blank','noopener');
+});
+$('walkForm').addEventListener('submit',e=>{e.preventDefault();const v=Math.max(0,Math.min(30,Math.round(+$('walkIn').value||0)));walk[walkKey]=v;store.set('dp_walk',walk);$('walkPop').hidden=true;renderBus();toast('Fußweg gespeichert: '+v+' Min')});
+$('walkClose').addEventListener('click',()=>{$('walkPop').hidden=true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadBus()});
 loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
 
@@ -1286,7 +1369,7 @@ let paks=null,pakErr='';
 const trackUrl=p=>p.num?(p.carrier==='Hermes'?'https://www.myhermes.de/empfangen/sendungsverfolgung/sendungsinformation#'+encodeURIComponent(p.num):'https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode='+encodeURIComponent(p.num)):(p.carrier==='Hermes'?'https://www.myhermes.de/empfangen/sendungsverfolgung/':'https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html');
 const PST={'Kommt heute':'today','Abholbereit':'pick','Kommt morgen':'soon','Unterwegs':'way','Angekündigt':'way','Zugestellt':'done'};
 window.updExtraW=()=>updExtra();
-const updExtra=()=>document.body.classList.toggle('extra',!$('pk').hidden||!$('wb').hidden);
+const updExtra=()=>document.body.classList.toggle('extra',!$('pkw').hidden||!$('wb').hidden);
 const dayKey=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
 const ymd=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 let pkDone=store.get('dp_pk_done',{});
@@ -1316,7 +1399,7 @@ function renderPak(){
   const el=$('pk');
   const ord={today:0,pick:1,tomorrow:2};
   const rel=(paks||[]).filter(p=>pakWhen(p)).sort((a,b)=>ord[pakWhen(a)]-ord[pakWhen(b)]);
-  if(!rel.length){el.hidden=true;updExtra();return}
+  if(!rel.length){el.hidden=true;$('pkw').hidden=true;updExtra();return}
   const maxP=window.innerHeight<430&&window.innerWidth>window.innerHeight&&!$('wb').hidden?2:3;
   el.innerHTML=rel.slice(0,maxP).map(p=>{
     const title=p.shop||String(p.subject||'').replace(/^(ihre?|deine?)\s+/i,'').slice(0,40);
@@ -1324,7 +1407,7 @@ function renderPak(){
     const st=w==='pick'?'<span class="ps pick">abholbereit</span>':`<span class="ps ${w==='today'?'today':'soon'}"><span class="kw">kommt </span>${w==='today'?'heute':'morgen'}${p.window?' '+esc(p.window):''}</span>`;
     return `<div class="pw"><a class="pr" href="${esc(trackUrl(p))}" target="_blank" rel="noopener"><span class="cr ${p.carrier==='Hermes'?'hm':'dh'}">${esc(p.carrier)}</span><span class="pi"><b>${esc(title)}</b>${st}</span></a><button class="pkx" type="button" data-id="${esc(pkId(p))}" aria-label="Erledigt, ausblenden" title="Erledigt, ausblenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button></div>`;
   }).join('')+(rel.length>maxP?`<div class="pd">+ ${rel.length-maxP} weitere</div>`:'');
-  el.hidden=false;updExtra();
+  el.hidden=false;$('pkw').hidden=false;updExtra();
 }
 $('pk').addEventListener('click',e=>{
   const b=e.target.closest('.pkx');if(!b)return;

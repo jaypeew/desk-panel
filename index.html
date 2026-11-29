@@ -484,6 +484,28 @@ body{font-family:Manrope,system-ui,sans-serif;background:radial-gradient(110% 90
 .ico{background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.08)!important}
 body.nm{background:#06070a!important}
 
+/* phone landscape: Spotify takes whatever room is left on the right (large / medium / compact, chosen by fitting) */
+@media(max-height:430px) and (min-aspect-ratio:1/1){
+ body.sp-l .mus,body.sp-m .mus{flex:1 1 auto!important;justify-content:center!important;gap:10px!important;padding-top:10px!important;padding-bottom:10px!important}
+ body.sp-l .art,body.sp-m .art{display:block!important;border-radius:10px}
+ body.sp-l .art{width:min(116px,29vh)}
+ body.sp-m .art{width:min(64px,16vh);border-radius:8px}
+ body.sp-l .mus .mhead,body.sp-m .mus .mhead{grid-template-columns:auto minmax(0,1fr);gap:14px}
+ body.sp-l .mus .mx,body.sp-m .mus .mx{display:none}
+ body.sp-l .mus .ctrls{gap:0}
+ body.sp-l .mus .c{width:54px!important;height:54px!important}
+ body.sp-l .mus .c svg{width:32px!important;height:32px!important}
+ body.sp-l .mus .c.sm{width:40px!important;height:40px!important}
+ body.sp-l .mus .c.sm svg{width:24px!important;height:24px!important}
+ body.sp-l .mus .c.big{width:72px!important;height:72px!important}
+ body.sp-l .mus .c.big svg{width:36px!important;height:36px!important}
+ body.sp-m .mus .c{width:48px!important;height:48px!important}
+ body.sp-m .mus .c svg{width:28px!important;height:28px!important}
+ body.sp-m .mus .c.sm{width:40px!important;height:40px!important}
+ body.sp-m .mus .c.sm svg{width:22px!important;height:22px!important}
+ body.sp-m .mus .c.big{width:60px!important;height:60px!important}
+ body.sp-m .mus .c.big svg{width:30px!important;height:30px!important}
+}
 /* ===== Tablets: scale the whole panel up and let the cards fill the screen ===== */
 body.tablet .time{font-size:calc(min(15vw,26vh) / var(--z,1))!important;margin-top:-.04em}
 body.tablet .trow .tools{position:absolute;top:0;right:0}
@@ -504,7 +526,7 @@ body.tablet.extra .art{display:block}
     <div class="trow">
       <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
       <div class="tools">
-        <span id="bat" class="bat">Version 58</span>
+        <span id="bat" class="bat">Version 60</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -2160,6 +2182,28 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
     $('app').style.zoom=z>1.01?String(z):'';
   };
   fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
+}
+
+/* phone landscape: pick the biggest Spotify size that still fits next to work/packages/Werder */
+{
+  const side=document.querySelector('.side'),mus=$('vMusic');
+  const LV=['sp-l','sp-m',''];
+  let raf=0,busy=false,lastCls='';
+  const fits=()=>side.scrollHeight<=side.clientHeight+1&&mus.scrollHeight<=mus.clientHeight+2;
+  function fit(){
+    raf=0;if(busy)return;busy=true;
+    const B=document.body.classList;
+    const on=innerHeight<=430&&innerWidth>innerHeight&&!B.contains('tablet')&&B.contains('music');
+    for(const c of LV)if(c)B.remove(c);
+    if(on){for(const c of LV){if(!c)break;B.add(c);if(fits())break;B.remove(c)}}
+    busy=false;lastCls=document.body.className;
+  }
+  const req=()=>{if(!raf)raf=requestAnimationFrame(fit)};
+  new MutationObserver(m=>{if(!busy)req()}).observe(side,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(()=>{if(!busy&&document.body.className!==lastCls)req()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+  addEventListener('resize',req);
+  setInterval(req,10e3);
+  req();
 }
 
 /* display protection: shift the whole panel a few pixels every 3 minutes (prevents OLED burn-in) */

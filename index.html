@@ -506,6 +506,31 @@ body.nm{background:#06070a!important}
  body.sp-m .mus .c.big{width:60px!important;height:60px!important}
  body.sp-m .mus .c.big svg{width:30px!important;height:30px!important}
 }
+
+/* ===== Phones: bus board folds into a button ===== */
+.bust{display:none}
+.busw{display:grid;grid-template-rows:1fr}
+.busw>.bus{min-height:0;overflow:hidden}
+body:not(.tablet) .sbus>.hd{display:none}
+body:not(.tablet) .sbus{padding-top:6px;padding-bottom:6px}
+body:not(.tablet) .bust{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:3px 0;cursor:pointer;color:var(--ink);font:inherit;text-align:left;min-height:34px}
+body:not(.tablet) .bust svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;color:var(--c2)}
+.bustl{font-size:12px;color:var(--dim);white-space:nowrap;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.busn{display:flex;gap:14px;align-items:center;flex:1;min-width:0;overflow:hidden;white-space:nowrap;transition:opacity .3s}
+.busn .ch{display:inline-flex;gap:6px;align-items:center;flex:none}
+.busn .ln{border-radius:7px;min-width:30px;text-align:center;line-height:22px;font-weight:600;font-size:13px;padding:0 6px}
+.busn b{font-weight:600;font-size:15px}
+.busn .late{color:#e9a39a;font-weight:600;font-size:13px}
+.busn .lg{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#0d1016;background:#fff;border-radius:6px;padding:1px 5px}
+.busn .bm{color:var(--dim);font-size:13px}
+.bust .chev{margin-left:auto;transition:transform .35s ease;color:var(--dim)!important}
+body:not(.tablet) .busw{grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s ease,opacity .3s ease,margin-top .35s ease;margin-top:0}
+body:not(.tablet).busopen .busw{grid-template-rows:1fr;opacity:1;margin-top:6px}
+body:not(.tablet).busopen .bust .chev{transform:rotate(180deg)}
+body:not(.tablet).busopen .busn{opacity:0}
+.time{transition:font-size .35s ease}
+body.ckmax .time{font-size:min(16vw,36vh)!important;transition:none!important}
+@media(max-height:430px) and (min-aspect-ratio:1/1){body:not(.tablet) .app{grid-template-rows:minmax(0,1fr)}body:not(.tablet) .clock{min-height:0}}
 /* ===== Tablets: scale the whole panel up and let the cards fill the screen ===== */
 body.tablet .time{font-size:calc(min(15vw,26vh) / var(--z,1))!important;margin-top:-.04em}
 body.tablet .trow .tools{position:absolute;top:0;right:0}
@@ -526,7 +551,7 @@ body.tablet.extra .art{display:block}
     <div class="trow">
       <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
       <div class="tools">
-        <span id="bat" class="bat">Version 60</span>
+        <span id="bat" class="bat">Version 61</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -552,8 +577,8 @@ body.tablet.extra .art{display:block}
       </div>
     </div>
     <div class="nx" id="nx"></div>
-    <div class="blk scal"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Heute</span></div><div class="mag" id="mag" role="button" tabindex="0" aria-label="Termine öffnen"></div></div>
-    <div class="blk sbus"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Zum Hauptbahnhof</span></div><div class="bus" id="bus" role="status"></div></div>
+    <div class="blk scal" id="scal"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Heute</span></div><div class="mag" id="mag" role="button" tabindex="0" aria-label="Termine öffnen"></div></div>
+    <div class="blk sbus" id="sbus"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Zum Hauptbahnhof</span></div><button class="bust" id="busT" type="button" aria-expanded="false" aria-controls="busW"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span class="bustl">Zum Hbf</span><span class="busn" id="busN"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><div class="busw" id="busW"><div class="bus" id="bus" role="status"></div></div></div>
     <div class="np" id="np">
       <div class="disc" aria-hidden="true"></div>
       <div class="meta"><span class="tr" id="npT">Spotify</span><span class="ar" id="npA">Tippe auf Musik zum Verbinden</span></div>
@@ -1504,6 +1529,7 @@ const okColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#8e9195';
 const dayBounds=()=>{const a=new Date();a.setHours(0,0,0,0);const b=new Date(a);b.setDate(b.getDate()+1);return [a,b]};
 function calShow(){
   const has=!!calUrl;
+  if(!has)$('scal').hidden=false;
   $('calSetup').hidden=has;$('ag').hidden=!has;$('calFoot').hidden=!has;
   if(!has){$('nx').innerHTML='';$('calN').textContent='';$('mag').innerHTML='<div class="hint">Termine: <u>Google-Skript verbinden</u></div>'}
 }
@@ -1534,6 +1560,7 @@ function renderCal(){
     const c=!e.allDay&&e.s<=now;
     return `<div class="r${c?' cur':''}"><b>${e.allDay?'Ganzt.':c?'Jetzt':hm(e.s)}</b><span>${esc(e.title)}</span></div>`;
   }).join('')+(upcoming.length>maxR?`<div class="more">+ ${upcoming.length-maxR} weitere</div>`:''):`<div class="none">${today.length?'Heute keine weiteren Termine':'Heute keine Termine'}</div>`;
+  const hid=!show.length;if($('scal').hidden!==hid){$('scal').hidden=hid;if(window.dpClock)window.dpClock()}
 }
 async function loadCal(){
   calShow();if(!calUrl)return;
@@ -1632,6 +1659,18 @@ function renderBus(){
   if(!any&&busErr){el.innerHTML=`<span class="bm">Bus: ${esc(busErr)}</span>`;return}
   const anyRt=LINE_ORDER.some(ln=>(busByLine[ln]||[]).some(d=>d.rt));
   el.innerHTML=BOARD.map(b=>`<span class="st" data-k="${b.key}" title="Fußweg einstellen">${esc(b.label)}</span>${b.lines.map(ln=>busChip(ln,now,b.key)).join('')}`).join('')+(anyRt?'':'<span class="bk">nur Fahrplanzeiten, keine Echtzeit verfügbar</span>');
+  /* one-line summary for the collapsed bus button (phones): the departures you can still catch, soonest first */
+  const nx=[];
+  for(const b of BOARD)for(const ln of b.lines){
+    const w=+walk[b.key]||0;
+    const d=(busByLine[ln]||[]).find(x=>!x.cancelled&&Math.round((x.when-now)/60000)>=w);
+    if(!d)continue;
+    const mins=Math.max(0,Math.round((d.when-now)/60000));
+    const col=hexOk(d.c)?[hexOk(d.c),hexOk(d.tc)||'#ffffff']:(LINE_COL[ln]||['#3a3d41','#ffffff']);
+    nx.push({ln,mins,diff:mins-w,col,late:d.delay>=60?Math.round(d.delay/60):0});
+  }
+  nx.sort((a,b)=>a.diff-b.diff);
+  $('busN').innerHTML=nx.length?nx.slice(0,3).map(x=>`<span class="ch${x.diff<=1?' go':x.diff<=5?' soon':''}"><span class="ln" style="background:${x.col[0]};color:${x.col[1]}">${esc(x.ln)}</span><b>${x.mins<1?'jetzt':x.mins+' Min'}</b>${x.late?`<span class="late">+${x.late}</span>`:''}${x.diff<=1?'<span class="lg">los!</span>':''}</span>`).join(''):'<span class="bm">keine Abfahrten</span>';
 }
 async function loadBus(){
   if(document.hidden)return;
@@ -2204,6 +2243,46 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
   addEventListener('resize',req);
   setInterval(req,10e3);
   req();
+}
+
+/* phones: bus button folds the board open/closed; the clock grows into whatever room is free */
+{
+  const t=$('time'),col=document.querySelector('.clock'),bw=$('busW');
+  const phoneLand=()=>innerHeight<=430&&innerWidth>innerHeight&&!document.body.classList.contains('tablet');
+  const contentH=()=>{const cs=getComputedStyle(col),g=parseFloat(cs.rowGap)||0;let h=0,n=0;for(const k of col.children){if(k.offsetParent===null&&getComputedStyle(k).position!=='fixed')continue;h+=k.offsetHeight;n++}return h+g*Math.max(0,n-1)};
+  const avail=()=>{const cs=getComputedStyle(col);return col.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)};
+  function target(){
+    document.body.classList.add('ckmax');
+    let fs=parseFloat(getComputedStyle(t).fontSize);
+    document.body.classList.remove('ckmax');
+    t.style.fontSize=fs+'px';
+    const tr=t.parentElement,tools=tr.querySelector('.tools');
+    const aw=tr.clientWidth-(tools?tools.offsetWidth:0)-26,tw=t.scrollWidth;
+    if(tw>aw){fs=fs*aw/tw;t.style.fontSize=fs+'px'}
+    const over=contentH()-avail();
+    if(over>0)fs=fs-over/0.9-3;
+    return Math.round(Math.max(56,fs));
+  }
+  let last='';
+  window.dpClock=apply=>{
+    if(!phoneLand()){if(apply)apply();t.style.fontSize='';last='';return}
+    const prevFs=t.style.fontSize,prevCls=document.body.className;
+    t.style.transition='none';bw.style.transition='none';
+    if(apply)apply();
+    const newCls=document.body.className,tg=target()+'px';
+    document.body.className=prevCls;t.style.fontSize=prevFs;void col.offsetHeight;
+    t.style.transition='';bw.style.transition='';
+    requestAnimationFrame(()=>{document.body.className=newCls;if(tg!==last||t.style.fontSize!==tg){t.style.fontSize=tg;last=tg}});
+  };
+  let closeT=0;
+  const setOpen=o=>{
+    window.dpClock(()=>document.body.classList.toggle('busopen',o));
+    $('busT').setAttribute('aria-expanded',String(o));
+    clearTimeout(closeT);if(o)closeT=setTimeout(()=>setOpen(false),60e3);
+  };
+  $('busT').addEventListener('click',()=>setOpen(!document.body.classList.contains('busopen')));
+  addEventListener('resize',()=>window.dpClock());
+  setTimeout(()=>window.dpClock(),1200);setInterval(()=>window.dpClock(),30e3);
 }
 
 /* display protection: shift the whole panel a few pixels every 3 minutes (prevents OLED burn-in) */

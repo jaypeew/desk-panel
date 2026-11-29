@@ -103,9 +103,12 @@ form{display:flex;gap:6px}
 #spForm,#calForm,#wxForm{flex-wrap:wrap}#spForm .btn,#calForm .btn,#wxForm .btn{flex:1 0 120px}
 form input{flex:1 1 200px;height:44px;border-radius:12px;border:1px solid var(--line);background:#111214;padding:0 12px;font-size:16px}
 .note{font-size:13px;color:var(--dim);margin-top:6px}
-.night{position:fixed;inset:0;pointer-events:none;background:#000;mix-blend-mode:multiply;opacity:0;transition:opacity .6s}
-body.nm .night{opacity:1;background:#ff1a00}
-body.nm{filter:brightness(.55)}
+.night{position:fixed;inset:0;pointer-events:none;background:#000;opacity:0;transition:opacity .8s}
+body.nm .night{opacity:.62}
+body.nm{--ink:#c9c7c2;--acc:#c98a6a}
+body.nm .time .colon{animation:none}
+body.nm .time .sec{visibility:hidden}
+body.nm .card,body.nm .now,body.nm .tabs{border-color:#202224}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a2c2f;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.on{opacity:1;pointer-events:auto}
 @media(max-width:700px),(max-aspect-ratio:1/1){
@@ -246,8 +249,8 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 20</span>
-        <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+        <span id="bat" class="bat">Version 22</span>
+        <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
     </div>
@@ -440,10 +443,22 @@ const tick=()=>{
 if(navigator.getBattery){navigator.getBattery().then(b=>{const u=()=>{$('bat').textContent=`Akku ${Math.round(b.level*100)} %${b.charging?' · lädt':''}`};u();b.addEventListener('levelchange',u);b.addEventListener('chargingchange',u)}).catch(()=>{})}
 
 /* night mode, fullscreen, keep awake */
-const nm=store.get('dp_night',false);
-const setNm=v=>{document.body.classList.toggle('nm',v);$('nmBtn').setAttribute('aria-pressed',v);store.set('dp_night',v)};
-setNm(nm);
-$('nmBtn').addEventListener('click',()=>setNm(!document.body.classList.contains('nm')));
+/* night mode: automatic 22:00-07:00, a manual tap overrides until the next switch time */
+const NM_FROM=22,NM_TO=7;
+const nmAuto=d=>d.getHours()>=NM_FROM||d.getHours()<NM_TO;
+const nmPeriod=d=>{const x=new Date(d);if(d.getHours()<NM_TO)x.setDate(x.getDate()-1);return (nmAuto(d)?'N':'D')+x.toDateString()};
+function applyNm(){
+  const d=new Date(),o=store.get('dp_nm_ovr',null);
+  const v=o&&o.p===nmPeriod(d)?!!o.v:nmAuto(d);
+  document.body.classList.toggle('nm',v);$('nmBtn').setAttribute('aria-pressed',v);
+}
+$('nmBtn').addEventListener('click',()=>{
+  const v=!document.body.classList.contains('nm');const d=new Date();
+  if(v===nmAuto(d))store.set('dp_nm_ovr',null);else store.set('dp_nm_ovr',{p:nmPeriod(d),v});
+  applyNm();
+  toast(v?(nmAuto(d)?'Nachtmodus an':'Nachtmodus an, bis 22 Uhr wieder automatisch'):(nmAuto(d)?'Nachtmodus aus, ab 7 Uhr wieder automatisch':'Nachtmodus aus'));
+});
+applyNm();setInterval(applyNm,30e3);
 let lock=null;
 const wake=async()=>{try{if('wakeLock' in navigator){lock=await navigator.wakeLock.request('screen');return true}}catch(e){}return false};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&lock)wake()});

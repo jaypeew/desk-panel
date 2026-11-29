@@ -347,7 +347,7 @@ body.nm .drop{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 41</span>
+        <span id="bat" class="bat">Version 42</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -440,6 +440,7 @@ body.nm .drop{display:none}
       </div>
       <ul class="ag" id="ag"></ul>
       <div class="stat" id="pkStat" role="status"></div>
+      <button class="link" id="pkUnhide" type="button" hidden>Ausgeblendete Pakete wieder anzeigen</button>
       <div class="note" style="margin:0">Fahrplandaten: <a href="https://transitous.org/sources/" target="_blank" rel="noopener" style="color:inherit">Transitous und Datenquellen</a></div>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
     </div>
@@ -741,7 +742,7 @@ function applySetup(c){
   if(typeof c.sc==='string'&&/^[0-9a-f]{32}$/i.test(c.sc)){store.set('sp_cid',c.sc.toLowerCase());n++}
   if(typeof c.sr==='string'&&c.sr.length>20&&c.sr.length<600){store.set('sp_tok',{a:'',r:c.sr,exp:0});n++}
   if(c.loc&&isFinite(+c.loc.lat)&&isFinite(+c.loc.lon)){store.set('dp_loc',{lat:String(c.loc.lat),lon:String(c.loc.lon),name:String(c.loc.name||'Ort').slice(0,60)});store.set('dp_loc_v10',true);n++}
-  if(c.pd&&typeof c.pd==='object'){const cur=store.get('dp_pk_done',{});for(const k in c.pd)if(k.length<120)cur[k]=Number(c.pd[k])||Date.now();store.set('dp_pk_done',cur)}
+  {const nd={};if(c.pd&&typeof c.pd==='object')for(const k in c.pd)if(k.length<120)nd[k]=Number(c.pd[k])||Date.now();store.set('dp_pk_done',nd)}
   return n;
 }
 const pendingSetup=(location.hash.match(/^#s2=([\w.-]+)$/)||[])[1]||'';
@@ -763,7 +764,7 @@ const tick=()=>{
 };
 
 /* battery */
-if(navigator.getBattery){navigator.getBattery().then(b=>{const u=()=>{$('bat').textContent=`Akku ${Math.round(b.level*100)} %${b.charging?' · lädt':''} · V41`};u();b.addEventListener('levelchange',u);b.addEventListener('chargingchange',u)}).catch(()=>{})}
+if(navigator.getBattery){navigator.getBattery().then(b=>{const u=()=>{$('bat').textContent=`Akku ${Math.round(b.level*100)} %${b.charging?' · lädt':''} · V42`};u();b.addEventListener('levelchange',u);b.addEventListener('chargingchange',u)}).catch(()=>{})}
 
 /* night mode, fullscreen, keep awake */
 /* night mode: automatic 22:00-07:00, a manual tap overrides until the next switch time */
@@ -1403,8 +1404,9 @@ function pakStat(){
   if(pakErr){e.textContent='Pakete: '+pakErr;e.classList.add('bad');return}
   e.classList.remove('bad');
   if(paks===null){e.textContent='Pakete: wird geprüft …';return}
-  const open=paks.filter(p=>p.status!=='Zugestellt').length,rel=paks.filter(p=>pakWhen(p)).length;
-  e.textContent=`Pakete: ${rel?rel+' für heute/morgen/abholbereit':'heute und morgen keins'} · ${open} unterwegs · geprüft ${hm(t)} · Panel V41`;
+  const open=paks.filter(p=>p.status!=='Zugestellt').length,rel=paks.filter(p=>pakWhen(p)).length,hid=paks.filter(p=>pkDone[pkId(p)]).length;
+  e.textContent=`Pakete: ${rel?rel+' für heute/morgen/abholbereit':'heute und morgen keins'} · ${paks.length} gefunden · ${hid} ausgeblendet · geprüft ${hm(t)} · V42`;
+  $('pkUnhide').hidden=!Object.keys(pkDone).length;
 }
 function renderPak(){
   pakStat();
@@ -1428,6 +1430,7 @@ $('pk').addEventListener('click',e=>{
   for(const k in pkDone)if(Date.now()-pkDone[k]>60*864e5)delete pkDone[k];
   store.set('dp_pk_done',pkDone);toast('Paket ausgeblendet');renderPak();
 });
+$('pkUnhide').addEventListener('click',()=>{pkDone={};store.set('dp_pk_done',{});toast('Alle Pakete wieder sichtbar');renderPak()});
 async function loadPak(){
   if(!calUrl){paks=[];renderPak();return}
   try{

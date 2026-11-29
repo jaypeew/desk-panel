@@ -609,11 +609,20 @@ body.tablet.rt2 .art{display:none!important}body.tablet.rt2 .mus .c{width:44px!i
 .sib{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;color:rgba(255,255,255,.75);padding:0}
 .sib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .sib[aria-pressed=true]{background:#f2f3f5;color:#0d1016;border-color:#f2f3f5}
+.sbar{gap:8px}
+.sib.pkb{position:relative;color:#ffd95a;border-color:rgba(255,204,0,.35);background:rgba(255,204,0,.1)}
+.sib.pkb[aria-pressed=true]{background:#ffcc00;color:#2a2000;border-color:#ffcc00}
+.sib.pkb.hot{animation:pkpulse 2.4s ease-in-out infinite}
+@keyframes pkpulse{50%{box-shadow:0 0 0 5px rgba(255,204,0,.18)}}
+.pkn{position:absolute;top:-5px;right:-6px;min-width:16px;height:16px;border-radius:8px;background:#e5484d;color:#fff;box-shadow:0 0 0 2px #0d1016;font-size:10px;font-weight:800;line-height:16px;text-align:center;padding:0 4px}
+.sib.pkb[aria-pressed=true] .pkn{background:#e5484d}
+.pkn:empty{display:none}
+body:not(.pkopen) #pkw{display:none!important}
 @media(max-height:430px) and (min-aspect-ratio:1/1){.sib{width:26px;height:26px}.sib svg{width:15px;height:15px}.sbar{margin-bottom:-6px}}
 
 /* ===== both columns always reach down to the bottom: the last box in each column stretches ===== */
-.clock>.lastb,.side>.lastb{flex-grow:1!important;flex-shrink:1}
-body.nostretch .lastb{flex-grow:0!important}
+html body .clock>.lastb.lastb,html body .side>.lastb.lastb{flex-grow:1!important;flex-shrink:1!important}
+html body.nostretch .lastb.lastb{flex-grow:0!important}
 body:not(.tablet):not(.busopen) .sbus.lastb{display:flex;flex-direction:column;justify-content:center}
 .wkbox.lastb>.wkc:last-child,.wkbox.lastb>.wkc:only-child{flex:1 1 auto}
 .clock{justify-content:flex-start!important}
@@ -637,7 +646,7 @@ body.tablet.extra .art{display:block}
     <div class="trow">
       <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
       <div class="tools">
-        <span id="bat" class="bat">Version 69</span>
+        <span id="bat" class="bat">Version 71</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -682,7 +691,7 @@ body.tablet.extra .art{display:block}
   </section>
 
   <aside class="side">
-    <div class="sbar"><button class="sib" id="infoBtn" type="button" aria-pressed="false" title="Info: Termine, Pakete &amp; Einstellungen" aria-label="Info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".7" fill="currentColor"/></svg></button></div>
+    <div class="sbar"><button class="sib pkb" id="pkBtn" type="button" aria-pressed="false" title="Pakete anzeigen" aria-label="Pakete anzeigen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span class="pkn" id="pkN"></span></button><button class="sib" id="infoBtn" type="button" aria-pressed="false" title="Info: Termine, Pakete &amp; Einstellungen" aria-label="Info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".7" fill="currentColor"/></svg></button></div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tabM" aria-selected="true">Musik</button>
       <button class="tab" role="tab" id="tabC" aria-selected="false">Termine</button>
@@ -2047,10 +2056,10 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
     if(box.hidden===on){box.hidden=!on;if(window.updExtraW)window.updExtraW()}
     if(!on){box.innerHTML='';window.dpWorkNext=null;return}
     const land=innerHeight<430&&innerWidth>innerHeight;
-    const crowd=!$('pkw').hidden||!$('wb').hidden||des.length>1;
+    const crowd=(window.pkShown?window.pkShown():!$('pkw').hidden)||!$('wb').hidden||des.length>1;
     const maxR=land?(crowd?1:2):3;
     const nx=[];
-    const mini=land&&des.length>1&&(!$('pkw').hidden||!$('wb').hidden);
+    const mini=land&&des.length>1&&((window.pkShown?window.pkShown():!$('pkw').hidden)||!$('wb').hidden);
     box.innerHTML=des.map(de=>cardHtml(de,maxR,nx,mini)).join('');
     nx.sort((a,b)=>a.leave-b.leave);
     window.dpWorkNext=nx[0]||null;
@@ -2121,7 +2130,8 @@ let paks=null,pakErr='';
 const trackUrl=p=>p.num?(p.carrier==='Hermes'?'https://www.myhermes.de/empfangen/sendungsverfolgung/sendungsinformation#'+encodeURIComponent(p.num):'https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode='+encodeURIComponent(p.num)):(p.carrier==='Hermes'?'https://www.myhermes.de/empfangen/sendungsverfolgung/':'https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html');
 const PST={'Kommt heute':'today','Abholbereit':'pick','Kommt morgen':'soon','Unterwegs':'way','Angekündigt':'way','Zugestellt':'done'};
 window.updExtraW=()=>updExtra();
-const updExtra=()=>document.body.classList.toggle('extra',!$('pkw').hidden||!$('wb').hidden||!$('wkw').hidden);
+const pkShown=()=>!$('pkw').hidden&&document.body.classList.contains('pkopen');window.pkShown=pkShown;
+const updExtra=()=>{document.body.classList.toggle('extra',pkShown()||!$('wb').hidden||!$('wkw').hidden);if(window.dpPkBtn)window.dpPkBtn()};
 const dayKey=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
 const ymd=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 let pkDone=store.get('dp_pk_done',{});
@@ -2620,6 +2630,30 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
   for(const c of cols)new MutationObserver(req).observe(c,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
   new MutationObserver(m=>{if(m.some(x=>x.oldValue&&x.oldValue.split(' ').filter(c=>!c.startsWith('sp-')&&c!=='rt1'&&c!=='rt2').join(' ')!==document.body.className.split(' ').filter(c=>!c.startsWith('sp-')&&c!=='rt1'&&c!=='rt2').join(' ')))req()}).observe(document.body,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
   addEventListener('resize',req);setInterval(req,5e3);req();
+}
+
+/* packages fold into a small box symbol (only when a package is relevant); tapping shows the package card */
+{
+  const b=$('pkBtn');let closeT=0;
+  window.dpPkBtn=()=>{
+    const rel=!$('pkw').hidden;
+    b.hidden=!rel;
+    if(!rel&&document.body.classList.contains('pkopen'))setOpen(false);
+    const rows=[...document.querySelectorAll('#pk .pw')];
+    $('pkN').textContent=rows.length?String(rows.length):'';
+    b.classList.toggle('hot',rel&&!!document.querySelector('#pk .ps.today,#pk .ps.pick')&&!document.body.classList.contains('pkopen'));
+    const t=rows.map(r=>r.querySelector('.pi b')?.textContent).filter(Boolean).join(', ');
+    b.title=rel?'Pakete: '+t:'Pakete anzeigen';
+  };
+  function setOpen(o){
+    document.body.classList.toggle('pkopen',o);b.setAttribute('aria-pressed',String(o));
+    clearTimeout(closeT);if(o)closeT=setTimeout(()=>setOpen(false),120e3);
+    document.body.classList.toggle('extra',(!$('pkw').hidden&&o)||!$('wb').hidden||!$('wkw').hidden);
+    window.dpPkBtn();
+  }
+  b.addEventListener('click',()=>setOpen(!document.body.classList.contains('pkopen')));
+  new MutationObserver(()=>window.dpPkBtn()).observe($('pkw'),{attributes:true,attributeFilter:['hidden'],subtree:true,childList:true});
+  window.dpPkBtn();
 }
 
 /* display protection: shift the whole panel a few pixels every 3 minutes (prevents OLED burn-in) */

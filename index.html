@@ -195,7 +195,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .bus .ln{background:#2a2d30;border:1px solid var(--line);border-radius:6px;padding:0 7px;font-weight:600;font-size:14px;line-height:22px}
 .bus b{font-weight:600}
 .bus .bm{color:var(--dim)}
-.bus{display:grid!important;grid-template-columns:max-content max-content max-content;gap:4px 16px;align-items:center;cursor:pointer;justify-content:start}.bus .ch{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.bus .st{font-size:13px;color:var(--dim)}.bus>.bm{grid-column:1/-1}
+.bus{display:grid!important;grid-template-columns:max-content max-content max-content;gap:4px 16px;align-items:center;cursor:pointer;justify-content:start}.bus .ch{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.bus .st{font-size:13px;color:var(--dim)}.bus .rtd{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}.bus .bk{grid-column:1/-1;font-size:12px;color:var(--dim);display:flex;align-items:center;gap:6px}.bus>.bm{grid-column:1/-1}
 .bus .late{color:#ff8a6b;font-weight:600}.bus .ontime{color:var(--ok);font-size:13px}
 .ghome{display:flex;align-items:center;gap:12px;align-self:flex-start;min-height:52px;padding:8px 18px 8px 12px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}
 .ghome:hover{border-color:#4a4e52}.ghome:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -246,7 +246,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 19</span>
+        <span id="bat" class="bat">Version 20</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
@@ -874,7 +874,7 @@ function busChip(ln,now){
   if(!d)return `<span class="ch"><span class="ln">${esc(ln)}</span><span class="bm">–</span></span>`;
   const mins=Math.max(0,Math.round((d.when-now)/60000));
   const main=d.cancelled?'<span class="late">fällt aus</span>':`<b>${mins<1?'jetzt':mins+' Min'}</b>`;
-  const dl=!d.cancelled&&d.delay>=60?`<span class="late">+${Math.round(d.delay/60)}</span>`:'';
+  const dl=d.cancelled?'':d.delay>=60?`<span class="late">+${Math.round(d.delay/60)}</span>`:d.rt?'<span class="rtd" title="Echtzeit"></span>':'';
   const nx=n2?`<span class="bm">· ${Math.max(0,Math.round((n2.when-now)/60000))}</span>`:'';
   return `<span class="ch" title="${esc(d.stop)} → Hbf, ${hm(new Date(d.when))}${d.rt?' (Echtzeit)':' (Fahrplan)'}"><span class="ln">${esc(ln)}</span>${main}${dl}${nx}</span>`;
 }
@@ -882,7 +882,8 @@ function renderBus(){
   const el=$('bus');const now=Date.now();
   const any=LINE_ORDER.some(ln=>(busByLine[ln]||[]).length);
   if(!any&&busErr){el.innerHTML=`<span class="bm">Bus: ${esc(busErr)}</span>`;return}
-  el.innerHTML=BOARD.map(b=>`<span class="st">${esc(b.label)}</span>${b.lines.map(ln=>busChip(ln,now)).join('')}`).join('');
+  const anyRt=LINE_ORDER.some(ln=>(busByLine[ln]||[]).some(d=>d.rt));
+  el.innerHTML=BOARD.map(b=>`<span class="st">${esc(b.label)}</span>${b.lines.map(ln=>busChip(ln,now)).join('')}`).join('')+(anyRt?'':'<span class="bk">nur Fahrplanzeiten, keine Echtzeit verfügbar</span>');
 }
 async function loadBus(){
   if(document.hidden)return;

@@ -59,7 +59,7 @@ a.ico{color:inherit;text-decoration:none}
 .tab[aria-selected=true]{background:#2a2d30;color:var(--ink)}
 .tab:focus-visible{outline:2px solid var(--acc)}
 .view{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;flex:1;min-height:0}
-.mus{display:none;flex:1;flex-direction:column;justify-content:safe center;overflow-y:auto;gap:clamp(8px,2.5vh,18px)}
+.mus{display:none;flex:1;flex-direction:column;justify-content:safe center;overflow:hidden;gap:clamp(8px,2.5vh,18px)}
 body.music #vFocus{display:none}body.music .mus{display:flex}
 body.music .np{display:none}
 .mhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
@@ -121,7 +121,7 @@ body.nm .card,body.nm .now,body.nm .tabs{border-color:#202224}
 @media(max-height:420px) and (min-aspect-ratio:1/1){.card{padding:10px 12px}.btn{height:40px}.ico{width:40px;height:40px}.note{display:none}}
 @media(prefers-reduced-motion:reduce){.mus.on .vinyl,.np.on .disc,.time .colon,.tread.done{animation:none}.bar i{transition:none}}
 .mus{position:relative}
-.mus::before{content:"";position:absolute;inset:-30px;background:var(--cov,none) center/cover;filter:blur(36px) saturate(1.3);opacity:.28;pointer-events:none}
+.mus::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--cov,none) center/cover;filter:blur(36px) saturate(1.3);opacity:.28;pointer-events:none}
 .mus>*{position:relative}
 .art{width:clamp(88px,28vh,170px);aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:#222;box-shadow:0 10px 24px rgba(0,0,0,.45);flex:none}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
@@ -333,6 +333,7 @@ body.nm .drop{display:none}
 .c{width:40px;height:40px}.c.big{width:48px;height:48px}.c svg{width:22px;height:22px}.c.sm svg{width:20px;height:20px}
 .prog{font-size:12px}.ptrack{height:18px}
 .mus .mfoot{margin-top:2px}
+.mus{flex:0 0 auto!important;justify-content:flex-start!important}
 </style>
 </head>
 <body>
@@ -345,7 +346,7 @@ body.nm .drop{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 38</span>
+        <span id="bat" class="bat">Version 40</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>

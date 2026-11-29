@@ -408,6 +408,23 @@ body.nm .sbig{filter:brightness(.5)}
  .bvol{display:none}
  .bt{font-size:26px}.ba{font-size:16px}
 }
+.idle{position:fixed;inset:0;z-index:40;background:#000;cursor:none;opacity:1;transition:opacity .8s}
+.idle[hidden]{display:block!important;opacity:0;pointer-events:none}
+.iwrap{position:absolute;left:8vw;top:12vh;transition:left 4s ease-in-out,top 4s ease-in-out;color:#7d828a}
+.it{font-size:min(22vw,44vh);font-weight:200;line-height:.9;letter-spacing:-.04em;color:#8d929a;font-variant-numeric:tabular-nums}
+.id{font-size:clamp(15px,4.5vh,22px);color:#62676f;margin-top:10px}
+.ii{font-size:clamp(13px,3.6vh,17px);color:#4f545b;margin-top:6px;display:flex;flex-direction:column;gap:3px}
+body.nm .it{color:#4d5157}body.nm .id{color:#3c4045}body.nm .ii{color:#33363a}
+@media(prefers-reduced-motion:reduce){.iwrap{transition:none}}
+.mus .c{width:52px;height:52px}.mus .c svg{width:28px;height:28px}.mus .c.sm svg{width:24px;height:24px}
+.mus .c.big{width:64px;height:64px}.mus .c.big svg{width:32px;height:32px}
+@media(max-height:430px) and (min-aspect-ratio:1/1){
+ .mus .c{width:46px;height:46px}.mus .c svg{width:26px;height:26px}.mus .c.sm svg{width:22px;height:22px}
+ .mus .c.big{width:56px;height:56px}.mus .c.big svg{width:28px;height:28px}
+ body.extra .mus .c{width:42px;height:42px}body.extra .mus .c.big{width:50px;height:50px}
+ body.extra #pk .pd{display:none}
+ body.extra .mus{padding-top:6px!important;padding-bottom:6px!important}
+}
 </style>
 </head>
 <body>
@@ -416,7 +433,7 @@ body.nm .sbig{filter:brightness(.5)}
     <div class="trow">
       <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
       <div class="tools">
-        <span id="bat" class="bat">Version 46</span>
+        <span id="bat" class="bat">Version 47</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -769,6 +786,13 @@ function dhl_(num, wait) {
     </div>
   </div>
   <div class="bhint">Nach rechts wischen zum Schließen</div>
+</div>
+<div class="idle" id="idle" hidden aria-label="Standby, tippen zum Aufwecken">
+  <div class="iwrap" id="iwrap">
+    <div class="it" id="iT">--:--</div>
+    <div class="id" id="iD"></div>
+    <div class="ii" id="iI"></div>
+  </div>
 </div>
 <div class="pop" id="walkPop" hidden>
   <div class="card wpop" role="dialog" aria-label="Fußweg zur Haltestelle">
@@ -1717,6 +1741,45 @@ if(pendingSetup){
     }catch(err){$('pinErr').textContent=err&&err.message==='alt'?'Dieser Code ist älter als 30 Minuten. Erzeug am PC einen neuen.':'PIN falsch. Versuch es nochmal.'}
   });
   $('pinCancel').addEventListener('click',()=>{$('pinPop').hidden=true});
+}
+
+
+/* standby: after 2 minutes without touch the panel turns (almost) black with a minimal clock */
+{
+  const IDLE_MS=120e3;let idleT=null;
+  const idle=$('idle');
+  const fmtD=new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'numeric',month:'short'});
+  function idleFill(){
+    const d=new Date();
+    $('iT').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+    const t=$('wxT').textContent;
+    $('iD').textContent=fmtD.format(d)+(t&&t!=='--°'?' · '+t:'');
+    const lines=[];
+    try{
+      const now=Date.now();let best=null;
+      for(const ln of LINE_ORDER)for(const x of (busByLine[ln]||[]))if(x.when>now&&!x.cancelled&&(!best||x.when<best.when))best={...x,ln};
+      if(best)lines.push(`Linie ${best.ln} in ${Math.max(0,Math.round((best.when-now)/60000))} Min`);
+    }catch(e){}
+    try{const nx=(evs||[]).find(e=>!e.allDay&&e.s>new Date()&&e.s.toDateString()===new Date().toDateString());if(nx)lines.push(hm(nx.s)+' '+nx.title)}catch(e){}
+    try{if(st&&st.is_playing&&st.item)lines.push('♪ '+st.item.name)}catch(e){}
+    $('iI').innerHTML=lines.map(x=>`<span>${esc(x)}</span>`).join('');
+  }
+  function idleMove(){
+    const w=$('iwrap');const W=innerWidth,H=innerHeight;
+    const bw=w.offsetWidth,bh=w.offsetHeight;
+    w.style.left=Math.max(8,Math.round(Math.random()*Math.max(8,W-bw-16)))+'px';
+    w.style.top=Math.max(8,Math.round(Math.random()*Math.max(8,H-bh-16)))+'px';
+  }
+  function sleep(){idleFill();idle.hidden=false;idleMove()}
+  function wake(){if(!idle.hidden){idle.hidden=true}arm()}
+  function arm(){clearTimeout(idleT);idleT=setTimeout(sleep,IDLE_MS)}
+  idle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();wake()});
+  for(const ev of ['pointerdown','touchstart','keydown','wheel'])document.addEventListener(ev,()=>{if(idle.hidden)arm()},{passive:true,capture:true});
+  document.addEventListener('mousemove',()=>{if(idle.hidden)arm();else wake()},{passive:true});
+  setInterval(()=>{if(!idle.hidden)idleFill()},5e3);
+  setInterval(()=>{if(!idle.hidden)idleMove()},60e3);
+  arm();
+  window.dpSleep=sleep;
 }
 
 /* display protection: shift the whole panel a few pixels every 3 minutes (prevents OLED burn-in) */

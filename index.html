@@ -222,7 +222,8 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .wbs{font-size:13px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wbs .lv{color:#ff5a14;font-weight:600}
 @media(max-height:430px) and (min-aspect-ratio:1/1){
- .time{font-size:min(14vw,27vh)}
+ .time{font-size:min(14vw,24vh)}
+ .mag .more{display:none}
  .clock{gap:5px}
  .now{padding:7px 12px}.rnb{height:22px;margin-top:4px}.rnl{display:none}
  .wi svg{width:34px;height:34px}.wi .ws{font-size:15px}
@@ -243,7 +244,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 16</span>
+        <span id="bat" class="bat">Version 17</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
@@ -332,6 +333,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <div class="stat bad" id="calErr" role="status"></div>
       </div>
       <ul class="ag" id="ag"></ul>
+      <div class="note" style="margin:0">Fahrplandaten: <a href="https://transitous.org/sources/" target="_blank" rel="noopener" style="color:inherit">Transitous und Datenquellen</a></div>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
     </div>
     <div class="card wb" id="wb" role="status" hidden></div>
@@ -347,15 +349,13 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
     <div class="stat bad" id="wxErr" role="status"></div>
   </div>
 </div>
-<script type="text/plain" id="gasCode">// Desk Panel – Google-Kalender (heute) + nächste Busse Klinikum Bremen-Mitte → Hauptbahnhof
-var BUS_STOP = 'Klinikum Bremen-Mitte';
-var BUS_TO = /hauptbahnhof|hbf/i;
+<script type="text/plain" id="gasCode">// Desk Panel – Google-Kalender (heute), Fahrplan-Weiterleitung (Transitous) und Werder-Spiele
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
   var data;
   try {
-    data = p.werder ? werder_() : p.bus ? bus_() : calendar_(p);
+    data = p.werder ? werder_() : p.tt ? tt_(String(p.tt)) : calendar_(p);
   } catch (err) {
     data = { error: String(err && err.message || err) };
   }
@@ -386,47 +386,20 @@ function calendar_(p) {
   return { events: out, updated: new Date().toISOString() };
 }
 
-function fetchJson_(url) {
-  var r = UrlFetchApp.fetch(url, {
-    muteHttpExceptions: true,
-    headers: { 'Accept': 'application/json', 'Accept-Language': 'de-DE' }
-  });
-  if (r.getResponseCode() !== 200) throw new Error('bahn.de antwortet mit Code ' + r.getResponseCode());
-  return JSON.parse(r.getContentText());
-}
-
-function bus_() {
+function tt_(path) {
+  if (!/^\/api\/v\d+\/(stoptimes|geocode)\?/.test(path) || /\.\./.test(path)) throw new Error('Pfad nicht erlaubt');
   var cache = CacheService.getScriptCache();
-  var hit = cache.get('bus');
+  var key = 'tt' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, path));
+  var hit = cache.get(key);
   if (hit) return JSON.parse(hit);
-  var props = PropertiesService.getScriptProperties();
-  var stop = props.getProperty('busStop');
-  if (!stop) {
-    var res = fetchJson_('https://www.bahn.de/web/api/reiseloesung/orte?typ=ALL&limit=10&suchbegriff=' + encodeURIComponent(BUS_STOP));
-    var s = (res || []).filter(function (x) { return x.extId && /klinikum/i.test(x.name || ''); })[0] || (res || []).filter(function (x) { return x.extId; })[0];
-    if (!s) throw new Error('Haltestelle nicht gefunden');
-    stop = JSON.stringify({ extId: s.extId, id: s.id || '', name: s.name });
-    props.setProperty('busStop', stop);
-  }
-  var st = JSON.parse(stop);
-  var url = 'https://www.bahn.de/web/api/reiseloesung/abfahrten?mitVias=true&maxVias=20&ortExtId=' + encodeURIComponent(st.extId) + (st.id ? '&ortId=' + encodeURIComponent(st.id) : '');
-  var data = fetchJson_(url);
-  var deps = (data.entries || []).filter(function (en) {
-    return BUS_TO.test((en.ueber || []).join('|') + '|' + (en.terminus || ''));
-  }).slice(0, 6).map(function (en) {
-    var vm = en.verkehrmittel || en.verkehrsmittel || {};
-    var msgs = JSON.stringify(en.meldungen || []);
-    return {
-      line: vm.mittelText || vm.kurzText || vm.name || '',
-      planned: en.zeit || null,
-      actual: en.ezZeit || null,
-      to: en.terminus || '',
-      cancelled: /fällt aus|entfällt|ausfall|cancel/i.test(msgs)
-    };
+  var r = UrlFetchApp.fetch('https://api.transitous.org' + path, {
+    muteHttpExceptions: true,
+    headers: { 'Accept': 'application/json', 'User-Agent': 'DeskPanel/1.0 (private, non-commercial; https://github.com/jaypeew/desk-panel)' }
   });
-  var out = { stop: st.name, deps: deps, updated: new Date().toISOString() };
-  cache.put('bus', JSON.stringify(out), 30);
-  return out;
+  if (r.getResponseCode() !== 200) throw new Error('Transitous: Code ' + r.getResponseCode());
+  var txt = r.getContentText();
+  if (txt.length < 90000) cache.put(key, txt, 60);
+  return JSON.parse(txt);
 }
 
 function werder_() {
@@ -845,19 +818,46 @@ $('calCopy').addEventListener('click',async()=>{try{await navigator.clipboard.wr
 $('calForm').addEventListener('submit',e=>{
   e.preventDefault();const v=$('calUrl').value.trim();
   if(!/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/.test(v)){$('calErr').textContent='Der Link muss mit https://script.google.com/macros/s/ beginnen und auf /exec enden. Nimm den Link der Web-App, nicht den des Editors.';return}
-  $('calErr').textContent='';calUrl=v;store.set('dp_cal',v);loadCal();if(BUS_ON)loadBus();toast('Skript verbunden');
+  $('calErr').textContent='';calUrl=v;store.set('dp_cal',v);loadCal();loadBus();toast('Skript verbunden');
 });
-$('calReset').addEventListener('click',()=>{calUrl='';store.set('dp_cal','');evs=[];$('calUrl').value='';loadCal();if(BUS_ON)loadBus()});
+$('calReset').addEventListener('click',()=>{calUrl='';store.set('dp_cal','');evs=[];$('calUrl').value='';loadCal();loadBus()});
 $('nx').addEventListener('click',()=>setTab('cal'));
 $('mag').addEventListener('click',()=>setTab('cal'));
 $('mag').addEventListener('keydown',e=>{if(e.key==='Enter')setTab('cal')});
 loadCal();setInterval(loadCal,5*60e3);
 
-/* next bus Klinikum Bremen-Mitte -> Hbf, via the Google script (bahn.de departure board) */
-let busDeps=[],busErr='',busStop='';
+/* next bus Klinikum Bremen-Mitte -> Hbf via Transitous (free, open-source community API, realtime where available) */
+const TT='https://api.transitous.org';
+const BUSQ={from:'Klinikum Bremen-Mitte',fromRe:/klinikum/i,toRe:/hauptbahnhof|hbf/i};
+let busDeps=[],busErr='',busStop=store.get('dp_tt_stop',null),busViaScript=store.get('dp_tt_via',false);
+async function ttGet(path){
+  if(!busViaScript){
+    try{const r=await fetch(TT+path,{headers:{Accept:'application/json'}});if(r.ok)return r.json();if(r.status!==0&&r.status<500&&r.status!==403)throw new Error('Transitous: Code '+r.status)}
+    catch(e){if(!(e instanceof TypeError))throw e}
+  }
+  if(!calUrl)throw new Error('Fahrplan nicht erreichbar');
+  const r=await fetch(calUrl+(calUrl.includes('?')?'&':'?')+'tt='+encodeURIComponent(path)+'&t='+Date.now());
+  const j=await r.json().catch(()=>{throw new Error('Skript antwortet nicht')});
+  if(j&&j.error)throw new Error(String(j.error));
+  if(!busViaScript){busViaScript=true;store.set('dp_tt_via',true)}
+  return j;
+}
+async function busResolveTT(){
+  const l=await ttGet('/api/v1/geocode?type=STOP&language=de&text='+encodeURIComponent(BUSQ.from));
+  const m=(Array.isArray(l)?l:[]).find(x=>x.type==='STOP'&&BUSQ.fromRe.test(x.name))||(Array.isArray(l)?l:[]).find(x=>x.type==='STOP');
+  if(!m)throw new Error('Haltestelle nicht gefunden');
+  busStop={id:String(m.id),name:String(m.name),lat:m.lat,lon:m.lon};store.set('dp_tt_stop',busStop);
+}
+async function stoptimes(){
+  const q='?n=24&fetchStops=true&stopId='+encodeURIComponent(busStop.id)+'&center='+busStop.lat+','+busStop.lon+'&radius=150';
+  let last;
+  for(const v of ['v6','v5','v4','v1']){
+    try{return await ttGet('/api/'+v+'/stoptimes'+q)}catch(e){last=e;if(!/Code 404/.test(e.message))throw e}
+  }
+  throw last;
+}
 function renderBus(){
   const el=$('bus');const now=Date.now();
-  if(!calUrl){el.innerHTML='<span class="bm">Bus: Google-Skript verbinden</span>';return}
   const list=busDeps.filter(d=>d.when-now>-30e3).slice(0,2);
   if(!list.length){el.innerHTML=`<span class="bm">Bus: ${esc(busErr||'wird geladen …')}</span>`;return}
   const d=list[0];const mins=Math.max(0,Math.round((d.when-now)/60000));
@@ -867,31 +867,33 @@ function renderBus(){
     `<span class="ln">${esc(d.line)}</span>`+
     (d.cancelled?`<span class="late">fällt aus</span><span class="bm">${hm(new Date(d.when))}</span>`:`<b>${mins<1?'jetzt':'in '+mins+' Min'}</b><span class="bm">${hm(new Date(d.when))}</span>${dl}`)+
     `<span class="bm">→ Hbf</span>${nx}`;
-  el.title=busStop?'Ab '+busStop:'';
+  el.title=busStop?'Ab '+busStop.name+' · Daten: Transitous':'';
 }
 async function loadBus(){
   if(document.hidden)return;
-  if(!calUrl){busDeps=[];renderBus();return}
   try{
-    const r=await fetch(calUrl+(calUrl.includes('?')?'&':'?')+'bus=1&t='+Date.now());
-    const txt=await r.text();let j;
-    try{j=JSON.parse(txt)}catch(e){throw new Error('Skript antwortet nicht')}
-    if(j.error)throw new Error(String(j.error));
-    if(!Array.isArray(j.deps))throw new Error('bitte neuen Skript-Code bereitstellen');
-    busStop=String(j.stop||'');
-    busDeps=j.deps.map(d=>{
-      const p=new Date(d.planned),a=d.actual?new Date(d.actual):null,ok=a&&!isNaN(a);
-      return {when:(ok?a:p).getTime(),line:String(d.line||'').replace(/^(Bus|STR|Tram)\s*/i,'')||'Bus',delay:ok?Math.round((a-p)/1000):0,rt:!!ok,cancelled:!!d.cancelled};
-    }).filter(d=>!isNaN(d.when)).sort((x,y)=>x.when-y.when);
-    busErr=busDeps.length?'':'gerade keine Abfahrt zum Hbf';
-  }catch(e){busErr=e instanceof TypeError?'Skript nicht erreichbar':e.message}
+    if(!busStop)await busResolveTT();
+    const j=await stoptimes();
+    const out=[];
+    for(const st of (j.stopTimes||[])){
+      const via=(st.nextStops||[]).map(p=>p.name).join('|')+'|'+(st.headsign||'')+'|'+((st.tripTo&&st.tripTo.name)||'');
+      if(!BUSQ.toRe.test(via))continue;
+      const p=st.place||{};
+      const sch=new Date(p.scheduledDeparture||p.departure),act=new Date(p.departure||p.scheduledDeparture);
+      if(isNaN(act))continue;
+      out.push({when:act.getTime(),line:String(st.routeShortName||st.displayName||'Bus').replace(/^(Bus|STR|Tram)\s*/i,''),delay:st.realTime&&!isNaN(sch)?Math.round((act-sch)/1000):0,rt:!!st.realTime,cancelled:!!(st.cancelled||st.tripCancelled||p.cancelled)});
+    }
+    out.sort((a,b)=>a.when-b.when);
+    busDeps=out;busErr=out.length?'':'gerade keine Abfahrt zum Hbf';
+  }catch(e){
+    busErr=e.message||'Fahrplan nicht erreichbar';
+    if(/nicht gefunden/.test(busErr)){busStop=null;store.set('dp_tt_stop',null)}
+  }
   renderBus();
 }
-$('bus').addEventListener('click',()=>{if(!calUrl)setTab('cal')});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BUS_ON)loadBus()});
-/* bus paused until an official VBN API key is available */
-const BUS_ON=false;
-if(BUS_ON){loadBus();setInterval(loadBus,60e3);setInterval(renderBus,15e3)}else{$('bus').hidden=true}
+$('bus').addEventListener('click',()=>{window.open('https://transitous.org/sources/','_blank','noopener')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadBus()});
+loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
 
 /* Werder Bremen: card only on match days (OpenLigaDB, free, no key) */
 const OLDB='https://api.openligadb.de';

@@ -626,9 +626,6 @@ html body.nostretch .lastb.lastb{flex-grow:0!important}
 body:not(.tablet):not(.busopen) .sbus.lastb{display:flex;flex-direction:column;justify-content:center}
 .wkbox.lastb>.wkc:last-child,.wkbox.lastb>.wkc:only-child{flex:1 1 auto}
 .clock{justify-content:flex-start!important}
-.mus.bigart #mT{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.mus.bigart .art{border-radius:14px!important;box-shadow:0 14px 34px rgba(0,0,0,.5)}
-body.tablet .mus.lastb{justify-content:center!important}
 /* ===== Tablets: scale the whole panel up and let the cards fill the screen ===== */
 body.tablet .time{font-size:calc(min(15vw,26vh) / var(--z,1))!important;margin-top:-.04em}
 body.tablet .trow .tools{position:absolute;top:0;right:0}
@@ -649,7 +646,7 @@ body.tablet.extra .art{display:block}
     <div class="trow">
       <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
       <div class="tools">
-        <span id="bat" class="bat">Version 74</span>
+        <span id="bat" class="bat">Version 73</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path id="fsP" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -2441,12 +2438,11 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
   let raf=0,busy=false,lastCls='';
   const fits=()=>side.scrollHeight<=side.clientHeight+1&&mus.scrollHeight<=mus.clientHeight+2;
   function fit(){
-    raf=0;if(busy)return;busy=true;$('mArt').style.removeProperty('width');
+    raf=0;if(busy)return;busy=true;
     const B=document.body.classList;
     const on=innerHeight<=430&&innerWidth>innerHeight&&!B.contains('tablet')&&B.contains('music');
     for(const c of LV)if(c)B.remove(c);
     if(on){for(const c of LV){if(!c)break;B.add(c);if(fits())break;B.remove(c)}}
-    if(window.dpArt)window.dpArt();
     busy=false;lastCls=document.body.className;
   }
   const req=()=>{if(!raf)raf=requestAnimationFrame(fit)};
@@ -2664,31 +2660,6 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
   b.addEventListener('click',()=>setOpen(!document.body.classList.contains('pkopen')));
   new MutationObserver(()=>window.dpPkBtn()).observe($('pkw'),{attributes:true,attributeFilter:['hidden'],subtree:true,childList:true});
   window.dpPkBtn();
-}
-
-/* when the Spotify card is big (stretched), the album cover grows into the free space */
-{
-  const mus=$('vMusic'),art=$('mArt'),pl=$('spPlayer');
-  let raf=0,busy=false;
-  function grow(){
-    raf=0;if(busy)return;busy=true;
-    art.style.removeProperty('width');mus.classList.remove('bigart');
-    try{
-      if(pl.hidden||getComputedStyle(art).display==='none'||!document.body.classList.contains('music'))return;
-      const kids=[...pl.children].filter(k=>k.offsetParent!==null);if(!kids.length)return;
-      const cs=getComputedStyle(mus),inner=mus.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-      const g=parseFloat(getComputedStyle(pl).rowGap)||0;
-      const used=kids.reduce((a,k)=>a+k.offsetHeight,0)+g*(kids.length-1);
-      const free=inner-used-6;
-      if(free<10)return;
-      const base=art.offsetWidth,maxW=Math.min(mus.clientWidth*(document.body.classList.contains('tablet')?.46:.42),320);
-      const w=Math.min(maxW,base+free);
-      if(w>base+4){art.style.setProperty('width',Math.round(w)+'px','important');mus.classList.add('bigart')}
-    }finally{busy=false}
-  }
-  window.dpArt=()=>{if(!raf)raf=requestAnimationFrame(grow)};
-  new ResizeObserver(()=>{if(!busy)window.dpArt()}).observe(mus);
-  addEventListener('resize',window.dpArt);setInterval(window.dpArt,5e3);window.dpArt();
 }
 
 /* display protection: shift the whole panel a few pixels every 3 minutes (prevents OLED burn-in) */

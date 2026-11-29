@@ -195,6 +195,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .bus .ln{background:#2a2d30;border:1px solid var(--line);border-radius:6px;padding:0 7px;font-weight:600;font-size:14px;line-height:22px}
 .bus b{font-weight:600}
 .bus .bm{color:var(--dim)}
+.bus{display:grid!important;grid-template-columns:max-content max-content max-content;gap:4px 16px;align-items:center;cursor:pointer;justify-content:start}.bus .ch{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.bus .st{font-size:13px;color:var(--dim)}.bus>.bm{grid-column:1/-1}
 .bus .late{color:#ff8a6b;font-weight:600}.bus .ontime{color:var(--ok);font-size:13px}
 .ghome{display:flex;align-items:center;gap:12px;align-self:flex-start;min-height:52px;padding:8px 18px 8px 12px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}
 .ghome:hover{border-color:#4a4e52}.ghome:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -232,6 +233,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
  .mfoot{display:none}
  .wb{padding:7px 12px}.wbh{font-size:15px}.wbh .sc{font-size:20px}
 }
+@media(max-width:520px){.bus{grid-template-columns:max-content max-content!important}.bus .st{grid-column:1/-1;margin-top:2px}}
 </style>
 </head>
 <body>
@@ -244,13 +246,14 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 17</span>
+        <span id="bat" class="bat">Version 19</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
     </div>
     <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
-    <div class="drow"><div class="date" id="date">&nbsp;</div><div class="bus" id="bus" role="status"></div></div>
+    <div class="date" id="date">&nbsp;</div>
+    <div class="bus" id="bus" role="status"></div>
     <div class="nx" id="nx"></div>
     <div class="mag" id="mag" role="button" tabindex="0" aria-label="Termine öffnen"></div>
     <div class="now" id="now" hidden>
@@ -826,13 +829,18 @@ $('mag').addEventListener('click',()=>setTab('cal'));
 $('mag').addEventListener('keydown',e=>{if(e.key==='Enter')setTab('cal')});
 loadCal();setInterval(loadCal,5*60e3);
 
-/* next bus Klinikum Bremen-Mitte -> Hbf via Transitous (free, open-source community API, realtime where available) */
+/* departures to Bremen Hbf via Transitous (free, open-source community API, realtime where available) */
 const TT='https://api.transitous.org';
-const BUSQ={from:'Klinikum Bremen-Mitte',fromRe:/klinikum/i,toRe:/hauptbahnhof|hbf/i};
-let busDeps=[],busErr='',busStop=store.get('dp_tt_stop',null),busViaScript=store.get('dp_tt_via',false);
+const TO_HBF=/hauptbahnhof|hbf/i;
+const BOARD=[
+  {key:'klinikum',label:'Klinikum Bremen-Mitte',q:'Klinikum Bremen-Mitte',re:/klinikum/i,lines:['25','25X']},
+  {key:'holler',label:'Hollerallee',q:'Hollerallee Bremen',re:/hollerallee/i,lines:['4','1']}
+];
+const LINE_ORDER=['25','25X','4','1'];
+let busStops=store.get('dp_tt_stops2',{}),busViaScript=store.get('dp_tt_via',false),busByLine={},busErr='';
 async function ttGet(path){
   if(!busViaScript){
-    try{const r=await fetch(TT+path,{headers:{Accept:'application/json'}});if(r.ok)return r.json();if(r.status!==0&&r.status<500&&r.status!==403)throw new Error('Transitous: Code '+r.status)}
+    try{const r=await fetch(TT+path,{headers:{Accept:'application/json'}});if(r.ok)return r.json();if(r.status<500&&r.status!==403)throw new Error('Transitous: Code '+r.status)}
     catch(e){if(!(e instanceof TypeError))throw e}
   }
   if(!calUrl)throw new Error('Fahrplan nicht erreichbar');
@@ -842,53 +850,65 @@ async function ttGet(path){
   if(!busViaScript){busViaScript=true;store.set('dp_tt_via',true)}
   return j;
 }
-async function busResolveTT(){
-  const l=await ttGet('/api/v1/geocode?type=STOP&language=de&text='+encodeURIComponent(BUSQ.from));
-  const m=(Array.isArray(l)?l:[]).find(x=>x.type==='STOP'&&BUSQ.fromRe.test(x.name))||(Array.isArray(l)?l:[]).find(x=>x.type==='STOP');
-  if(!m)throw new Error('Haltestelle nicht gefunden');
-  busStop={id:String(m.id),name:String(m.name),lat:m.lat,lon:m.lon};store.set('dp_tt_stop',busStop);
+async function resolveStop(b){
+  if(busStops[b.key])return busStops[b.key];
+  const l=await ttGet('/api/v1/geocode?type=STOP&language=de&text='+encodeURIComponent(b.q));
+  const arr=Array.isArray(l)?l:[];
+  const m=arr.find(x=>x.type==='STOP'&&b.re.test(x.name)&&Math.abs(x.lat-53.08)<0.2)||arr.find(x=>x.type==='STOP'&&b.re.test(x.name));
+  if(!m)throw new Error('Haltestelle '+b.q+' nicht gefunden');
+  busStops[b.key]={id:String(m.id),name:String(m.name),lat:m.lat,lon:m.lon};store.set('dp_tt_stops2',busStops);
+  return busStops[b.key];
 }
-async function stoptimes(){
-  const q='?n=24&fetchStops=true&stopId='+encodeURIComponent(busStop.id)+'&center='+busStop.lat+','+busStop.lon+'&radius=150';
+async function stoptimes(st){
+  const q='?n=40&fetchStops=true&stopId='+encodeURIComponent(st.id)+'&center='+st.lat+','+st.lon+'&radius=150';
   let last;
   for(const v of ['v6','v5','v4','v1']){
     try{return await ttGet('/api/'+v+'/stoptimes'+q)}catch(e){last=e;if(!/Code 404/.test(e.message))throw e}
   }
   throw last;
 }
+const normLine=s=>String(s||'').toUpperCase().replace(/^(BUS|STR|TRAM)\s*/,'').replace(/\s+/g,'');
+function busChip(ln,now){
+  const l=(busByLine[ln]||[]).filter(d=>d.when-now>-30e3);
+  const d=l[0],n2=l[1];
+  if(!d)return `<span class="ch"><span class="ln">${esc(ln)}</span><span class="bm">–</span></span>`;
+  const mins=Math.max(0,Math.round((d.when-now)/60000));
+  const main=d.cancelled?'<span class="late">fällt aus</span>':`<b>${mins<1?'jetzt':mins+' Min'}</b>`;
+  const dl=!d.cancelled&&d.delay>=60?`<span class="late">+${Math.round(d.delay/60)}</span>`:'';
+  const nx=n2?`<span class="bm">· ${Math.max(0,Math.round((n2.when-now)/60000))}</span>`:'';
+  return `<span class="ch" title="${esc(d.stop)} → Hbf, ${hm(new Date(d.when))}${d.rt?' (Echtzeit)':' (Fahrplan)'}"><span class="ln">${esc(ln)}</span>${main}${dl}${nx}</span>`;
+}
 function renderBus(){
   const el=$('bus');const now=Date.now();
-  const list=busDeps.filter(d=>d.when-now>-30e3).slice(0,2);
-  if(!list.length){el.innerHTML=`<span class="bm">Bus: ${esc(busErr||'wird geladen …')}</span>`;return}
-  const d=list[0];const mins=Math.max(0,Math.round((d.when-now)/60000));
-  const dl=d.delay>=60?`<span class="late">+${Math.round(d.delay/60)}</span>`:(d.rt?'<span class="ontime">pünktlich</span>':'');
-  const nx=list[1]?`<span class="bm">dann ${hm(new Date(list[1].when))}${list[1].delay>=60?' +'+Math.round(list[1].delay/60):''}</span>`:'';
-  el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg>`+
-    `<span class="ln">${esc(d.line)}</span>`+
-    (d.cancelled?`<span class="late">fällt aus</span><span class="bm">${hm(new Date(d.when))}</span>`:`<b>${mins<1?'jetzt':'in '+mins+' Min'}</b><span class="bm">${hm(new Date(d.when))}</span>${dl}`)+
-    `<span class="bm">→ Hbf</span>${nx}`;
-  el.title=busStop?'Ab '+busStop.name+' · Daten: Transitous':'';
+  const any=LINE_ORDER.some(ln=>(busByLine[ln]||[]).length);
+  if(!any&&busErr){el.innerHTML=`<span class="bm">Bus: ${esc(busErr)}</span>`;return}
+  el.innerHTML=BOARD.map(b=>`<span class="st">${esc(b.label)}</span>${b.lines.map(ln=>busChip(ln,now)).join('')}`).join('');
 }
 async function loadBus(){
   if(document.hidden)return;
-  try{
-    if(!busStop)await busResolveTT();
-    const j=await stoptimes();
-    const out=[];
-    for(const st of (j.stopTimes||[])){
-      const via=(st.nextStops||[]).map(p=>p.name).join('|')+'|'+(st.headsign||'')+'|'+((st.tripTo&&st.tripTo.name)||'');
-      if(!BUSQ.toRe.test(via))continue;
-      const p=st.place||{};
-      const sch=new Date(p.scheduledDeparture||p.departure),act=new Date(p.departure||p.scheduledDeparture);
-      if(isNaN(act))continue;
-      out.push({when:act.getTime(),line:String(st.routeShortName||st.displayName||'Bus').replace(/^(Bus|STR|Tram)\s*/i,''),delay:st.realTime&&!isNaN(sch)?Math.round((act-sch)/1000):0,rt:!!st.realTime,cancelled:!!(st.cancelled||st.tripCancelled||p.cancelled)});
+  const next={};let err='';
+  for(const b of BOARD){
+    try{
+      const st=await resolveStop(b);
+      const j=await stoptimes(st);
+      for(const s of (j.stopTimes||[])){
+        const ln=normLine(s.routeShortName||s.displayName);
+        if(!b.lines.includes(ln))continue;
+        const via=(s.nextStops||[]).map(p=>p.name).join('|')+'|'+(s.headsign||'')+'|'+((s.tripTo&&s.tripTo.name)||'');
+        if(!TO_HBF.test(via))continue;
+        const p=s.place||{};
+        const sch=new Date(p.scheduledDeparture||p.departure),act=new Date(p.departure||p.scheduledDeparture);
+        if(isNaN(act))continue;
+        (next[ln]=next[ln]||[]).push({when:act.getTime(),stop:st.name,delay:s.realTime&&!isNaN(sch)?Math.round((act-sch)/1000):0,rt:!!s.realTime,cancelled:!!(s.cancelled||s.tripCancelled||p.cancelled)});
+      }
+    }catch(e){
+      err=e.message||'Fahrplan nicht erreichbar';
+      if(/nicht gefunden/.test(err)){delete busStops[b.key];store.set('dp_tt_stops2',busStops)}
     }
-    out.sort((a,b)=>a.when-b.when);
-    busDeps=out;busErr=out.length?'':'gerade keine Abfahrt zum Hbf';
-  }catch(e){
-    busErr=e.message||'Fahrplan nicht erreichbar';
-    if(/nicht gefunden/.test(busErr)){busStop=null;store.set('dp_tt_stop',null)}
   }
+  for(const k in next)next[k].sort((a,b)=>a.when-b.when);
+  if(Object.keys(next).length||!err)busByLine=next;
+  busErr=err;
   renderBus();
 }
 $('bus').addEventListener('click',()=>{window.open('https://transitous.org/sources/','_blank','noopener')});

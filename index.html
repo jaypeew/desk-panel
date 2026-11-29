@@ -278,7 +278,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
         <span class="wtx"><span class="wd" id="wxD">Ort festlegen</span><span class="wd wm" id="wxM"></span></span>
       </button>
       <div class="tools">
-        <span id="bat" class="bat">Version 26</span>
+        <span id="bat" class="bat">Version 27</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
@@ -453,7 +453,7 @@ function pakete_() {
   var cache = CacheService.getScriptCache();
   var hit = cache.get('pakete');
   if (hit) return JSON.parse(hit);
-  var q = 'newer_than:14d (from:dhl.de OR from:dhl.com OR from:deutschepost.de OR from:hermesworld.com OR from:myhermes.de OR from:hermes-europe.de OR from:hermesworld.de)';
+  var q = 'newer_than:14d {from:paketankuendigung@dhl.de from:noreply@paketankuendigung.myhermes.de from:dhl.de from:dhl.com from:deutschepost.de from:myhermes.de from:hermesworld.com from:hermes-europe.de}';
   var map = {};
   GmailApp.search(q, 0, 40).forEach(function (t) {
     t.getMessages().forEach(function (m) {
@@ -496,10 +496,10 @@ function num_(carrier, txt) {
   return m ? m[1] : '';
 }
 function status_(t) {
-  if (/zugestellt|wurde abgegeben|delivered/i.test(t)) return 'Zugestellt';
-  if (/abholbereit|zur abholung|abholen|liegt .{0,40}(filiale|packstation|paketshop|postfiliale)/i.test(t)) return 'Abholbereit';
-  if (/kommt heute|heute zugestellt|zustellung heute|in zustellung|heute zwischen|auf dem weg zu (dir|ihnen)|zusteller ist unterwegs/i.test(t)) return 'Kommt heute';
-  if (/kommt morgen|morgen zugestellt|zustellung morgen|morgen zwischen/i.test(t)) return 'Kommt morgen';
+  if (/wurde zugestellt|ist zugestellt|erfolgreich zugestellt|zugestellt worden|wurde abgegeben|delivered/i.test(t)) return 'Zugestellt';
+  if (/abholbereit|bereit zur abholung|zur abholung bereit|liegt zur abholung|liegt .{0,40}(filiale|packstation|paketshop|postfiliale) (für dich|für sie )?bereit/i.test(t)) return 'Abholbereit';
+  if (/kommt heute|heute zugestellt|zustellung heute|heute zwischen|in zustellung|auf dem weg zu (dir|ihnen)|zusteller ist unterwegs|wird heute/i.test(t)) return 'Kommt heute';
+  if (/kommt morgen|morgen zugestellt|zustellung morgen|morgen zwischen|wird morgen/i.test(t)) return 'Kommt morgen';
   if (/unterwegs|versendet|versandt|verschickt|übergeben|in bearbeitung|sendungszentrum|paketzentrum/i.test(t)) return 'Unterwegs';
   if (/angekündigt|ankündigung|sendung .{0,20}erhalten|daten .{0,20}übermittelt/i.test(t)) return 'Angekündigt';
   return '';

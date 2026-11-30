@@ -1343,7 +1343,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='1.9.0';
+const APP_VERSION='2.0.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2457,201 +2457,111 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
   };
   document.querySelector('.now>.rn').addEventListener('click',e=>{e.stopPropagation();window.open(radarUrl(),'_blank','noopener')});
 }
-/* way to work / Hochschule: card appears ~1 h before a calendar entry with "Arbeit" or "Hochschule".
-   Arbeit: board to Hbf + tram to the work stop. Hochschule: Transitous route planner to the HSB stop.
-   Stops and coordinates come from the encrypted PLACES; without them (locked) the card stays off. */
+/* way to work / Hochschule: public transport via VBN (server proxy), arriving by the start of the appointment.
+   Start: home (between the stops Hollerallee and Klinikum Bremen-Mitte). Destination: the address in the appointment,
+   otherwise the stored (encrypted) places. The card appears 90 min before a calendar entry with "Arbeit" or "Hochschule". */
+const DP_HOME={lat:53.0791,lon:8.8347};
+window.DP_HOME_LL=DP_HOME;
 {
-  const pw=(PLACES&&PLACES.work)||{},ph=(PLACES&&PLACES.hsb)||{};
-  const rx=s=>{try{return s?new RegExp(s,'i'):/(?!)/}catch(e){return /(?!)/}};
-  const W={lat:+pw.lat,lon:+pw.lon,stop:String(pw.stop||''),re:rx(pw.re),line:String(pw.line||'')};
-  const H={stop:String(ph.stop||''),q:String(ph.q||''),re:rx(ph.re)};
-  const LEAD=60*60e3,FLEX=60*60e3; /* Arbeit: Gleitzeit ±1 Std, Hochschule: pünktlich */
-  const L5_COL=['#00a0dc','#ffffff'];
-  let l5=[],l5Err='',l5At=0,l5Busy=false;
-  let pl=[],plErr='',plAt=0,plBusy=false;
+  const LEAD=90*60e3;
   const kindOf=t=>/hochschule|\bhsb\b/i.test(t)?'hsb':(/\barbeit/i.test(t)&&!/home.?office|mobil|urlaub|frei\b/i.test(t))?'work':'';
   const todayK=()=>{const [a,b]=dayBounds();return (evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b).map(e=>({e,k:kindOf(e.title)})).filter(x=>x.k)};
-  const noPlace=x=>x.k==='work'?!(W.line&&isFinite(W.lat)):!H.q;
-  const inWin=(x,now)=>{const st=x.e.s.getTime(),end=x.k==='work'?st+FLEX:st;return now<end&&st-now<=LEAD};
-  const destEvs=()=>{
-    const now=Date.now(),out=[],seen={};
-    for(const x of todayK()){if(noPlace(x))continue;if(!seen[x.k]&&inWin(x,now)){out.push(x);seen[x.k]=1}}
-    return out;
-  };
-  /* due appointments that cannot be planned because the places are locked on this device */
-  const lockedEvs=()=>{
-    const now=Date.now(),out=[],seen={};
-    if(!PLACES_ENC)return out;
-    for(const x of todayK()){if(!noPlace(x)||seen[x.k]||!inWin(x,now))continue;out.push(x);seen[x.k]=1}
-    return out;
-  };
-  /* coming from work? then the Hochschule route starts at the office */
-  const fromWork=hs=>todayK().some(x=>x.k==='work'&&x.e.s<=Date.now()&&x.e.s<hs.e.s&&x.e.e<=hs.e.s.getTime()+30*60e3);
-  const distM=(a1,o1,a2,o2)=>{const r=Math.PI/180,x=(o2-o1)*r*Math.cos((a1+a2)/2*r),y=(a2-a1)*r;return Math.sqrt(x*x+y*y)*6371e3};
-  let endAuto=5;
-  const endWalk=()=>walk.office!=null?+walk.office:endAuto;
-  const hsbWalk=()=>walk.hsb!=null?+walk.hsb:5;
-  const xfer=()=>walk.hbf!=null?+walk.hbf:4;
-  const badge=(ln,c)=>`<span class="lnb" style="background:${c[0]};color:${c[1]}">${esc(ln)}</span>`;
-  const colOf=(ln,d)=>d&&hexOk(d.c)?[hexOk(d.c),hexOk(d.tc)||'#ffffff']:(ln===W.line&&!d?L5_COL:(LINE_COL[ln]||(ln===W.line?L5_COL:['#3a3d41','#ffffff'])));
-  const errTxt=e=>{const m=e instanceof TypeError?'Fahrplan gerade nicht erreichbar':(e.message||'Fahrplan nicht erreichbar');return /Pfad nicht erlaubt/.test(m)?'Google-Skript braucht ein Update (Termine → Code kopieren, neue Version bereitstellen)':m};
-  async function loadL5(force){
-    if(l5Busy||(!force&&Date.now()-l5At<100e3))return;
-    l5Busy=true;
-    try{
-      const st=await resolveStop({key:'hbf',q:'Hauptbahnhof Bremen',re:/hauptbahnhof|hbf/i});
-      const base='?fetchStops=true&stopId='+encodeURIComponent(st.id)+'&center='+st.lat+','+st.lon+'&radius=300';
-      const pick=j=>{
-        const out=[];
-        for(const s of (j.stopTimes||[])){
-          if(normLine(s.routeShortName||s.displayName)!==W.line)continue;
-          const ns=s.nextStops||[];const i=ns.findIndex(q=>W.re.test(q.name||''));
-          if(i<0)continue;
-          const p=s.place||{},q=ns[i];
-          const sch=new Date(p.scheduledDeparture||p.departure),dep=new Date(p.departure||p.scheduledDeparture),arr=new Date(q.arrival||q.scheduledArrival||q.departure);
-          if(isNaN(dep)||isNaN(arr))continue;
-          if(q.lat&&q.lon)endAuto=Math.max(1,Math.min(20,Math.round(distM(q.lat,q.lon,W.lat,W.lon)*1.3/75)));
-          out.push({dep:dep.getTime(),arr:arr.getTime(),rt:!!s.realTime,delay:s.realTime&&!isNaN(sch)?Math.round((dep-sch)/1000):0,cancelled:!!(s.cancelled||s.tripCancelled||p.cancelled),c:s.routeColor||'',tc:s.routeTextColor||''});
-        }
-        return out;
-      };
-      let res=[],last;
-      for(const q of ['&n=12&window=5400&mode=TRAM','&n=220']){
-        let j=null;
-        for(const v of ['v6','v5','v4','v1']){try{j=await ttGet('/api/'+v+'/stoptimes'+base+q);break}catch(e){last=e;if(!/Code 404/.test(e.message))break}}
-        if(j){res=pick(j);if(res.length)break}
-      }
-      if(!res.length&&last)throw last;
-      res.sort((a,b)=>a.dep-b.dep);l5=res;l5Err=res.length?'':'Keine Linie '+W.line+' ab Hbf gefunden';l5At=Date.now();
-    }catch(e){
-      l5Err=errTxt(e);
-      if(/nicht gefunden/.test(l5Err)){delete busStops.hbf;store.set('dp_tt_stops2',busStops)}
-    }finally{l5Busy=false}
-    renderWork();
-  }
-  const TRANSIT=m=>m&&!/^(WALK|BIKE|CAR|RENTAL|FLEX|ODM|CAR_PARKING|CAR_DROPOFF|DEBUG)/.test(m);
-  let plOrig='';
-  const OFFICE={key:'office',label:'Büro'};
-  async function loadPlan(force,orig){
-    if(plBusy||(!force&&orig===plOrig&&Date.now()-plAt<100e3))return;
-    plBusy=true;
-    try{
-      const to=await resolveStop({key:'hsb',q:H.q,re:H.re});
-      const out=[];let last=null;
-      for(const b of (orig==='office'?[OFFICE]:BOARD)){
-        try{
-          const fr=b===OFFICE?{id:W.lat+','+W.lon}:await resolveStop(b);
-          const q='?fromPlace='+encodeURIComponent(fr.id)+'&toPlace='+encodeURIComponent(to.id)+'&searchWindow=3600';
-          let j=null;
-          for(const v of ['v6','v5','v4','v3','v2','v1']){try{j=await ttGet('/api/'+v+'/plan'+q+(v==='v6'?'&detailedLegs=false&detailedTransfers=false':''));break}catch(e){last=e;if(!/Code 40[04]/.test(e.message))break}}
-          if(!j)continue;
-          for(const it of (j.itineraries||[])){
-            const legs=(it.legs||[]).filter(l=>TRANSIT(l.mode));
-            if(!legs.length)continue;
-            const st=new Date(it.startTime).getTime(),en=new Date(it.endTime).getTime();
-            if(!isFinite(st)||!isFinite(en))continue;
-            out.push({b,leave:st-(b===OFFICE?0:(+walk[b.key]||0))*60e3,arr:en,legs:legs.map(l=>{const d=new Date(l.startTime).getTime(),sd=new Date(l.scheduledStartTime||l.startTime).getTime();return {ln:normLine(l.routeShortName||l.displayName||l.tripShortName||'?'),dep:d,rt:!!l.realTime,delay:l.realTime&&isFinite(sd)?Math.round((d-sd)/1000):0,c:l.routeColor||'',tc:l.routeTextColor||'',from:(l.from&&l.from.name)||''}})});
-          }
-        }catch(e){last=e}
-      }
-      pl=out;plOrig=orig;plErr=out.length?'':(last?errTxt(last):'Keine Verbindung gefunden');plAt=Date.now();
-    }catch(e){
-      plErr=errTxt(e);
-      if(/nicht gefunden/.test(plErr)){delete busStops.hsb;store.set('dp_tt_stops2',busStops)}
-    }finally{plBusy=false}
-    renderWork();
-  }
-  const dl=x=>x.delay>=60?`<span class="lt">+${Math.round(x.delay/60)}</span>`:x.rt?'<span class="rtd" title="Echtzeit"></span>':'';
-  function workRows(){
-    const now=Date.now(),tr=xfer()*60e3,ew=endWalk()*60e3;
-    const byTrip=new Map();
-    for(const b of BOARD)for(const ln of b.lines)for(const d of (busByLine[ln]||[])){
-      if(d.cancelled||!isFinite(d.arr))continue;
-      const leave=d.when-(+walk[b.key]||0)*60e3;
-      if(leave<now-30e3)continue;
-      const t=l5.find(x=>!x.cancelled&&x.dep>=d.arr+tr&&x.dep<d.arr+tr+45*60e3);
-      if(!t)continue;
-      const r={leave,arr:t.arr+ew,ln,
-        html:`${badge(ln,colOf(ln,d))}${hm(new Date(d.when))}${dl(d)}<span class="ar">→</span>${badge(W.line,colOf(W.line,t))}<span class="t5">${hm(new Date(t.dep))} ${dl(t)}</span>`,
-        title:`${b.label} ${hm(new Date(d.when))} → Hbf an ${hm(new Date(d.arr))}, ${Math.round((t.dep-d.arr)/60e3)} Min Umstieg, Linie ${W.line} ${hm(new Date(t.dep))} → ${W.stop} ${hm(new Date(t.arr))}`};
-      const o=byTrip.get(t.dep);
-      if(!o||r.leave>o.leave)byTrip.set(t.dep,r);
-    }
-    return [...byTrip.values()].sort((x,y)=>x.leave-y.leave);
-  }
-  function hsbRows(){
-    const now=Date.now(),ew=hsbWalk()*60e3;
-    const byArr=new Map();
-    for(const c of pl){
-      if(c.leave<now-30e3)continue;
-      const f=c.legs[0];
-      const r={leave:c.leave,arr:c.arr+ew,ln:f.ln,
-        html:c.legs.map((l,i)=>`${badge(l.ln,colOf(l.ln,l))}${i?'<span class="t5">':''}${hm(new Date(l.dep))}${dl(l)}${i?'</span>':''}`).join('<span class="ar">→</span>'),
-        title:c.legs.map(l=>`${l.ln} ab ${l.from} ${hm(new Date(l.dep))}`).join(' → ')+` → ${H.stop} ${hm(new Date(c.arr))}`};
-      const o=byArr.get(c.arr);
-      if(!o||r.leave>o.leave)byArr.set(c.arr,r);
-    }
-    const l=[...byArr.values()].sort((x,y)=>x.leave-y.leave);
-    return l.filter((r,i)=>!l.some((o,k)=>k!==i&&o.leave>=r.leave&&o.arr<r.arr));
-  }
-  function renderSettings(){
-    $('wkRoute').innerHTML=`Wege: Umstieg Hbf <button type="button" data-k="hbf">${xfer()} Min</button> · zum Büro <button type="button" data-k="office">${endWalk()} Min</button> · zur Hochschule <button type="button" data-k="hsb">${hsbWalk()} Min</button>`;
-  }
   const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>';
   const ICON_H='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6"/></svg>';
-  function cardHtml(de,maxR,nextOut,mini){
-    const ev=de.e,isW=de.k==='work',now=Date.now(),start=ev.s.getTime()+(isW?FLEX:0);
-    const off=!isW&&fromWork(de);
-    const list=isW?workRows():(plOrig===(off?'office':'home')?hsbRows():[]);
-    const err=isW?(l5Err||busErr):plErr,at=isW?l5At:plAt;
-    const head=`<div class="hd">${isW?ICON:ICON_H}<span class="wkh">${isW?'Arbeit':'Hochschule'} ${hm(ev.s)}${isW?' <small style="font-weight:400;opacity:.75">±1 Std</small>':''}${off?' · ab Büro':''}</span><span class="wkb">`;
-    if(!list.length)return `<div class="card wkc blk swk${isW?'':' hsbc'}">${head}</span></div><div class="wkl"><div class="wc"><span class="wv">${err&&at?esc(err):at?'Gerade keine passende Verbindung im Fahrplan.':'Verbindungen werden geladen …'}</span></div></div></div>`;
-    const ok=list.filter(c=>c.arr<=start),lastOk=ok[ok.length-1];
-    const firstOk=list.find(c=>c.arr<=start&&c.leave>=now-30e3);
-    const best=!lastOk?`<span class="lt">${isW?'bis '+hm(new Date(start))+' nicht mehr drin':'pünktlich nicht mehr drin'}</span>`:ok.length<list.length?`spätestens <b>${hm(new Date(lastOk.leave))}</b> los`:`nächste <b>${hm(new Date((firstOk||lastOk).leave))}</b> los`;
+  /* address → coordinates through the server (cached on the device) */
+  const geoMem=store.get('dp_geo',{});
+  async function geo(q){
+    q=String(q||'').trim();if(q.length<3)return null;
+    if(geoMem[q])return geoMem[q];
+    try{
+      const r=await fetch('/geo?q='+encodeURIComponent(q));if(!r.ok)return null;
+      const j=await r.json();if(!isFinite(j.lat))return null;
+      geoMem[q]={lat:j.lat,lon:j.lon};const ks=Object.keys(geoMem);if(ks.length>60)delete geoMem[ks[0]];store.set('dp_geo',geoMem);
+      return geoMem[q];
+    }catch(e){return null}
+  }
+  window.dpGeo=geo;
+  /* destination of an appointment: its address, else the stored place for Arbeit/Hochschule */
+  async function dest(e,k){
+    if(e.location){const g=await geo(e.location);if(g)return g}
+    const p=PLACES&&(k==='work'?PLACES.work:k==='hsb'?PLACES.hsb:null);
+    if(p&&isFinite(+p.lat)&&isFinite(+p.lon))return {lat:+p.lat,lon:+p.lon};
+    if(p&&p.addr){const g=await geo(p.addr);if(g)return g}
+    if(p&&p.q){const g=await geo(p.q);if(g)return g}
+    return null;
+  }
+  window.dpDest=dest;
+  const due=()=>{const now=Date.now(),out=[],seen={};for(const e of (evs||[])){if(e.allDay)continue;const k=kindOf(e.title),s=e.s.getTime();if(k&&!seen[k]&&s>now&&s-now<=LEAD){out.push({e,k});seen[k]=1}}return out};
+  const S={};
+  const keyOf=x=>x.k+'|'+x.e.s.getTime();
+  const ymdL=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  async function plan(x,force){
+    const k=keyOf(x),s=S[k]||(S[k]={});
+    if(s.busy||(!force&&s.at&&Date.now()-s.at<120e3))return;
+    s.busy=true;
+    try{
+      if(!(await vbnAvail()))throw new Error('Öffi-Verbindungen gibt es nur über den Vercel-Server (Panel über desk-panel-sigma.vercel.app öffnen).');
+      const d=await dest(x.e,x.k);
+      if(!d){s.noDest=true;s.its=[];s.err=''}
+      else{
+        s.noDest=false;
+        const t=x.e.s;
+        const q=`fromPlace=${DP_HOME.lat},${DP_HOME.lon}&toPlace=${d.lat},${d.lon}&date=${ymdL(t)}&time=${pad(t.getHours())}:${pad(t.getMinutes())}&arriveBy=true&mode=TRANSIT,WALK&numItineraries=3&locale=de`;
+        const r=await fetch('/vbn/routers/default/plan?'+q);
+        const j=await r.json().catch(()=>({}));
+        if(!r.ok||j.error)throw new Error((j.error&&(j.error.msg||j.error.message))||('VBN: Code '+r.status));
+        s.its=((j.plan&&j.plan.itineraries)||[]).map(it=>({leave:it.startTime,arr:it.endTime,legs:(it.legs||[]).filter(l=>l.transitLeg).map(l=>({ln:String(l.routeShortName||l.mode||''),c:l.routeColor||'',tc:l.routeTextColor||'',from:String(l.from&&l.from.name||'').replace(/^Bremen\s+/,''),to:String(l.to&&l.to.name||'').replace(/^Bremen\s+/,''),dep:l.startTime,delay:l.departureDelay||0,rt:!!l.realTime}))})).filter(i=>i.legs.length).sort((a,b)=>a.leave-b.leave);
+        s.err='';
+      }
+    }catch(e){s.err=e instanceof TypeError?'Fahrplan gerade nicht erreichbar':(e.message||'Fahrplan nicht erreichbar')}
+    s.at=Date.now();s.busy=false;renderWork();
+  }
+  const badge=l=>{const col=hexOk(l.c)?[hexOk(l.c),hexOk(l.tc)||'#ffffff']:(LINE_COL[l.ln]||['#3a3d41','#ffffff']);return `<span class="lnb" style="background:${col[0]};color:${col[1]}">${esc(l.ln)}</span>`};
+  function card(x,maxR,nx){
+    const isW=x.k==='work',now=Date.now(),s=S[keyOf(x)]||{};
+    const cls=`card wkc blk swk${isW?'':' hsbc'}`;
+    const head=`<div class="hd">${isW?ICON:ICON_H}<span class="wkh">${isW?'Arbeit':'Hochschule'} ${hm(x.e.s)}</span><span class="wkb">`;
+    const msg=t=>`<div class="${cls}">${head}</span></div><div class="wkl"><div class="wc"><span class="wv">${t}</span></div></div></div>`;
+    if(s.noDest)return msg(`Ziel unbekannt: Adresse im Termin eintragen${PLACES_ENC&&!PLACES?' oder <button class="btn" type="button" data-unlock="1" style="height:32px;margin-left:4px">Orte entsperren</button>':''}.`);
+    if(!s.at)return msg('Verbindungen werden gesucht …');
+    if(s.err&&!(s.its||[]).length)return msg(esc(s.err));
+    const its=(s.its||[]).filter(i=>i.leave>=now-60e3);
+    if(!its.length)return msg('Keine Öffi-Verbindung mehr, die pünktlich ankommt.');
+    const last=its[its.length-1];
+    const best=`spätestens <b>${hm(new Date(last.leave))}</b> los`;
     let goSet=false;
-    const rows=list.slice(0,maxR).map(c=>{
-      const m=Math.round((c.leave-now)/60e3);
-      const late=c.arr>start;
-      let cls='';if(!goSet&&!late){cls=m<=1?' go':m<=6?' soon':'';goSet=true}
-      if(late)cls+=' late';
-      return `<div class="wc${cls}" title="${esc(c.title)}"><span class="wt"><b>${hm(new Date(c.leave))}</b><small>${m<1?'los!':'in '+m+' Min'}</small></span><span class="wv">${c.html}</span><span class="wa">${hm(new Date(c.arr))}<small>${late?'zu spät':'da'}</small></span></div>`;
+    const rows=its.slice(0,maxR).map(i=>{
+      const m=Math.round((i.leave-now)/60e3);
+      let c='';if(!goSet){c=m<=1?' go':m<=6?' soon':'';goSet=true}
+      const f=i.legs[0];
+      const dl=f.delay>=60?`<span class="lt">+${Math.round(f.delay/60)}</span>`:f.rt?'<span class="rtd" title="Echtzeit"></span>':'';
+      const legs=i.legs.map(badge).join('<span class="ar">→</span>');
+      const title=i.legs.map(l=>`${l.ln} ab ${l.from} ${hm(new Date(l.dep))}`).join(' → ')+` → an ${hm(new Date(i.arr))}`;
+      return `<div class="wc${c}" title="${esc(title)}"><span class="wt"><b>${hm(new Date(i.leave))}</b><small>${m<1?'los!':'in '+m+' Min'}</small></span><span class="wv">${legs}<span class="t5">ab ${esc(f.from)} ${hm(new Date(f.dep))}${dl}</span></span><span class="wa">${hm(new Date(i.arr))}<small>da</small></span></div>`;
     }).join('');
-    const next=lastOk||list[0];
-    if(next)nextOut.push({leave:next.leave,ln:next.ln,lbl:isW?'Arbeit':'Hochschule'});
-    if(mini){
-      const c=list.find(x=>x.leave>=now-30e3&&x.arr<=start)||list[0],m=Math.round((c.leave-now)/60e3),late=c.arr>start;
-      return `<div class="card wkc blk swk mini${isW?'':' hsbc'}"><div class="wc${late?' late':m<=1?' go':m<=6?' soon':''}" title="${esc(c.title)}"><span class="wt"><span class="wkh">${isW?'Arbeit':'HSB'} ${hm(ev.s)}</span> <b>${hm(new Date(c.leave))}</b><small>${m<1?'los!':'in '+m+' Min'}</small></span><span class="wv">${c.html}</span><span class="wa">${hm(new Date(c.arr))}</span></div></div>`;
-    }
-    return `<div class="card wkc blk swk${isW?'':' hsbc'}">${head}${best}</span></div><div class="wkl">${rows}</div></div>`;
+    const nxt=its.find(i=>i.leave>=now-30e3)||its[0];
+    nx.push({leave:nxt.leave,ln:nxt.legs[0].ln,lbl:isW?'Arbeit':'Hochschule'});
+    return `<div class="${cls}">${head}${best}</span></div><div class="wkl">${rows}</div></div>`;
   }
   function renderWork(){
-    const des=destEvs(),box=$('wkw');
-    renderSettings();
-    const lk=des.length?[]:lockedEvs();
-    const on=des.length>0||lk.length>0;
+    $('wkRoute').textContent='Öffis: Start zu Hause (Hollerallee / Klinikum Bremen-Mitte), Ankunft bis Terminbeginn · Daten: VBN';
+    const des=due(),box=$('wkw');
+    const on=des.length>0;
     if(box.hidden===on){box.hidden=!on;if(window.updExtraW)window.updExtraW()}
     if(!on){box.innerHTML='';window.dpWorkNext=null;return}
-    if(!des.length){
-      window.dpWorkNext=null;
-      box.innerHTML=lk.map(x=>{const w=x.k==='work';return `<div class="card wkc blk swk${w?'':' hsbc'}"><div class="hd">${w?ICON:ICON_H}<span class="wkh">${w?'Arbeit':'Hochschule'} ${hm(x.e.s)}</span></div><div class="wkl"><div class="wc"><span class="wv">Für die Bahnverbindung braucht das Panel deine gespeicherten Haltestellen für Arbeit und Hochschule. Die sind verschlüsselt und auf diesem Gerät noch nicht entsperrt (Orte-Passwort). <button class="btn" type="button" data-unlock="1" style="height:34px;margin-left:6px">Orte entsperren</button></span></div></div></div>`}).join('');
-      return;
-    }
     const land=innerHeight<430&&innerWidth>innerHeight;
     const crowd=(window.pkShown?window.pkShown():!$('pkw').hidden)||!$('wb').hidden||des.length>1;
     const maxR=land?(crowd?1:2):3;
     const nx=[];
-    const mini=land&&des.length>1&&((window.pkShown?window.pkShown():!$('pkw').hidden)||!$('wb').hidden);
-    box.innerHTML=des.map(de=>cardHtml(de,maxR,nx,mini)).join('');
+    box.innerHTML=des.map(x=>card(x,maxR,nx)).join('');
     nx.sort((a,b)=>a.leave-b.leave);
     window.dpWorkNext=nx[0]||null;
   }
   $('wkw').addEventListener('click',e=>{if(e.target.closest('[data-unlock]')){const o=document.getElementById('plOpen');if(o)o.click()}});
-  $('wkRoute').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)walkOpen(b.dataset.k,b.dataset.k==='hbf'?xfer():b.dataset.k==='hsb'?hsbWalk():endWalk())});
-  const load=f=>{const des=destEvs();if(!des.length)return renderWork();for(const de of des){if(de.k==='work')loadL5(f);else loadPlan(f,fromWork(de)?'office':'home')}};
+  const load=f=>{for(const x of due())plan(x,f);renderWork()};
   window.dpWork=()=>{renderWork();load(false)};
   window.dpWorkLoad=()=>load(false);
-  setInterval(()=>{const was=!$('wkw').hidden;renderWork();load(!was&&!$('wkw').hidden)},15e3);
+  setInterval(()=>load(false),30e3);
   setTimeout(()=>window.dpWork(),1500);
 }
 
@@ -3219,25 +3129,53 @@ window.dpLayoutWatch=cb=>{
      otherwise with the reason why there is none (no address in the appointment / script not updated yet) */
   const upcoming=()=>{
     const now=Date.now(),r=data&&data.routes||{},out=[],used={};
-    const [a,b]=dayBounds();
+    const [a,b0]=dayBounds(),b=Math.max(+b0,now+6*36e5);
     const evRoute=e=>Object.keys(r).find(k=>{const v=r[k].ev;return v&&!used[k]&&Math.abs(new Date(v.start)-e.s)<6e4&&r[k].name===e.title});
     for(const e of (evs||[])){
       if(e.allDay||e.s<a||e.s>=b||e.e<=now)continue;
       const kind=kindOf(e.title);
       let k=kind&&r[kind]&&!used[kind]?kind:evRoute(e);
-      if(k){used[k]=1;out.push({k,s:e.s,late:k!=='work',title:e.title});continue}
-      out.push({k:null,s:e.s,title:e.title,why:kind||e.location?'script':'noloc',loc:e.location});
+      if(k&&!r[k].error){used[k]=1;out.push({k,s:e.s,late:k!=='work',title:e.title});continue}
+      /* no usable route from the Google script → the panel computes the driving time itself (OpenStreetMap) */
+      out.push({k:null,s:e.s,title:e.title,e,kind});
     }
     return out.sort((x,y)=>x.s-y.s).slice(0,5);
   };
+  /* own driving time: home → address of the appointment (or stored place), via the server (OpenStreetMap, no live traffic) */
+  const FB={};
+  async function own(u){
+    const key=u.title+'|'+u.s.getTime(),f=FB[key]||(FB[key]={});
+    if(f.busy||(f.at&&Date.now()-f.at<10*60e3))return;
+    f.busy=true;
+    try{
+      const d=window.dpDest?await window.dpDest(u.e,u.kind):null;
+      if(!d){f.st='nodest'}
+      else{
+        const H=window.DP_HOME_LL;
+        const r=await fetch(`/drive?from=${H.lat},${H.lon}&to=${d.lat},${d.lon}`);
+        const j=await r.json().catch(()=>({}));
+        if(!r.ok||!j.duration)throw new Error(j.error||'keine Route');
+        f.st='ok';f.dur=j.duration;f.km=j.km;
+        f.url='https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+H.lat+','+H.lon+'&destination='+encodeURIComponent(u.e.location||(d.lat+','+d.lon));
+      }
+    }catch(e){f.st='err';f.msg=e instanceof TypeError?'Routenberechnung gerade nicht erreichbar':e.message}
+    f.at=Date.now();f.busy=false;render();
+  }
   function render(){
     const r=data&&data.routes||{};
     $('drS').textContent=at?'Stand '+hm(new Date(at)):'';
     if(!calUrl){$('drL').innerHTML='<div class="drm">Erst das Google-Skript verbinden (Reiter Termine).</div>';return}
-    if(!data){$('drL').innerHTML=`<div class="drm">${err?esc(err):'Fahrzeiten werden geladen …'}</div>`;return}
+    if(!data&&!err){$('drL').innerHTML='<div class="drm">Fahrzeiten werden geladen …</div>';return}
     const list=upcoming();
     $('drL').innerHTML=list.map((u,i)=>{
-      if(!u.k)return `<div class="dr"><span class="dn">${esc(u.title)} · Termin ${hm(u.s)}</span><span class="dv">${u.why==='noloc'?'Kein Ort im Termin eingetragen – dann kann keine Fahrzeit berechnet werden.':'Fahrzeit fehlt: im Google-Skript den neuen Code bereitstellen (Info → Code kopieren, Startadresse eintragen, neue Version).'}</span></div>`;
+      if(!u.k){
+        const f=FB[u.title+'|'+u.s.getTime()];
+        if(!f||!f.at){own(u);return `<div class="dr"><span class="dn">${esc(u.title)} · Termin ${hm(u.s)}</span><span class="dv">Fahrzeit wird berechnet …</span></div>`}
+        if(f.at&&Date.now()-f.at>=10*60e3)own(u);
+        if(f.st!=='ok')return `<div class="dr"><span class="dn">${esc(u.title)} · Termin ${hm(u.s)}</span><span class="dv">${f.st==='nodest'?'Kein Ort im Termin eingetragen – dann kann keine Fahrzeit berechnet werden.':esc(f.msg||'Keine Route gefunden')}</span></div>`;
+        const min=Math.round(f.dur/60),arr=new Date(Date.now()+f.dur*1000),late=arr>u.s;
+        return `<a class="dr${i===0?' hl':''}" href="${esc(f.url)}" target="_blank" rel="noopener"${u.e.location?` title="${esc(u.e.location)}"`:''}><span class="dn">${esc(u.title)} · Termin ${hm(u.s)}</span><span class="dt"><b class="ok">${min} Min</b><small${late?' class="bad"':''}>an ${hm(arr)}</small></span><span class="dv">ohne Verkehrslage · ${f.km} km</span></a>`;
+      }
       const k=u.k,x=r[k];
       if(x.error){const ad=/NOT_FOUND|ZERO_RESULTS|DEINE|INVALID_REQUEST/i.test(x.error);return `<div class="dr"><span class="dn">${esc(x.name)}</span><span class="dv">${ad?'Adresse nicht gefunden – im Google-Skript die Startadresse (HOME) und das Ziel eintragen, dann neue Version bereitstellen.':esc(x.error)}</span></div>`}
       const t=x.traffic||x.normal,min=Math.round(t/60),extra=x.traffic?Math.round((x.traffic-x.normal)/60):0;

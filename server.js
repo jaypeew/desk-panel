@@ -128,6 +128,43 @@ async function unlock(req, res) {
   send(res, 200, { password: PLACES_PASSWORD });
 }
 
+// --- Adresse → Koordinaten (Photon / OpenStreetMap) und Autofahrzeit (OSRM / OpenStreetMap) ---
+// Beides ohne Schlüssel; Ergebnisse werden im Speicher zwischengespeichert. Keine Live-Verkehrslage.
+const geoCache = new Map(), driveCache = new Map();
+const UA = { 'User-Agent': 'desk-panel/1.0', Accept: 'application/json' };
+async function geo(req, res, q) {
+  q = String(q || '').trim().slice(0, 200);
+  if (q.length < 3) return send(res, 400, { error: 'Adresse fehlt' });
+  if (geoCache.has(q)) return send(res, 200, geoCache.get(q));
+  try {
+    const r = await fetch('https://photon.komoot.io/api/?limit=1&lang=de&lat=53.08&lon=8.8&q=' + encodeURIComponent(q), { headers: UA });
+    const j = await r.json();
+    const f = j && j.features && j.features[0];
+    if (!f) return send(res, 404, { error: 'Adresse nicht gefunden' });
+    const p = f.properties || {}, c = f.geometry.coordinates;
+    const out = { lat: c[1], lon: c[0], name: [p.name, p.street && (p.street + (p.housenumber ? ' ' + p.housenumber : '')), p.city].filter(Boolean).join(', ') };
+    geoCache.set(q, out);
+    send(res, 200, out);
+  } catch (e) { send(res, 502, { error: 'Adresssuche nicht erreichbar' }); }
+}
+const ll = s => { const m = String(s || '').match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/); return m ? [+m[1], +m[2]] : null; };
+async function drive(req, res, u) {
+  const a = ll(u.searchParams.get('from')), b = ll(u.searchParams.get('to'));
+  if (!a || !b) return send(res, 400, { error: 'from/to fehlen' });
+  const key = a.concat(b).map(x => x.toFixed(4)).join(',');
+  const c = driveCache.get(key);
+  if (c && Date.now() - c.t < 10 * 60e3) return send(res, 200, c.v);
+  try {
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=false`, { headers: UA });
+    const j = await r.json();
+    const rt = j && j.routes && j.routes[0];
+    if (!rt) return send(res, 404, { error: 'Keine Route gefunden' });
+    const v = { duration: Math.round(rt.duration), km: Math.round(rt.distance / 100) / 10 };
+    driveCache.set(key, { t: Date.now(), v });
+    send(res, 200, v);
+  } catch (e) { send(res, 502, { error: 'Routenberechnung nicht erreichbar' }); }
+}
+
 // Nur diese Adressen liefern die Seite aus – .env, server.js usw. nie.
 // Fester Pfad, damit Vercel index.html beim Bündeln der Funktion mitnimmt.
 const INDEX_FILE = path.join(__dirname, 'index.html');
@@ -140,6 +177,8 @@ http.createServer(async (req, res) => {
     if (u.pathname === '/config') return send(res, 200, { spotifyClientId: SPOTIFY_CLIENT_ID });
     if (u.pathname === '/unlock') return await unlock(req, res);
     if (u.pathname === '/unlock-check') return send(res, 200, placesCheck());
+    if (u.pathname === '/geo') return await geo(req, res, u.searchParams.get('q'));
+    if (u.pathname === '/drive') return await drive(req, res, u);
     if (u.pathname.startsWith('/vbn/')) return await proxyVbn(req, res, u.pathname.slice(4) + u.search);
     if (!STATIC[u.pathname]) return send(res, 404, { error: 'nicht gefunden' });
     // erst lesen, dann antworten: fehlt die Datei, gibt es einen sauberen Fehler statt einer hängenden Antwort

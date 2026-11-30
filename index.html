@@ -695,26 +695,31 @@ body.sphide .mus{display:none!important}
 /* Spotify hidden: the calendar takes Spotify's place on the right, at the same size; the Spotify symbol switches back */
 .sfc{display:none;flex-direction:column;gap:8px;min-height:0;overflow:hidden;flex:1 1 0}
 #sfCalL{overflow:hidden!important}
-/* week inside the calendar card: a clean table, one row per day (Mon–Sun); colour only as small dots */
-.sfwk{display:none;flex:1;min-height:0;grid-template-rows:repeat(7,minmax(0,1fr))}
+/* week inside the calendar card: one small box per day (2 × 4 grid, the 8th box lists the birthdays of the week) */
+.sfwk{display:none;flex:1;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
 .sfc.wk #sfCalL,.sfc.wk #sfBday{display:none!important}
 .sfc.wk .sfwk{display:grid}
-.sfwr{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:center;min-height:0;overflow:hidden;border-top:1px solid rgba(255,255,255,.06)}
-.sfwr:first-child{border-top:0}
-.sfwr .sfdd{display:flex;align-items:baseline;gap:6px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8e9195}
-.sfwr .sfdd b{font-size:16px;font-weight:600;letter-spacing:0;color:#e6e9ee;font-variant-numeric:tabular-nums}
-.sfwr.today .sfdd,.sfwr.today .sfdd b{color:#8ab4f8}
-.sfwr.past{opacity:.38}
-.sfwr .sfev{display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px 14px;min-width:0;max-height:100%;overflow:hidden}
-.we1{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;min-width:0;max-width:100%}
-.we1 i{width:6px;height:6px;border-radius:50%;flex:none;opacity:.9}
-.we1 b{font-weight:600;color:#cfd5de;font-variant-numeric:tabular-nums}
-.we1 span{overflow:hidden;text-overflow:ellipsis;color:#e6e9ee}
-.we1 small{color:#8e9195;overflow:hidden;text-overflow:ellipsis}
-.we1.bd span{color:#f2b6cf}.we1.done{opacity:.45}
-.sfwr .none{font-size:12px;color:#6f7680}
-.sfwr .cake{font-size:12px;letter-spacing:0;filter:saturate(.7)}
-.sfwr .more{font-size:12px;font-weight:600;color:#8e9195}
+/* low card (e.g. the Öffi card is open as well): 4 × 2 boxes instead of 2 × 4 */
+.sfwk.w4{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
+.sfwk.w4 .wbx{padding:5px 7px}.sfwk.w4 .wbe small{display:none}.sfwk.w4 .wbe{font-size:12px}
+.wbx{display:flex;flex-direction:column;gap:3px;min-width:0;min-height:0;overflow:hidden;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.wbx.today{border-color:rgba(138,180,248,.45);background:rgba(138,180,248,.07)}
+.wbx.past{opacity:.38}
+.wbh{display:flex;align-items:baseline;gap:6px;flex:none;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8e9195}
+.wbh b{font-size:15px;font-weight:600;letter-spacing:0;color:#e6e9ee;font-variant-numeric:tabular-nums}
+.wbx.today .wbh,.wbx.today .wbh b{color:#8ab4f8}
+.wbh .cake{margin-left:auto;font-size:12px;letter-spacing:0}
+.wbl{display:flex;flex-direction:column;gap:2px;min-height:0;overflow:hidden;flex:1}
+.wbe{display:flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap;min-width:0;line-height:1.35;flex:none}
+.wbe i{width:6px;height:6px;border-radius:50%;flex:none}
+.wbe b{font-weight:600;color:#cfd5de;font-variant-numeric:tabular-nums;flex:none}
+.wbe span{overflow:hidden;text-overflow:ellipsis;color:#e6e9ee;min-width:0}
+.wbe small{color:#8e9195;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 0}
+.wbe.done{opacity:.45}
+.wbx .none{font-size:12px;color:#6f7680}
+.wbx .more{font-size:11.5px;font-weight:600;color:#8e9195;flex:none}
+.wbx.bdx .wbh{color:#d79ab6}
+.wbx.bdx .wbe span{color:#f2c6d8}
 .sfrng{margin-left:auto;height:26px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e6e9ee;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .sfrng[aria-pressed=true]{background:#e6e9ee;color:#0d1016;border-color:#e6e9ee}
 .bdy{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:none}
@@ -1405,7 +1410,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='2.5.0';
+const APP_VERSION='2.6.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2548,11 +2553,14 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
    Start: home (between the stops Hollerallee and Klinikum Bremen-Mitte). Destination: the address in the appointment,
    otherwise the stored (encrypted) places. The card appears 90 min before a calendar entry with "Arbeit" or "Hochschule". */
 const DP_HOME={lat:53.0791,lon:8.8347};
+/* rooms of the Hochschule Bremen in titles or places (D206, EW 106, D 127 …) mean: Hochschule */
+const DP_ROOM=/\b(?:D|EW)\s?-?\d{3}\b/;
+window.DP_ROOM=DP_ROOM;
 window.DP_HOME_LL=DP_HOME;
 {
   const LEAD=90*60e3;
-  const kindOf=t=>/hochschule|\bhsb\b/i.test(t)?'hsb':(/\barbeit/i.test(t)&&!/home.?office|mobil|urlaub|frei\b/i.test(t))?'work':'';
-  const todayK=()=>{const [a,b]=dayBounds();return (evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b).map(e=>({e,k:kindOf(e.title)})).filter(x=>x.k)};
+  const kindOf=t=>/hochschule|\bhsb\b/i.test(t)||window.DP_ROOM.test(t)?'hsb':(/\barbeit/i.test(t)&&!/home.?office|mobil|urlaub|frei\b/i.test(t))?'work':'';
+  const todayK=()=>{const [a,b]=dayBounds();return (evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b).map(e=>({e,k:kindOf(e.title+' '+(e.location||''))})).filter(x=>x.k)};
   const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>';
   const ICON_H='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6"/></svg>';
   /* address → coordinates through the server (cached on the device) */
@@ -2570,15 +2578,16 @@ window.DP_HOME_LL=DP_HOME;
   window.dpGeo=geo;
   /* destination of an appointment: its address, else the stored place for Arbeit/Hochschule */
   async function dest(e,k){
-    if(e.location){const g=await geo(e.location);if(g)return g}
+    if(e.location&&!DP_ROOM.test(e.location)){const g=await geo(e.location);if(g)return g}
     const p=PLACES&&(k==='work'?PLACES.work:k==='hsb'?PLACES.hsb:null);
     if(p&&isFinite(+p.lat)&&isFinite(+p.lon))return {lat:+p.lat,lon:+p.lon};
     if(p&&p.addr){const g=await geo(p.addr);if(g)return g}
     if(p&&p.q){const g=await geo(p.q);if(g)return g}
+    if(k==='hsb'){const g=await geo('Hochschule Bremen, Neustadtswall 30');if(g)return g}
     return null;
   }
   window.dpDest=dest;
-  const due=()=>{const now=Date.now(),out=[],seen={};for(const e of (evs||[])){if(e.allDay)continue;const k=kindOf(e.title),s=e.s.getTime();if(k&&!seen[k]&&s>now&&s-now<=LEAD){out.push({e,k});seen[k]=1}}return out};
+  const due=()=>{const now=Date.now(),out=[],seen={};for(const e of (evs||[])){if(e.allDay)continue;const k=kindOf(e.title+' '+(e.location||'')),s=e.s.getTime();if(k&&!seen[k]&&s>now&&s-now<=LEAD){out.push({e,k});seen[k]=1}}return out};
   const S={};
   const keyOf=x=>x.k+'|'+x.e.s.getTime();
   const ymdL=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -2634,7 +2643,7 @@ window.DP_HOME_LL=DP_HOME;
     $('wkRoute').textContent='Öffis: Start zu Hause (Hollerallee / Klinikum Bremen-Mitte), Ankunft bis Terminbeginn · Daten: VBN';
     const des=due(),box=$('wkw');
     const on=des.length>0;
-    if(box.hidden===on){box.hidden=!on;if(window.updExtraW)window.updExtraW()}
+    if(box.hidden===on){box.hidden=!on;if(window.updExtraW)window.updExtraW();if(window.dpSideFill)requestAnimationFrame(()=>window.dpSideFill())}
     if(!on){box.innerHTML='';window.dpWorkNext=null;return}
     const land=innerHeight<430&&innerWidth>innerHeight;
     const crowd=(window.pkShown?window.pkShown():!$('pkw').hidden)||!$('wb').hidden||des.length>1;
@@ -3208,8 +3217,8 @@ window.dpLayoutWatch=cb=>{
 {
   const card=$('now');
   let on=store.get('dp_wxview','wx')==='drive',data=null,at=0,err='',busy=false;
-  const kindOf=t=>/hochschule|\bhsb\b/i.test(t)?'hsb':(/\barbeit/i.test(t)&&!/home.?office|mobil|urlaub|frei\b/i.test(t))?'work':'';
-  const todayK=()=>{const [a,b]=dayBounds();return (evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b).map(e=>({e,k:kindOf(e.title)})).filter(x=>x.k)};
+  const kindOf=t=>/hochschule|\bhsb\b/i.test(t)||window.DP_ROOM.test(t)?'hsb':(/\barbeit/i.test(t)&&!/home.?office|mobil|urlaub|frei\b/i.test(t))?'work':'';
+  const todayK=()=>{const [a,b]=dayBounds();return (evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b).map(e=>({e,k:kindOf(e.title+' '+(e.location||''))})).filter(x=>x.k)};
   /* only routes for today's appointments that are not over yet: Arbeit/Hochschule (fixed targets in the script)
      and any other appointment with an address (the script sends those as ev0, ev1, …) */
   /* every appointment of today that is not over yet: with the driving time when the script delivers one,
@@ -3220,7 +3229,7 @@ window.dpLayoutWatch=cb=>{
     const evRoute=e=>Object.keys(r).find(k=>{const v=r[k].ev;return v&&!used[k]&&Math.abs(new Date(v.start)-e.s)<6e4&&r[k].name===e.title});
     for(const e of (evs||[])){
       if(e.allDay||e.s<a||e.s>=b||e.e<=now)continue;
-      const kind=kindOf(e.title);
+      const kind=kindOf(e.title+' '+(e.location||''));
       let k=kind&&r[kind]&&!used[kind]?kind:evRoute(e);
       if(k&&!r[k].error){used[k]=1;out.push({k,s:e.s,late:k!=='work',title:e.title});continue}
       /* no usable route from the Google script → the panel computes the driving time itself (OpenStreetMap) */
@@ -3243,7 +3252,7 @@ window.dpLayoutWatch=cb=>{
         const j=await r.json().catch(()=>({}));
         if(!r.ok||!j.duration)throw new Error(j.error||'keine Route');
         f.st='ok';f.dur=j.duration;f.km=j.km;
-        f.url='https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+H.lat+','+H.lon+'&destination='+encodeURIComponent(u.e.location||(d.lat+','+d.lon));
+        f.url='https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+H.lat+','+H.lon+'&destination='+encodeURIComponent(u.e.location&&!window.DP_ROOM.test(u.e.location)?u.e.location:(d.lat+','+d.lon));
       }
     }catch(e){f.st='err';f.msg=e instanceof TypeError?'Routenberechnung gerade nicht erreichbar':e.message}
     f.at=Date.now();f.busy=false;render();
@@ -3440,42 +3449,47 @@ window.dpLayoutWatch=cb=>{
       if(cut){const m=document.createElement('li');m.className='more';m.textContent='+ '+cut+(cut===1?' weiterer Termin':' weitere Termine');el.appendChild(m);while(el.scrollHeight>el.clientHeight+1&&items.length>1){const it=items.pop();if(!it.classList.contains('sfd')){++cut;m.textContent='+ '+cut+(cut===1?' weiterer Termin':' weitere Termine')};it.remove()}}
     });
   }
-  /* week mode of the calendar card: Monday–Sunday, one row per day; days before today have no data (script delivers from today) */
+  /* week mode of the calendar card: Monday–Sunday as small boxes; days before today have no data (script delivers from today) */
   function sfWeek(){
     const el=$('sfWk');
-    if(!calUrl){el.innerHTML='<div class="sfwr"><span></span><span class="none">Kalender noch nicht verbunden</span></div>';return}
+    if(!calUrl){el.innerHTML='<div class="wbx" style="grid-column:1/-1"><span class="none">Kalender noch nicht verbunden</span></div>';return}
     const now=new Date(),t0=new Date(now);t0.setHours(0,0,0,0);
     const mon=new Date(t0);mon.setDate(mon.getDate()-((t0.getDay()+6)%7));
     const WD=new Intl.DateTimeFormat('de-DE',{weekday:'short'});
     const isBd=e=>/geburtstag|birthday|bday/i.test(e.calendar||'')||/geburtstag|birthday/i.test(e.title);
-    el.innerHTML=[...Array(7)].map((_,i)=>{
+    const bdN=t=>window.dpBdName?window.dpBdName(t):t;
+    const weekBds=[];
+    const boxes=[...Array(7)].map((_,i)=>{
       const a=new Date(mon);a.setDate(a.getDate()+i);const b=new Date(a);b.setDate(b.getDate()+1);
       const past=b<=t0,today=+a===+t0;
-      const head=`<span class="sfdd">${WD.format(a).replace('.','')}<b>${a.getDate()}.</b></span>`;
-      if(past)return `<div class="sfwr past">${head}<span class="sfev"><span class="none">–</span></span></div>`;
-      const dayEv=(evs||[]).filter(e=>e.s<b&&e.e>a);
-      const bds=dayEv.filter(isBd);
+      const dayEv=past?[]:(evs||[]).filter(e=>e.s<b&&e.e>a);
+      const bds=dayEv.filter(isBd);bds.forEach(e=>weekBds.push({e,a}));
+      const head=`<div class="wbh">${WD.format(a).replace('.','')}<b>${a.getDate()}.</b>${bds.length?`<span class="cake" title="${esc(bds.map(e=>bdN(e.title)).join(', '))}">🎂</span>`:''}</div>`;
+      if(past)return `<div class="wbx past">${head}<div class="wbl"><span class="none">–</span></div></div>`;
       const list=dayEv.filter(e=>!isBd(e)).sort((x,y)=>((x.allDay?0:1)-(y.allDay?0:1))||(x.s-y.s));
       const items=list.map(e=>{
-        const bd=isBd(e),all=e.allDay||(e.s<=a&&e.e>=b);
-        const t=bd?'🎂':all?'ganztägig':hm(e.s<a?a:e.s);
-        return `<span class="we1${bd?' bd':''}${!all&&e.e<=now?' done':''}" title="${esc((all?'':hm(e.s)+'–'+hm(e.e)+' ')+e.title+(e.location?' · '+e.location:''))}"><i style="background:${okColor(e.color)}"></i><b>${t}</b><span>${esc(bd&&window.dpBdName?window.dpBdName(e.title):e.title)}</span>${e.location&&!bd?`<small>· ${esc(e.location)}</small>`:''}</span>`;
+        const all=e.allDay||(e.s<=a&&e.e>=b);
+        return `<div class="wbe${!all&&e.e<=now?' done':''}" title="${esc((all?'ganztägig ':hm(e.s)+'–'+hm(e.e)+' ')+e.title+(e.location?' · '+e.location:''))}"><i style="background:${okColor(e.color)}"></i><b>${all?'ganzt.':hm(e.s<a?a:e.s)}</b><span>${esc(e.title)}</span>${e.location?`<small>${esc(e.location)}</small>`:''}</div>`;
       }).join('');
-      const cake=bds.length?`<span class="cake" title="${esc(bds.map(e=>window.dpBdName?window.dpBdName(e.title):e.title).join(', '))} – Geburtstag">🎂</span>`:'';
-      return `<div class="sfwr${today?' today':''}">${head.replace('</span>',cake+'</span>')}<span class="sfev">${items||'<span class="none">frei</span>'}</span></div>`;
-    }).join('');
-    /* no scrolling: per day drop the last entries and show "+N" */
+      return `<div class="wbx${today?' today':''}">${head}<div class="wbl">${items||'<span class="none">frei</span>'}</div></div>`;
+    });
+    const DW=new Intl.DateTimeFormat('de-DE',{weekday:'short'});
+    boxes.push(`<div class="wbx bdx"><div class="wbh">🎂 Geburtstage</div><div class="wbl">${weekBds.length?weekBds.map(({e,a})=>`<div class="wbe"><b>${DW.format(a).replace('.','')}</b><span>${esc(bdN(e.title))}</span></div>`).join(''):'<span class="none">diese Woche keine</span>'}</div></div>`);
+    el.innerHTML=boxes.join('');
+    /* no scrolling: per box drop the last entries and show "+N weitere" */
     requestAnimationFrame(()=>{
-      for(const row of el.querySelectorAll('.sfwr')){
-        const ev=row.querySelector('.sfev');const over=()=>ev.scrollHeight>ev.clientHeight+1||row.scrollHeight>row.clientHeight+1;
-        if(!ev||!over())continue;
-        const items=[...ev.querySelectorAll('.we1')];let cut=0;const more=document.createElement('span');more.className='more';ev.appendChild(more);
+      el.classList.toggle('w4',el.clientHeight<300);
+      for(const box of el.querySelectorAll('.wbx')){
+        const l=box.querySelector('.wbl');const over=()=>l.scrollHeight>l.clientHeight+1;
+        if(!l||!over())continue;
+        const items=[...l.querySelectorAll('.wbe')];let cut=0;const more=document.createElement('span');more.className='more';l.appendChild(more);
         while(over()&&items.length>1){items.pop().remove();cut++;more.textContent='+'+cut+' weitere'}
       }
     });
   }
   $('sfRng').addEventListener('click',()=>{store.set('dp_calrange',store.get('dp_calrange','24h')==='week'?'24h':'week');sfCal();const c=$('sfCal');c.classList.remove('swapin');void c.offsetWidth;c.classList.add('swapin')});
   window.dpSideFill=()=>{if(document.body.classList.contains('sphide'))sfCal()};
+  {let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>window.dpSideFill(),200)})}
   window.dpSpVis();
   window.dpSideFill();
 }

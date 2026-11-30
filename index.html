@@ -1343,7 +1343,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='1.8.0';
+const APP_VERSION='1.8.1';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2634,7 +2634,7 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
     if(!on){box.innerHTML='';window.dpWorkNext=null;return}
     if(!des.length){
       window.dpWorkNext=null;
-      box.innerHTML=lk.map(x=>{const w=x.k==='work';return `<div class="card wkc blk swk${w?'':' hsbc'}"><div class="hd">${w?ICON:ICON_H}<span class="wkh">${w?'Arbeit':'Hochschule'} ${hm(x.e.s)}</span></div><div class="wkl"><div class="wc"><span class="wv">Für die Bahnverbindung braucht das Panel deine Orte. Sie sind auf diesem Gerät noch gesperrt. <button class="btn" type="button" data-unlock="1" style="height:34px;margin-left:6px">Orte entsperren</button></span></div></div></div>`}).join('');
+      box.innerHTML=lk.map(x=>{const w=x.k==='work';return `<div class="card wkc blk swk${w?'':' hsbc'}"><div class="hd">${w?ICON:ICON_H}<span class="wkh">${w?'Arbeit':'Hochschule'} ${hm(x.e.s)}</span></div><div class="wkl"><div class="wc"><span class="wv">Für die Bahnverbindung braucht das Panel deine gespeicherten Haltestellen für Arbeit und Hochschule. Die sind verschlüsselt und auf diesem Gerät noch nicht entsperrt (Orte-Passwort). <button class="btn" type="button" data-unlock="1" style="height:34px;margin-left:6px">Orte entsperren</button></span></div></div></div>`}).join('');
       return;
     }
     const land=innerHeight<430&&innerWidth>innerHeight;
@@ -3199,11 +3199,20 @@ window.dpLayoutWatch=cb=>{
   const todayK=()=>{const [a,b]=dayBounds();return (evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b).map(e=>({e,k:kindOf(e.title)})).filter(x=>x.k)};
   /* only routes for today's appointments that are not over yet: Arbeit/Hochschule (fixed targets in the script)
      and any other appointment with an address (the script sends those as ev0, ev1, …) */
+  /* every appointment of today that is not over yet: with the driving time when the script delivers one,
+     otherwise with the reason why there is none (no address in the appointment / script not updated yet) */
   const upcoming=()=>{
-    const now=Date.now(),r=data&&data.routes||{},out=[];
-    for(const k of ['work','hsb']){const x=todayK().find(y=>y.k===k&&y.e.e>now);if(x&&r[k])out.push({k,s:x.e.s,late:k==='hsb'})}
-    for(const k of Object.keys(r)){const ev=r[k].ev;if(!ev)continue;const s=new Date(ev.start),e=new Date(ev.end);if(!isNaN(s)&&e>now)out.push({k,s,late:true})}
-    return out.sort((a,b)=>a.s-b.s);
+    const now=Date.now(),r=data&&data.routes||{},out=[],used={};
+    const [a,b]=dayBounds();
+    const evRoute=e=>Object.keys(r).find(k=>{const v=r[k].ev;return v&&!used[k]&&Math.abs(new Date(v.start)-e.s)<6e4&&r[k].name===e.title});
+    for(const e of (evs||[])){
+      if(e.allDay||e.s<a||e.s>=b||e.e<=now)continue;
+      const kind=kindOf(e.title);
+      let k=kind&&r[kind]&&!used[kind]?kind:evRoute(e);
+      if(k){used[k]=1;out.push({k,s:e.s,late:k!=='work',title:e.title});continue}
+      out.push({k:null,s:e.s,title:e.title,why:kind||e.location?'script':'noloc',loc:e.location});
+    }
+    return out.sort((x,y)=>x.s-y.s).slice(0,5);
   };
   function render(){
     const r=data&&data.routes||{};
@@ -3212,6 +3221,7 @@ window.dpLayoutWatch=cb=>{
     if(!data){$('drL').innerHTML=`<div class="drm">${err?esc(err):'Fahrzeiten werden geladen …'}</div>`;return}
     const list=upcoming();
     $('drL').innerHTML=list.map((u,i)=>{
+      if(!u.k)return `<div class="dr"><span class="dn">${esc(u.title)} · Termin ${hm(u.s)}</span><span class="dv">${u.why==='noloc'?'Kein Ort im Termin eingetragen – dann kann keine Fahrzeit berechnet werden.':'Fahrzeit fehlt: im Google-Skript den neuen Code bereitstellen (Info → Code kopieren, Startadresse eintragen, neue Version).'}</span></div>`;
       const k=u.k,x=r[k];
       if(x.error){const ad=/NOT_FOUND|ZERO_RESULTS|DEINE|INVALID_REQUEST/i.test(x.error);return `<div class="dr"><span class="dn">${esc(x.name)}</span><span class="dv">${ad?'Adresse nicht gefunden – im Google-Skript die Startadresse (HOME) und das Ziel eintragen, dann neue Version bereitstellen.':esc(x.error)}</span></div>`}
       const t=x.traffic||x.normal,min=Math.round(t/60),extra=x.traffic?Math.round((x.traffic-x.normal)/60):0;
@@ -3219,7 +3229,7 @@ window.dpLayoutWatch=cb=>{
       const arr=new Date(Date.now()+t*1000);
       const late=u.late&&arr>u.s;
       return `<a class="dr${i===0?' hl':''}" href="${esc(x.url||'#')}" target="_blank" rel="noopener"${x.ev&&x.ev.loc?` title="${esc(x.ev.loc)}"`:''}><span class="dn">${esc(x.name)} · Termin ${hm(u.s)}</span><span class="dt"><b class="${cls}">${min} Min</b><small${late?' class="bad"':''}>an ${hm(arr)}</small></span><span class="dv">${x.traffic?(extra>0?`<span class="${cls}">+${extra} Min Verkehr</span>`:'<span class="ok">frei</span>'):'ohne Verkehrsdaten'} · ${x.km} km${x.via?' · über '+esc(x.via):''}</span><span class="bar"><i class="${cls}" style="width:${Math.round(ratio*100)}%;background:currentColor"></i></span></a>`;
-    }).join('')||'<div class="drm">Heute keine anstehenden Termine mit Fahrt</div>';
+    }).join('')||'<div class="drm">Heute keine anstehenden Termine mehr</div>';
     if(on&&window.dpClock)requestAnimationFrame(()=>window.dpClock());
   }
   async function load(force){

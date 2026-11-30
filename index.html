@@ -1203,7 +1203,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='1.2.0';
+const APP_VERSION='1.3.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1280,6 +1280,8 @@ const NM_FROM=22,NM_TO=7;
 const nmAuto=d=>d.getHours()>=NM_FROM||d.getHours()<NM_TO;
 const nmPeriod=d=>{const x=new Date(d);if(d.getHours()<NM_TO)x.setDate(x.getDate()-1);return (nmAuto(d)?'N':'D')+x.toDateString()};
 const IS_PHONE=/Android|iPhone|iPod/i.test(navigator.userAgent)&&Math.min(screen.width,screen.height)<600;
+/* tablet: Android/iPad that is not phone-sized (iPadOS reports itself as Mac, recognisable by touch points) */
+const IS_TABLET=!IS_PHONE&&(/Android|iPad/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
 if(IS_PHONE)$('nmBtn').hidden=true;
 function applyNm(){
   const d=new Date(),o=store.get('dp_nm_ovr',null);
@@ -2468,7 +2470,7 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
   lock.hidden=!need;window.dpLocked=need;
 }
 
-/* standby: after 2 minutes without touch the panel turns (almost) black with a minimal clock */
+/* standby (tablets only): after 2 minutes without touch the panel turns (almost) black with a minimal clock */
 {
   const IDLE_MS=120e3;let idleT=null;
   const idle=$('idle');
@@ -2500,7 +2502,8 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
   /* the tap that wakes the panel must never reach a button underneath: everything belonging to that tap is swallowed */
   let guardUntil=0;
   function wake(){if(!idle.hidden){idle.hidden=true;guardUntil=Date.now()+800}arm()}
-  function arm(){clearTimeout(idleT);idleT=setTimeout(sleep,IDLE_MS)}
+  /* standby only on tablets – never on the phone or the PC */
+  function arm(){clearTimeout(idleT);if(IS_TABLET)idleT=setTimeout(sleep,IDLE_MS)}
   const eat=e=>{e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()};
   const START=['pointerdown','touchstart','mousedown','contextmenu','dblclick'],END=['pointerup','touchend','mouseup','click'];
   for(const ev of START)window.addEventListener(ev,e=>{if(!idle.hidden||Date.now()<guardUntil)eat(e)},{capture:true,passive:false});

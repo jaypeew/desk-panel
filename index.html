@@ -1343,7 +1343,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='1.7.4';
+const APP_VERSION='1.8.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2902,11 +2902,15 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
 }
 
 
-/* PIN lock: everywhere except on the PC the panel asks for the PIN when it is opened */
+/* PIN lock: asks for the PIN when the panel is opened.
+   Tablet/phone: can be remembered on the device ("Auf diesem Gerät merken").
+   PC: always asked when the page is opened; only a reload in the same tab stays unlocked (sessionStorage). */
 {
   const L_SALT='VqyCzlN_FK_xlwv73NByyA',L_HASH='DHdf-BKo3O_RwH6b5ZIvirBof0sfJmUFrHQsf7S_GG0';
   const lock=$('lock');let code='',tries=0,until=0,checking=false;
   const remembered=()=>store.get('dp_unlock','')===L_HASH;
+  const sessOk=()=>{try{return sessionStorage.getItem('dp_unlock_s')===L_HASH}catch(e){return false}};
+  if(IS_PC){const r=$('lkRem').closest('label');if(r)r.hidden=true}
   const dots=()=>{[...$('lkDots').children].forEach((d,i)=>d.classList.toggle('on',i<code.length))};
   async function ok(pin){
     const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
@@ -2917,7 +2921,7 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
     checking=true;$('lkErr').textContent='';
     let good=false;try{good=await ok(code)}catch(e){}
     checking=false;
-    if(good){if($('lkRem').checked)store.set('dp_unlock',L_HASH);lock.hidden=true;window.dpLocked=false;tries=0;return}
+    if(good){if(IS_PC){try{sessionStorage.setItem('dp_unlock_s',L_HASH)}catch(e){}}else if($('lkRem').checked)store.set('dp_unlock',L_HASH);lock.hidden=true;window.dpLocked=false;tries=0;return}
     tries++;code='';dots();$('lkDots').classList.remove('bad');void $('lkDots').offsetWidth;$('lkDots').classList.add('bad');
     if(tries>=5){until=Date.now()+30e3;tries=0;$('lkErr').textContent='Zu viele Versuche – 30 Sekunden warten';setTimeout(()=>{$('lkErr').textContent=''},30e3)}
     else $('lkErr').textContent='Falsche PIN';
@@ -2930,7 +2934,7 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
     dots();if(code.length===4)check();
   });
   addEventListener('keydown',e=>{if(lock.hidden||checking)return;if(/^\d$/.test(e.key)&&code.length<4&&Date.now()>=until){code+=e.key;dots();if(code.length===4)check()}else if(e.key==='Backspace'){code=code.slice(0,-1);dots()}});
-  const need=!IS_PC&&!remembered();
+  const need=IS_PC?!sessOk():!remembered();
   lock.hidden=!need;window.dpLocked=need;
 }
 

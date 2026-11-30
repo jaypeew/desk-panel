@@ -1796,11 +1796,45 @@ loadCal();setInterval(loadCal,5*60e3);
 const TT='https://api.transitous.org';
 const TO_HBF=/hauptbahnhof|hbf/i;
 const BOARD=[
-  {key:'klinikum',label:'Klinikum Bremen-Mitte',q:'Klinikum Bremen-Mitte',re:/klinikum/i,lines:['25','25X']},
-  {key:'holler',label:'Hollerallee',q:'Hollerallee Bremen',re:/hollerallee/i,lines:['4','1']}
+  {key:'klinikum',label:'Klinikum Bremen-Mitte',q:'Klinikum Bremen-Mitte',re:/klinikum/i,lines:['25','25X'],vbn:'1:000009014005'},
+  {key:'holler',label:'Hollerallee',q:'Hollerallee Bremen',re:/hollerallee/i,lines:['4','1'],vbn:'1:000009013964'}
 ];
+/* VBN OpenTripPlanner (Echtzeit) über den lokalen Server (server.js), der den API-Key aus .env anhängt.
+   Läuft das Panel ohne diesen Server (z. B. als einfache Datei), wird automatisch Transitous genutzt. */
+let vbnOk=null;
+async function vbnAvail(){
+  if(vbnOk!==null)return vbnOk;
+  try{const r=await fetch('/vbn-status',{cache:'no-store'});const j=r.ok?await r.json():{};vbnOk=!!j.key}catch(e){vbnOk=false}
+  return vbnOk;
+}
+async function vbnGql(query){
+  const r=await fetch('/vbn/routers/default/index/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query})});
+  if(!r.ok)throw new Error('VBN: Code '+r.status);
+  const j=await r.json();
+  if(j.errors&&!j.data)throw new Error('VBN: '+(j.errors[0]&&j.errors[0].message||'Fehler'));
+  return j.data;
+}
+async function vbnBoard(){
+  const f='name stoptimesWithoutPatterns(numberOfDepartures:40,timeRange:7200){serviceDay scheduledDeparture realtimeDeparture realtime realtimeState headsign stopPosition trip{route{shortName color textColor} stoptimes{stopPosition scheduledArrival realtimeArrival stop{name}}}}';
+  const d=await vbnGql('{'+BOARD.map((b,i)=>`s${i}:stop(id:"${b.vbn}"){${f}}`).join(' ')+'}');
+  const next={};
+  BOARD.forEach((b,i)=>{
+    const st=d['s'+i];if(!st)return;
+    for(const s of st.stoptimesWithoutPatterns||[]){
+      const ln=normLine(s.trip&&s.trip.route&&s.trip.route.shortName);
+      if(!b.lines.includes(ln))continue;
+      const after=((s.trip&&s.trip.stoptimes)||[]).filter(x=>x.stopPosition>s.stopPosition);
+      const hb=after.find(x=>TO_HBF.test((x.stop&&x.stop.name)||''));
+      if(!hb&&!TO_HBF.test(s.headsign||''))continue;
+      const day=s.serviceDay*1000;
+      const r=s.trip.route;
+      (next[ln]=next[ln]||[]).push({when:day+s.realtimeDeparture*1000,arr:hb?day+(hb.realtimeArrival||hb.scheduledArrival)*1000:NaN,stop:st.name.replace(/^Bremen\s+/,''),c:r.color||'',tc:r.textColor||'',delay:s.realtime?s.realtimeDeparture-s.scheduledDeparture:0,rt:!!s.realtime,cancelled:s.realtimeState==='CANCELED'});
+    }
+  });
+  return next;
+}
 const LINE_ORDER=['25','25X','4','1'];
-let busStops=store.get('dp_tt_stops2',{}),busViaScript=store.get('dp_tt_via',false),busByLine={},busErr='';
+let busStops=store.get('dp_tt_stops2',{}),busViaScript=store.get('dp_tt_via',false),busByLine={},busErr='',busSrc='';
 async function ttGet(path){
   if(!busViaScript){
     try{const r=await fetch(TT+path,{headers:{Accept:'application/json'}});if(r.ok)return r.json();if(r.status<500&&r.status!==403)throw new Error('Transitous: Code '+r.status)}
@@ -1872,6 +1906,16 @@ function renderBus(){
 }
 async function loadBus(){
   if(document.hidden)return;
+  if(await vbnAvail()){
+    try{
+      const next=await vbnBoard();
+      for(const k in next)next[k].sort((a,b)=>a.when-b.when);
+      busByLine=next;busErr='';busSrc='vbn';
+      renderBus();if(window.dpWorkLoad)window.dpWorkLoad();
+      return;
+    }catch(e){console.warn('VBN-Fahrplan fehlgeschlagen, nutze Transitous',e)}
+  }
+  busSrc='tt';
   const next={};let err='';
   for(const b of BOARD){
     try{
@@ -1907,7 +1951,7 @@ function walkOpen(k,def){walkKey=k;$('walkN').textContent=WALK_N[k]||'Wie viele 
 $('bus').addEventListener('click',e=>{
   const st=e.target.closest('.st');
   if(st){walkOpen(st.dataset.k);return}
-  window.open('https://transitous.org/sources/','_blank','noopener');
+  window.open(busSrc==='vbn'?'https://www.vbn.de/service/entwicklerinfos/opendata-und-openservice':'https://transitous.org/sources/','_blank','noopener');
 });
 $('walkForm').addEventListener('submit',e=>{e.preventDefault();const v=Math.max(0,Math.min(30,Math.round(+$('walkIn').value||0)));walk[walkKey]=v;store.set('dp_walk',walk);$('walkPop').hidden=true;renderBus();if(window.dpWork)window.dpWork();toast((walkKey==='hbf'?'Umstiegszeit':'Fußweg')+' gespeichert: '+v+' Min')});
 $('walkClose').addEventListener('click',()=>{$('walkPop').hidden=true});

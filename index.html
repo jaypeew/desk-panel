@@ -692,6 +692,39 @@ body.sphide .mus{display:none!important}
 /* Spotify hidden: the calendar takes Spotify's place on the right, at the same size; the Spotify symbol switches back */
 .sfc{display:none;flex-direction:column;gap:8px;min-height:0;overflow:hidden;flex:1 1 0}
 #sfCalL{overflow:hidden!important}
+/* week window: 7 day columns (today + 6), like a calendar week view; never scrolls – "N weitere" per day */
+.wkov{position:fixed;inset:0;z-index:18;background:#101318;display:flex;flex-direction:column;gap:12px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.wkov[hidden]{display:none}
+.wkoh{display:flex;align-items:center;gap:12px;flex:none}
+.wkoh h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.wkoh small{color:var(--dim);font-size:14px}
+.wkoh .ico{margin-left:auto}
+.wkg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid rgba(255,255,255,.08);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.02)}
+.wkc7{display:flex;flex-direction:column;min-width:0;min-height:0;border-left:1px solid rgba(255,255,255,.08);padding:8px 6px}
+.wkc7:first-child{border-left:0}
+.wvdh{display:flex;flex-direction:column;align-items:center;gap:2px;padding-bottom:8px;flex:none}
+.wvdh .wd{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+.wvdh .dn{font-size:17px;font-weight:600;width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+.wkc7.today .wvdh .wd{color:#8ab4f8}.wkc7.today .wvdh .dn{background:#8ab4f8;color:#0d1016}
+.wvb{display:flex;flex-direction:column;gap:3px;min-height:0;flex:1;overflow:hidden}
+.wvad{font-size:12px;font-weight:600;padding:3px 7px;border-radius:6px;color:#fff;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;flex:none}
+.wvad.bd{background:#f2a6c8!important;color:#2a0d1a}
+.wve{display:flex;flex-direction:column;padding:2px 4px;border-radius:6px;min-width:0;flex:none}
+.wve .r1{display:flex;align-items:flex-start;gap:6px;font-size:13px;overflow:hidden;line-height:1.3}
+.wve .r1 i{width:8px;height:8px;border-radius:50%;flex:none;margin-top:5px}
+.wve .r1 b{font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+.wve .r1 span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.wve .wl{font-size:11px;color:var(--dim);padding-left:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wve.past{opacity:.45}.wve.now{background:rgba(138,180,248,.14)}
+.wvmore{font-size:12px;font-weight:600;color:#cfd5de;padding:2px 4px;flex:none}
+.wvempty{font-size:12px;color:var(--dim);text-align:center;padding-top:6px}
+@media(max-width:700px){
+ .wkg{grid-template-columns:1fr;overflow:hidden}
+ .wkc7{border-left:0;border-top:1px solid rgba(255,255,255,.08);flex-direction:row;gap:10px;padding:6px 8px;min-height:0}
+ .wkc7:first-child{border-top:0}
+ .wvdh{flex-direction:row;width:64px;align-items:flex-start;padding:0}
+ .wvdh .dn{width:24px;height:24px;font-size:14px}
+}
 .sfrng{margin-left:auto;height:26px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e6e9ee;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .sfrng[aria-pressed=true]{background:#e6e9ee;color:#0d1016;border-color:#e6e9ee}
 .bdy{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:none}
@@ -1315,6 +1348,7 @@ function dhl_(num, wait) {
   <div class="pknl" id="pkNewL"></div>
   <button class="btn go" id="pkNewOk" type="button">OK</button>
 </div>
+<div class="wkov" id="wkOv" hidden role="dialog" aria-label="Wochenansicht"><div class="wkoh"><h2>Woche</h2><small id="wkOvR"></small><button class="ico" id="wkOvX" type="button" aria-label="Zurück">×</button></div><div class="wkg" id="wkG"></div></div>
 <div class="pop" id="plPop" hidden>
   <div class="card wpop" role="dialog" aria-label="Orte entsperren">
     <h2>Orte entsperren <button class="ico" id="plClose" type="button" aria-label="Schließen">×</button></h2>
@@ -1381,7 +1415,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='2.2.0';
+const APP_VERSION='2.3.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2627,6 +2661,47 @@ window.DP_HOME_LL=DP_HOME;
   setTimeout(()=>window.dpWork(),1500);
 }
 
+/* week window: today + 6 days as columns; birthdays and all-day entries on top, then timed appointments with location */
+{
+  const ov=$('wkOv');let closeT=0;
+  const WD=new Intl.DateTimeFormat('de-DE',{weekday:'short'}),DM=new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short'});
+  const isBd=e=>/geburtstag|birthday|bday/i.test(e.calendar||'')||/geburtstag|birthday/i.test(e.title);
+  function render(){
+    const now=new Date(),d0=new Date(now);d0.setHours(0,0,0,0);
+    const days=[...Array(7)].map((_,i)=>{const a=new Date(d0);a.setDate(a.getDate()+i);const b=new Date(a);b.setDate(b.getDate()+1);return [a,b]});
+    $('wkOvR').textContent=DM.format(days[0][0])+' – '+DM.format(days[6][0]);
+    if(!calUrl){$('wkG').innerHTML='<div class="wvempty" style="grid-column:1/-1;padding:30px">Kalender noch nicht verbunden (Info → Google-Skript).</div>';return}
+    $('wkG').innerHTML=days.map(([a,b],i)=>{
+      const list=(evs||[]).filter(e=>e.s<b&&e.e>a);
+      const allDay=list.filter(e=>e.allDay||(e.s<=a&&e.e>=b)).sort((x,y)=>isBd(y)-isBd(x));
+      const timed=list.filter(e=>!allDay.includes(e)).sort((x,y)=>x.s-y.s);
+      const ad=allDay.map(e=>`<div class="wvad${isBd(e)?' bd':''}" style="background:${okColor(e.color)}" title="${esc(e.title)}">${isBd(e)?'🎂 ':''}${esc(e.title)}</div>`).join('');
+      const tm=timed.map(e=>{
+        const past=e.e<=now,cur=e.s<=now&&e.e>now;
+        return `<div class="wve${past?' past':''}${cur?' now':''}" title="${esc(hm(e.s)+'–'+hm(e.e)+' '+e.title+(e.location?' · '+e.location:''))}"><div class="r1"><i style="background:${okColor(e.color)}"></i><b>${hm(e.s<a?a:e.s)}</b><span>${esc(e.title)}</span></div>${e.location?`<div class="wl">${esc(e.location)}</div>`:''}</div>`;
+      }).join('');
+      return `<div class="wkc7${i===0?' today':''}"><div class="wvdh"><span class="wd">${WD.format(a).replace('.','')}</span><span class="dn">${a.getDate()}</span></div><div class="wvb">${ad+tm||'<div class="wvempty">frei</div>'}</div></div>`;
+    }).join('');
+    /* no scrolling: per day hide the last entries and show "N weitere" */
+    requestAnimationFrame(()=>{
+      for(const box of $('wkG').querySelectorAll('.wvb')){
+        if(box.scrollHeight<=box.clientHeight+1)continue;
+        const items=[...box.children];let cut=0;
+        const more=document.createElement('div');more.className='wvmore';box.appendChild(more);
+        while(box.scrollHeight>box.clientHeight+1&&items.length>1){items.pop().remove();cut++;more.textContent=cut+' weitere'}
+      }
+    });
+  }
+  const open=()=>{ov.hidden=false;render();clearTimeout(closeT);closeT=setTimeout(close,120e3)};
+  const close=()=>{ov.hidden=true;clearTimeout(closeT)};
+  window.dpWeekOpen=open;
+  $('wkOvX').addEventListener('click',close);
+  ov.addEventListener('click',e=>{if(e.target===ov)close()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+  addEventListener('resize',()=>{if(!ov.hidden)render()});
+  setInterval(()=>{if(!ov.hidden)render()},60e3);
+}
+
 /* Werder Bremen: card only on match days (OpenLigaDB, free, no key) */
 const OLDB='https://api.openligadb.de';
 let wbMatch=null,wbT=null;
@@ -3383,8 +3458,8 @@ window.dpLayoutWatch=cb=>{
     if(!calUrl){el.innerHTML='<li><span class="empty">Kalender noch nicht verbunden (Info → Google-Skript).</span></li>';return}
     const now=new Date(),[a]=dayBounds(),t1=new Date(a);t1.setDate(t1.getDate()+1);const t2=new Date(t1);t2.setDate(t2.getDate()+1);
     const lbl=d=>d<t1?'Heute':d<t2?'Morgen':fmtL.format(d);
-    const week=store.get('dp_calrange','24h')==='week';
-    $('sfRng').textContent=week?'24 Std':'Woche';$('sfRng').setAttribute('aria-pressed',String(week));$('sfRng').title=week?'Nur die nächsten 24 Stunden':'Ganze Woche anzeigen';
+    const week=false;
+    $('sfRng').textContent='Woche';$('sfRng').title='Wochenansicht öffnen';
     $('sfCalT').textContent='Kalender · '+(week?'7 Tage':'24 Std');
     /* birthdays: small strip (next 7 days), not in the list */
     const isBd=e=>/geburtstag|birthday|bday/i.test(e.calendar||'')||/geburtstag|birthday/i.test(e.title);
@@ -3412,7 +3487,7 @@ window.dpLayoutWatch=cb=>{
       if(cut){const m=document.createElement('li');m.className='more';m.textContent='+ '+cut+(cut===1?' weiterer Termin':' weitere Termine');el.appendChild(m);while(el.scrollHeight>el.clientHeight+1&&items.length>1){const it=items.pop();if(!it.classList.contains('sfd')){++cut;m.textContent='+ '+cut+(cut===1?' weiterer Termin':' weitere Termine')};it.remove()}}
     });
   }
-  $('sfRng').addEventListener('click',()=>{store.set('dp_calrange',store.get('dp_calrange','24h')==='week'?'24h':'week');sfCal()});
+  $('sfRng').addEventListener('click',()=>{if(window.dpWeekOpen)window.dpWeekOpen()});
   window.dpSideFill=()=>{if(document.body.classList.contains('sphide'))sfCal()};
   window.dpSpVis();
   window.dpSideFill();

@@ -932,6 +932,7 @@ var DRIVE_TO = {
 };
 
 function route_(addr) {
+  if (/DEINE /.test(HOME + ' ' + addr)) throw new Error('DEINE Adresse fehlt im Skript');
   var res = Maps.newDirectionFinder()
     .setOrigin(HOME).setDestination(addr)
     .setMode(Maps.DirectionFinder.Mode.DRIVING)
@@ -1342,7 +1343,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='1.7.3';
+const APP_VERSION='1.7.4';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2238,7 +2239,7 @@ async function loadCal(){
 window.dpMinute=d=>{
   if(d.toDateString()!==calDay){calDay=d.toDateString();loadCal()}else renderCal();
 };
-$('calCopy').addEventListener('click',async()=>{try{let code=$('gasCode').textContent.trim();if(PLACES){if(PLACES.work&&PLACES.work.addr)code=code.replace("'DEINE ARBEITSADRESSE'",JSON.stringify(PLACES.work.addr).replace(/^"|"$/g,"'"));if(PLACES.hsb&&PLACES.hsb.addr)code=code.replace("'DEINE HOCHSCHULADRESSE'",JSON.stringify(PLACES.hsb.addr).replace(/^"|"$/g,"'"))}await navigator.clipboard.writeText(code);toast('Code kopiert')}catch(e){toast('Kopieren ging nicht')}});
+$('calCopy').addEventListener('click',async()=>{try{let code=$('gasCode').textContent.trim();if(PLACES){if(PLACES.work&&PLACES.work.addr)code=code.replace("'DEINE ARBEITSADRESSE'",JSON.stringify(PLACES.work.addr).replace(/^"|"$/g,"'"));if(PLACES.hsb&&PLACES.hsb.addr)code=code.replace("'DEINE HOCHSCHULADRESSE'",JSON.stringify(PLACES.hsb.addr).replace(/^"|"$/g,"'"))}await navigator.clipboard.writeText(code);toast(PLACES?'Code kopiert – Startadresse (HOME) im Skript noch eintragen':'Code kopiert – Orte sind gesperrt: Startadresse und Ziele im Skript selbst eintragen')}catch(e){toast('Kopieren ging nicht')}});
 $('calForm').addEventListener('submit',e=>{
   e.preventDefault();const v=$('calUrl').value.replace(/[\s\u200B-\u200D\uFEFF]/g,'');
   if(!/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec(\?k=[\w-]+)?$/.test(v)){$('calErr').textContent='Der Link muss mit https://script.google.com/macros/s/ beginnen und auf /exec enden (optional mit ?k=Geheimwort). Nimm den Link der Web-App, nicht den des Editors.';return}
@@ -2470,9 +2471,18 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
   let pl=[],plErr='',plAt=0,plBusy=false;
   const kindOf=t=>/hochschule|\bhsb\b/i.test(t)?'hsb':(/\barbeit/i.test(t)&&!/home.?office|mobil|urlaub|frei\b/i.test(t))?'work':'';
   const todayK=()=>{const [a,b]=dayBounds();return (evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b).map(e=>({e,k:kindOf(e.title)})).filter(x=>x.k)};
+  const noPlace=x=>x.k==='work'?!(W.line&&isFinite(W.lat)):!H.q;
+  const inWin=(x,now)=>{const st=x.e.s.getTime(),end=x.k==='work'?st+FLEX:st;return now<end&&st-now<=LEAD};
   const destEvs=()=>{
     const now=Date.now(),out=[],seen={};
-    for(const x of todayK()){if(x.k==='work'?!(W.line&&isFinite(W.lat)):!H.q)continue;const st=x.e.s.getTime(),end=x.k==='work'?st+FLEX:st;if(!seen[x.k]&&now<end&&st-now<=LEAD){out.push(x);seen[x.k]=1}}
+    for(const x of todayK()){if(noPlace(x))continue;if(!seen[x.k]&&inWin(x,now)){out.push(x);seen[x.k]=1}}
+    return out;
+  };
+  /* due appointments that cannot be planned because the places are locked on this device */
+  const lockedEvs=()=>{
+    const now=Date.now(),out=[],seen={};
+    if(!PLACES_ENC)return out;
+    for(const x of todayK()){if(!noPlace(x)||seen[x.k]||!inWin(x,now))continue;out.push(x);seen[x.k]=1}
     return out;
   };
   /* coming from work? then the Hochschule route starts at the office */
@@ -2618,9 +2628,15 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
   function renderWork(){
     const des=destEvs(),box=$('wkw');
     renderSettings();
-    const on=des.length>0;
+    const lk=des.length?[]:lockedEvs();
+    const on=des.length>0||lk.length>0;
     if(box.hidden===on){box.hidden=!on;if(window.updExtraW)window.updExtraW()}
     if(!on){box.innerHTML='';window.dpWorkNext=null;return}
+    if(!des.length){
+      window.dpWorkNext=null;
+      box.innerHTML=lk.map(x=>{const w=x.k==='work';return `<div class="card wkc blk swk${w?'':' hsbc'}"><div class="hd">${w?ICON:ICON_H}<span class="wkh">${w?'Arbeit':'Hochschule'} ${hm(x.e.s)}</span></div><div class="wkl"><div class="wc"><span class="wv">Für die Bahnverbindung braucht das Panel deine Orte. Sie sind auf diesem Gerät noch gesperrt. <button class="btn" type="button" data-unlock="1" style="height:34px;margin-left:6px">Orte entsperren</button></span></div></div></div>`}).join('');
+      return;
+    }
     const land=innerHeight<430&&innerWidth>innerHeight;
     const crowd=(window.pkShown?window.pkShown():!$('pkw').hidden)||!$('wb').hidden||des.length>1;
     const maxR=land?(crowd?1:2):3;
@@ -2630,6 +2646,7 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
     nx.sort((a,b)=>a.leave-b.leave);
     window.dpWorkNext=nx[0]||null;
   }
+  $('wkw').addEventListener('click',e=>{if(e.target.closest('[data-unlock]')){const o=document.getElementById('plOpen');if(o)o.click()}});
   $('wkRoute').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)walkOpen(b.dataset.k,b.dataset.k==='hbf'?xfer():b.dataset.k==='hsb'?hsbWalk():endWalk())});
   const load=f=>{const des=destEvs();if(!des.length)return renderWork();for(const de of des){if(de.k==='work')loadL5(f);else loadPlan(f,fromWork(de)?'office':'home')}};
   window.dpWork=()=>{renderWork();load(false)};
@@ -3192,7 +3209,7 @@ window.dpLayoutWatch=cb=>{
     const list=upcoming();
     $('drL').innerHTML=list.map((u,i)=>{
       const k=u.k,x=r[k];
-      if(x.error)return `<div class="dr"><span class="dn">${esc(x.name)}</span><span class="dv">${esc(x.error)}</span></div>`;
+      if(x.error){const ad=/NOT_FOUND|ZERO_RESULTS|DEINE|INVALID_REQUEST/i.test(x.error);return `<div class="dr"><span class="dn">${esc(x.name)}</span><span class="dv">${ad?'Adresse nicht gefunden – im Google-Skript die Startadresse (HOME) und das Ziel eintragen, dann neue Version bereitstellen.':esc(x.error)}</span></div>`}
       const t=x.traffic||x.normal,min=Math.round(t/60),extra=x.traffic?Math.round((x.traffic-x.normal)/60):0;
       const cls=extra>=8?'bad':extra>=3?'mid':'ok',ratio=Math.min(1,x.normal/Math.max(t,1));
       const arr=new Date(Date.now()+t*1000);

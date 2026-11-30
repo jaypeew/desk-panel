@@ -691,6 +691,8 @@ body.tablet.rt2 .art{display:none!important}body.tablet.rt2 .mus .c{width:44px!i
 body.sphide .mus{display:none!important}
 /* Spotify hidden: the calendar takes Spotify's place on the right, at the same size; the Spotify symbol switches back */
 .sfc{display:none;flex-direction:column;gap:8px;min-height:0;overflow:hidden;flex:1 1 0}
+#sfCalL{overflow:hidden!important}
+#sfCalL li.more{display:block;border-bottom:0;padding:6px 0 0;font-size:13px;color:var(--dim)}
 body.music.sphide .sfc{display:flex}
 .sfh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:rgba(255,255,255,.6);flex:none}
 .sfh svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
@@ -714,7 +716,11 @@ body.music.sphide #busTg2,body.music.sphide #mcTg{display:none!important}
 @keyframes bxpulse{0%{box-shadow:0 0 0 0 rgba(46,204,113,.55)}70%{box-shadow:0 0 0 7px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
 #busTg2{width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#f29b9b;display:grid;place-items:center;cursor:pointer;padding:0}
 #busTg2 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
-.bxl{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px 16px;min-height:0;flex:1;overflow-y:auto;align-content:space-evenly}
+.bxl{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px 16px;min-height:0;flex:1;overflow:hidden;align-content:space-evenly}
+/* fit levels (set by JS when the board does not fit): smaller rows → no "dann" line → no stop headers */
+.busx.t1 .bxr{height:46px;padding:4px 8px}.busx.t1 .bxn .m{font-size:22px}.busx.t1 .bxl{gap:6px 14px}.busx.t1 .bxs{gap:4px}
+.busx.t2 .bxr{height:38px}.busx.t2 .bxn .dn{display:none}.busx.t2 .bxn .m{font-size:20px;grid-row:auto}.busx.t2 .bxr .ln{line-height:24px;font-size:14px}
+.busx.t3 .bxs h4{display:none}.busx.t3 .bxh{display:none}
 .bxs{display:flex;flex-direction:column;gap:6px;min-width:0}
 .bxs h4{height:18px;line-height:18px;white-space:nowrap;overflow:hidden}
 .bxs h4{margin:0;font-size:13px;font-weight:600;color:rgba(255,255,255,.8);cursor:pointer;display:flex;gap:8px;align-items:baseline;letter-spacing:.01em}
@@ -1368,7 +1374,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='2.1.1';
+const APP_VERSION='2.1.2';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2409,6 +2415,7 @@ function renderBusX(){
     const m=Math.round(d.delay/60);
     return m>=1?`<span class="rt"></span><span class="dly">+${m}</span>`:m<=-1?`<span class="rt"></span><span class="ok">${m}</span>`:'<span class="rt"></span><span class="ok">pünktlich</span>';
   };
+  window.requestAnimationFrame(fitBusX);
   $('busXL').innerHTML=BOARD.map(b=>{
     const w=+walk[b.key]||0;
     const rows=b.lines.map(ln=>{
@@ -2433,6 +2440,13 @@ function renderBusX(){
     return `<div class="bxs"><h4 data-k="${b.key}" title="Fußweg einstellen">${esc(b.label)}<small>${w?w+' Min Fußweg':'Fußweg einstellen'}</small></h4>${rows}</div>`;
   }).join('');
 }
+/* shrink the board step by step until it fits its box – never a scrollbar */
+function fitBusX(){
+  const x=$('busX'),l=$('busXL');if(!x||!l.clientHeight)return;
+  x.classList.remove('t1','t2','t3');
+  for(const c of ['t1','t2','t3']){if(l.scrollHeight<=l.clientHeight+1)break;x.classList.add(c)}
+}
+addEventListener('resize',()=>requestAnimationFrame(fitBusX));
 async function loadBus(){
   if(document.hidden)return;
   if(await vbnAvail()){
@@ -3373,6 +3387,11 @@ window.dpLayoutWatch=cb=>{
       h+=`<li class="${cur?'now':''}">${tm}<span class="ti"><span class="dot" style="background:${okColor(e.color)}"></span>${esc(e.title)}${e.location?`<span class="lo">${esc(e.location)}</span>`:''}</span></li>`;
     }
     el.innerHTML=h;
+    requestAnimationFrame(()=>{
+      const items=[...el.children];let cut=0;
+      while(el.scrollHeight>el.clientHeight+1&&items.length>1){const it=items.pop();if(!it.classList.contains('sfd'))cut++;it.remove();const lastLi=items[items.length-1];if(lastLi&&lastLi.classList.contains('sfd')){items.pop();lastLi.remove()}}
+      if(cut){const m=document.createElement('li');m.className='more';m.textContent='+ '+cut+' weitere Termine';el.appendChild(m);while(el.scrollHeight>el.clientHeight+1&&items.length>1){const it=items.pop();if(!it.classList.contains('sfd'))m.textContent='+ '+(++cut)+' weitere Termine';it.remove()}}
+    });
   }
   window.dpSideFill=()=>{if(document.body.classList.contains('sphide'))sfCal()};
   window.dpSpVis();

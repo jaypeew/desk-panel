@@ -698,23 +698,47 @@ body.music.sphide .sfc{display:flex}
 .sfc .ag li.sfd:first-child{padding-top:0}
 .sfc .ag .tm{font-size:17px}.sfc .ag .ti{font-size:15px}
 .sfc .empty{color:var(--dim);font-size:14px}
-/* calendar on the right → the bus card on the left shows the detailed board; no calendar/bus switch there */
-.busx{display:none;flex-direction:column;gap:6px;min-height:0}
-body.music.sphide #sbus .busx{display:flex}
-body.music.sphide #sbus>.hd,body.music.sphide #sbus .busw,body.music.sphide #busT,body.music.sphide #busTg,body.music.sphide #mcTg{display:none!important}
-body.music.sphide #sbus{display:flex!important;flex-direction:column;padding:10px 14px}
-.sfh small{margin-left:auto;font-weight:500;color:var(--dim);font-size:12px}
-.bxl{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0}
-.bxs h4{margin:0 0 3px;font-size:14px;font-weight:600;color:rgba(255,255,255,.8);cursor:pointer;display:flex;gap:8px;align-items:baseline}
+/* departure board (the only bus view): next reachable departure large, the following ones small, live status per departure */
+#sbus>.hd,#sbus .busw,#busT{display:none!important}
+#sbus{display:flex!important;flex-direction:column;padding:12px 16px!important;min-height:0}
+#sbus[hidden]{display:none!important}
+body.music.sphide #sbus{display:flex!important}
+body.music.sphide #busTg2,body.music.sphide #mcTg{display:none!important}
+.busx{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
+.bxh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:rgba(255,255,255,.65);flex:none}
+.bxh>svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
+.bxlive{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#7fd1a2;white-space:nowrap}
+.bxlive i{width:8px;height:8px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 0 rgba(46,204,113,.6);animation:bxpulse 2s infinite}
+.bxlive.plan{color:var(--dim)}.bxlive.plan i{background:#8e9195;animation:none}
+.bxlive small{font-weight:500;color:var(--dim)}
+@keyframes bxpulse{0%{box-shadow:0 0 0 0 rgba(46,204,113,.55)}70%{box-shadow:0 0 0 7px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+#busTg2{width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#f29b9b;display:grid;place-items:center;cursor:pointer;padding:0}
+#busTg2 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.bxl{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px 16px;min-height:0;flex:1;overflow-y:auto;align-content:space-evenly}
+.bxs{display:flex;flex-direction:column;gap:6px;min-width:0}
+.bxs h4{margin:0;font-size:13px;font-weight:600;color:rgba(255,255,255,.8);cursor:pointer;display:flex;gap:8px;align-items:baseline;letter-spacing:.01em}
 .bxs h4 small{font-weight:400;color:var(--dim);font-size:12px}
-.bxr{display:grid;grid-template-columns:50px minmax(0,1fr);gap:12px;align-items:center;padding:2px 0}
-.bxr .ln{border-radius:8px;text-align:center;line-height:27px;font-weight:700;font-size:15px}
-.bxt{display:flex;flex-wrap:wrap;gap:6px 18px;font-variant-numeric:tabular-nums;align-items:baseline}
-.bxt span{font-size:16px;white-space:nowrap}.bxt>span:first-child{font-size:20px;font-weight:600}
-.bxt .miss{opacity:.4}.bxt .go{color:#ffd54a}.bxt .late{color:#ff8a6b;font-size:.8em;font-weight:600;margin-left:3px}
-.bxt .x{color:#ff8a6b;text-decoration:line-through}
-.bxt .lg{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#0d1016;background:#ffd54a;border-radius:6px;padding:1px 5px;margin-left:5px;vertical-align:3px}
-.bxt .none{color:var(--dim);font-size:15px}
+.bxr{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.035)}
+.bxr .ln{border-radius:8px;text-align:center;line-height:28px;font-weight:700;font-size:15px}
+.bxn{display:grid;grid-template-columns:auto auto;column-gap:10px;align-items:center;line-height:1.15;font-variant-numeric:tabular-nums}
+.bxn .m{grid-row:span 2;font-size:clamp(22px,3.6vh,30px);font-weight:700;letter-spacing:-.01em;min-width:2.6em}
+.bxn .bxe{grid-row:span 2}
+.bxn .m small{font-size:.55em;font-weight:600;margin-left:3px;opacity:.8}
+.bxn .s{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bxn .s .rt{vertical-align:1px;margin:0 3px 0 4px}
+.bxn.go .m,.bxn.go .lv{color:#ffd54a}.bxn.soon .m{color:#ffe9a8}
+.bxn .lv{font-weight:600;color:#cfd5de}
+.bxn .dn{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.bxn{min-width:0}
+.bxn.go .lv{text-transform:uppercase;letter-spacing:.05em}
+.bxf{display:flex;flex-wrap:nowrap;overflow:hidden;gap:14px;justify-content:flex-end;font-variant-numeric:tabular-nums}
+.bxd{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;min-width:52px}
+.bxd b{font-size:16px;font-weight:600}.bxd small{font-size:11px;color:var(--dim);display:flex;gap:4px;align-items:center}
+.busx .rt{width:7px;height:7px;border-radius:50%;background:#2ecc71;display:inline-block;flex:none}
+.busx .pl{font-size:10px;color:#8e9195;border:1px solid rgba(255,255,255,.18);border-radius:4px;padding:0 3px;line-height:13px}
+.busx .dly{color:#ff9f6b;font-weight:700}.busx .ok{color:#7fd1a2}
+.busx .cx{color:#ff6b6b;font-weight:700}.busx .cxs{text-decoration:line-through;opacity:.6}
+.bxe{color:var(--dim);font-size:14px}
 .sib.pkb{position:relative;color:#ffd95a;border-color:rgba(255,204,0,.35);background:rgba(255,204,0,.1)}
 .sib.pkb[aria-pressed=true]{background:#ffcc00;color:#2a2000;border-color:#ffcc00}
 .sib.pkb.hot{animation:pkpulse 2.4s ease-in-out infinite}
@@ -808,7 +832,7 @@ body.tablet.extra .art{display:block}
     </div>
     <div class="nx" id="nx"></div>
     <div class="blk scal" id="scal"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Heute</span></div><div class="mag" id="mag" role="button" tabindex="0" aria-label="Termine öffnen"></div></div>
-    <div class="blk sbus" id="sbus"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Zum Hauptbahnhof</span><button class="tgl" id="busTg" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><button class="bust" id="busT" type="button" aria-expanded="false" aria-controls="busW"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span class="bustl">Zum Hbf</span><span class="busn" id="busN"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><div class="busw" id="busW"><div class="bus" id="bus" role="status"></div></div><div class="busx" id="busX"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Abfahrten zum Hbf</span><small id="busSrc"></small></div><div class="bxl" id="busXL"></div></div></div>
+    <div class="blk sbus" id="sbus"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Zum Hauptbahnhof</span><button class="tgl" id="busTg" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><button class="bust" id="busT" type="button" aria-expanded="false" aria-controls="busW"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span class="bustl">Zum Hbf</span><span class="busn" id="busN"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><div class="busw" id="busW"><div class="bus" id="bus" role="status"></div></div><div class="busx" id="busX"><div class="bxh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Abfahrten zum Hauptbahnhof</span><span class="bxlive" id="busSrc"></span><button id="busTg2" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><div class="bxl" id="busXL"></div></div></div>
     <div class="blk smc" id="mcal" hidden><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span id="mcM"></span><button class="tgl" id="mcTg" type="button" title="Fahrplan anzeigen" aria-label="Fahrplan anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg></button></div><div class="mcw"><div class="mcg" id="mcG"></div><div class="mcl" id="mcL"></div></div></div>
     <div class="np" id="np">
       <div class="disc" aria-hidden="true"></div>
@@ -1343,7 +1367,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='2.0.0';
+const APP_VERSION='2.1.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2293,7 +2317,7 @@ async function vbnBoard(){
   return next;
 }
 const LINE_ORDER=['25','25X','4','1'];
-let busStops=store.get('dp_tt_stops2',{}),busViaScript=store.get('dp_tt_via',false),busByLine={},busErr='',busSrc='';
+let busStops=store.get('dp_tt_stops2',{}),busViaScript=store.get('dp_tt_via',false),busByLine={},busErr='',busSrc='',busAt=0;
 async function ttGet(path){
   if(!busViaScript){
     try{const r=await fetch(TT+path,{headers:{Accept:'application/json'}});if(r.ok)return r.json();if(r.status<500&&r.status!==403)throw new Error('Transitous: Code '+r.status)}
@@ -2366,30 +2390,46 @@ function renderBus(){
   renderBusX();
 }
 $('busXL').addEventListener('click',e=>{const h=e.target.closest('h4[data-k]');if(h)walkOpen(h.dataset.k)});
-/* detailed board (shown on the left while the calendar is on the right): next 4 departures per line */
+$('busTg2').addEventListener('click',e=>{e.stopPropagation();$('busTg').click()});
+/* departure board: per line the next departure you can still reach on foot (large) and the following ones (small),
+   each with live status – real-time dot, delay, cancellation or "Plan" when there is no real-time data */
 function renderBusX(){
-  const B=document.body.classList;if(!(B.contains('music')&&B.contains('sphide')))return;
   const now=Date.now();
-  $('busSrc').textContent=busSrc==='vbn'?'VBN Echtzeit':busSrc==='tt'?'Fahrplan':'';
+  const live=busSrc==='vbn';
+  const ago=busAt?Math.max(0,Math.round((now-busAt)/1000)):null;
+  const agoT=ago==null?'':ago<60?'vor '+ago+' s':'vor '+Math.round(ago/60)+' Min';
+  $('busSrc').className='bxlive'+(live?'':' plan');
+  $('busSrc').innerHTML=busSrc?`<i></i>${live?'Live':'Fahrplan'} <small>${agoT}</small>`:'';
   const any=BOARD.some(b=>b.lines.some(ln=>(busByLine[ln]||[]).length));
-  if(!any){$('busXL').innerHTML=`<div class="bxt"><span class="none">${busErr?esc(busErr):'Abfahrten werden geladen …'}</span></div>`;return}
+  if(!any){$('busXL').innerHTML=`<div class="bxe">${busErr?esc(busErr):'Abfahrten werden geladen …'}</div>`;return}
+  const st=d=>{
+    if(d.cancelled)return '<span class="cx">fällt aus</span>';
+    if(!d.rt)return '<span class="pl">Plan</span>';
+    const m=Math.round(d.delay/60);
+    return m>=1?`<span class="rt"></span><span class="dly">+${m}</span>`:m<=-1?`<span class="rt"></span><span class="ok">${m}</span>`:'<span class="rt"></span><span class="ok">pünktlich</span>';
+  };
   $('busXL').innerHTML=BOARD.map(b=>{
     const w=+walk[b.key]||0;
     const rows=b.lines.map(ln=>{
-      const l=(busByLine[ln]||[]).filter(d=>d.when-now>-30e3).slice(0,4);
-      const d0=l[0];
-      const col=d0&&hexOk(d0.c)?[hexOk(d0.c),hexOk(d0.tc)||'#ffffff']:(LINE_COL[ln]||['#3a3d41','#ffffff']);
-      const first=l.findIndex(x=>!x.cancelled&&Math.round((x.when-now)/60000)>=w);
-      const ts=l.length?l.map((d,i)=>{
-        const m=Math.max(0,Math.round((d.when-now)/60000));
-        if(d.cancelled)return `<span class="x" title="fällt aus">${hm(new Date(d.when))}</span>`;
-        const miss=w&&m<w,go=!miss&&w&&m-w<=1&&i===first;
-        const late=d.delay>=60?`<span class="late">+${Math.round(d.delay/60)}</span>`:'';
-        return `<span class="${miss?'miss':go?'go':''}" title="${hm(new Date(d.when))}${d.rt?' (Echtzeit)':' (Fahrplan)'}">${m<1?'jetzt':m+' Min'}${late}${go?'<span class="lg">los!</span>':''}</span>`;
-      }).join(''):'<span class="none">keine Abfahrt</span>';
-      return `<div class="bxr"><span class="ln" style="background:${col[0]};color:${col[1]}">${esc(ln)}</span><span class="bxt">${ts}</span></div>`;
+      const all=(busByLine[ln]||[]).filter(d=>d.when-now>-30e3);
+      const mins=d=>Math.max(0,Math.round((d.when-now)/60000));
+      const i0=all.findIndex(d=>!d.cancelled&&mins(d)>=w);
+      const next=i0>=0?all[i0]:null;
+      const rest=(i0>=0?all.slice(i0+1):all).slice(0,2);
+      const ref=next||all[0];
+      const col=ref&&hexOk(ref.c)?[hexOk(ref.c),hexOk(ref.tc)||'#ffffff']:(LINE_COL[ln]||['#3a3d41','#ffffff']);
+      let big;
+      if(!next)big=`<div class="bxn"><span class="bxe">${all.length?'nicht mehr erreichbar':'keine Abfahrt'}</span></div>`;
+      else{
+        const m=mins(next),lv=m-w;
+        const cls=lv<=1?' go':lv<=5?' soon':'';
+        const then=rest.map(d=>d.cancelled?`<span class="cx">${hm(new Date(d.when))} fällt aus</span>`:`${mins(d)}${d.rt&&d.delay>=60?`<span class="dly">+${Math.round(d.delay/60)}</span>`:''}`).join(' · ');
+        big=`<div class="bxn${cls}" title="${esc(next.stop)} → Hbf ${hm(new Date(next.when))}${next.rt?' (Echtzeit)':' (Fahrplan)'}"><span class="m">${m<1?'jetzt':m}${m<1?'':'<small>Min</small>'}</span><span class="s">${hm(new Date(next.when))} ${st(next)}</span><span class="dn">${w?`<span class="lv">${lv<=0?'jetzt los!':'los in '+lv+' Min'}</span> · `:''}${then?'dann '+then:'dann keine'}</span></div>`;
+      }
+      const small=rest.map(d=>`<div class="bxd${d.cancelled?' cxs':''}"><b>${d.cancelled?hm(new Date(d.when)):mins(d)<1?'jetzt':mins(d)+' Min'}</b><small>${d.cancelled?'<span class="cx">fällt aus</span>':hm(new Date(d.when))+' '+st(d)}</small></div>`).join('');
+      return `<div class="bxr"><span class="ln" style="background:${col[0]};color:${col[1]}">${esc(ln)}</span>${big}</div>`;
     }).join('');
-    return `<div class="bxs"><h4 data-k="${b.key}" title="Fußweg einstellen">${esc(b.label)}<small>${w?w+' Min Fußweg':''}</small></h4>${rows}</div>`;
+    return `<div class="bxs"><h4 data-k="${b.key}" title="Fußweg einstellen">${esc(b.label)}<small>${w?w+' Min Fußweg':'Fußweg einstellen'}</small></h4>${rows}</div>`;
   }).join('');
 }
 async function loadBus(){
@@ -2398,7 +2438,7 @@ async function loadBus(){
     try{
       const next=await vbnBoard();
       for(const k in next)next[k].sort((a,b)=>a.when-b.when);
-      busByLine=next;busErr='';busSrc='vbn';
+      busByLine=next;busErr='';busSrc='vbn';busAt=Date.now();
       renderBus();if(window.dpWorkLoad)window.dpWorkLoad();
       return;
     }catch(e){console.warn('VBN-Fahrplan fehlgeschlagen, nutze Transitous',e)}
@@ -2427,7 +2467,7 @@ async function loadBus(){
     }
   }
   for(const k in next)next[k].sort((a,b)=>a.when-b.when);
-  if(Object.keys(next).length||!err)busByLine=next;
+  if(Object.keys(next).length||!err){busByLine=next;busAt=Date.now()}
   busErr=err;
   renderBus();
   if(window.dpWorkLoad)window.dpWorkLoad();

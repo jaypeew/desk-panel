@@ -790,10 +790,11 @@ body.music.sphide #busTg2,body.music.sphide #mcTg{display:none!important}
 .bxr .ln{position:relative}
 .bxr .ln.al::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#8ab4f8;box-shadow:0 0 0 2px #161a22}
 .bxr .ln.al.ac::after{background:#ff9f43;animation:bxpulse 2s infinite}
-.bxal{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:5px 10px;border-radius:10px;border:1px solid rgba(255,159,67,.35);background:rgba(255,159,67,.1);color:#ffd2a6;font:inherit;font-size:12.5px;text-align:left;cursor:pointer;flex:none}
+.bxal{margin-left:auto;display:inline-flex;align-items:center;gap:5px;max-width:45%;height:22px;padding:0 8px;border-radius:999px;border:1px solid rgba(255,159,67,.4);background:rgba(255,159,67,.12);color:#ffcf9f;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;flex:none;white-space:nowrap}
 .bxal[hidden]{display:none}
 .bxal.info{border-color:rgba(138,180,248,.25);background:rgba(138,180,248,.07);color:#c9dafc}
-.bxal svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.bxal svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.bxal+.bxlive{margin-left:8px}
 .bxal span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
 .bxal b{font-weight:700;flex:none}
 .alc{width:min(560px,100%)!important}
@@ -919,7 +920,7 @@ body.tablet.extra .art{display:block}
     </div>
     <div class="nx" id="nx"></div>
     <div class="blk scal" id="scal"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Heute</span></div><div class="mag" id="mag" role="button" tabindex="0" aria-label="Termine öffnen"></div></div>
-    <div class="blk sbus" id="sbus"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Zum Hauptbahnhof</span><button class="tgl" id="busTg" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><button class="bust" id="busT" type="button" aria-expanded="false" aria-controls="busW"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span class="bustl">Zum Hbf</span><span class="busn" id="busN"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><div class="busw" id="busW"><div class="bus" id="bus" role="status"></div></div><div class="busx" id="busX"><div class="bxh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Abfahrten zum Hauptbahnhof</span><span class="bxlive" id="busSrc"></span><button id="busTg2" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><button class="bxal" id="busAl" type="button" hidden></button><div class="bxl" id="busXL"></div></div></div>
+    <div class="blk sbus" id="sbus"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Zum Hauptbahnhof</span><button class="tgl" id="busTg" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><button class="bust" id="busT" type="button" aria-expanded="false" aria-controls="busW"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span class="bustl">Zum Hbf</span><span class="busn" id="busN"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><div class="busw" id="busW"><div class="bus" id="bus" role="status"></div></div><div class="busx" id="busX"><div class="bxh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Abfahrten zum Hauptbahnhof</span><button class="bxal" id="busAl" type="button" hidden></button><span class="bxlive" id="busSrc"></span><button id="busTg2" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><div class="bxl" id="busXL"></div></div></div>
     <div class="blk smc" id="mcal" hidden><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span id="mcM"></span><button class="tgl" id="mcTg" type="button" title="Fahrplan anzeigen" aria-label="Fahrplan anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg></button></div><div class="mcw"><div class="mcg" id="mcG"></div><div class="mcl" id="mcL"></div></div></div>
     <div class="np" id="np">
       <div class="disc" aria-hidden="true"></div>
@@ -1461,7 +1462,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='3.0.0';
+const APP_VERSION='3.0.1';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2510,8 +2511,10 @@ function renderAlertStrip(){
   if(!l.length){el.hidden=true;return}
   const ac=l.filter(m=>m.acute);
   el.hidden=false;el.classList.toggle('info',!ac.length);
-  if(ac.length){const m=ac[0];const first=(m.text.split('\n')[0]||m.title);el.innerHTML=`${ALERT_I}<b>${esc(m.lines.join(', '))}</b><span>${esc(first)}</span>${l.length>1?`<small>+${l.length-1}</small>`:''}`}
-  else el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/></svg><span>${l.length} Hinweis${l.length>1?'e':''} zu deinen Linien (z. B. Haltestellen verlegt)</span>`;
+  const acl=[...new Set([].concat(...ac.map(m=>m.lines)))];
+  el.title=(ac[0]?(ac[0].text.split('\n')[0]||ac[0].title):l.length+' Hinweise')+' – antippen für alle Meldungen';
+  if(ac.length)el.innerHTML=`${ALERT_I}<b>${esc(acl.join(', '))}</b><span>Störung</span>`;
+  else el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/></svg><span>${l.length} Hinweis${l.length>1?'e':''}</span>`;
 }
 function renderAlertPop(){
   const l=myAlerts(),fmt=new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short'});

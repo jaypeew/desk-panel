@@ -781,6 +781,7 @@ body.tablet.extra .art{display:block}
       <div class="stat wkr" id="plRow" hidden></div>
       <div class="stat wkr" id="fkRow" hidden>Display-Helligkeit (FreeKiosk): <span id="fkS">…</span> · <button type="button" id="fkKeyB">API-Schlüssel</button></div>
       <div class="note" style="margin:0">Fahrplandaten: <a href="https://transitous.org/sources/" target="_blank" rel="noopener" style="color:inherit">Transitous und Datenquellen</a></div>
+      <div class="note" style="margin:0;opacity:.7" id="verRow"></div>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
     </div>
     <div id="wkw" class="wkbox" hidden></div>
@@ -824,6 +825,45 @@ var DRIVE_TO = {
   hsb:  { name: 'Hochschule', addr: 'DEINE HOCHSCHULADRESSE' }
 };
 
+function route_(addr) {
+  var res = Maps.newDirectionFinder()
+    .setOrigin(HOME).setDestination(addr)
+    .setMode(Maps.DirectionFinder.Mode.DRIVING)
+    .setDepart(new Date(Date.now() + 60000))
+    .setLanguage('de').setRegion('de')
+    .getDirections();
+  var r = res && res.routes && res.routes[0];
+  var leg = r && r.legs && r.legs[0];
+  if (!leg) throw new Error(res && res.status || 'keine Route');
+  return {
+    normal: leg.duration.value,
+    traffic: leg.duration_in_traffic ? leg.duration_in_traffic.value : null,
+    km: Math.round(leg.distance.value / 100) / 10,
+    via: r.summary || '',
+    url: 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + encodeURIComponent(HOME) + '&destination=' + encodeURIComponent(addr)
+  };
+}
+
+// Heutige, noch nicht beendete Termine mit Adresse (ohne Arbeit/Hochschule, die haben feste Ziele oben)
+function eventsWithAddress_() {
+  var now = new Date(), end = new Date(now); end.setHours(23, 59, 59, 999);
+  var out = [];
+  CalendarApp.getAllCalendars().forEach(function (cal) {
+    if (cal.isHidden() || !cal.isSelected()) return;
+    cal.getEvents(now, end).forEach(function (ev) {
+      if (ev.isAllDayEvent()) return;
+      if (ev.getMyStatus && ev.getMyStatus() === CalendarApp.GuestStatus.NO) return;
+      var loc = String(ev.getLocation() || '').trim(), t = ev.getTitle() || '';
+      if (loc.length < 5 || /^https?:|zoom|teams|meet\.google|webex|online|telefon/i.test(loc)) return;
+      if (/hochschule|\bhsb\b/i.test(t) || (/\barbeit/i.test(t) && !/home.?office|mobil|urlaub|frei\b/i.test(t))) return;
+      if (ev.getEndTime() <= now) return;
+      out.push({ title: t || '(ohne Titel)', loc: loc, start: ev.getStartTime().toISOString(), end: ev.getEndTime().toISOString() });
+    });
+  });
+  out.sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+  return out.slice(0, 5);
+}
+
 function drive_() {
   var cache = CacheService.getScriptCache();
   var hit = cache.get('drive');
@@ -832,27 +872,24 @@ function drive_() {
   Object.keys(DRIVE_TO).forEach(function (k) {
     var d = DRIVE_TO[k];
     try {
-      var res = Maps.newDirectionFinder()
-        .setOrigin(HOME).setDestination(d.addr)
-        .setMode(Maps.DirectionFinder.Mode.DRIVING)
-        .setDepart(new Date(Date.now() + 60000))
-        .setLanguage('de').setRegion('de')
-        .getDirections();
-      var r = res && res.routes && res.routes[0];
-      var leg = r && r.legs && r.legs[0];
-      if (!leg) throw new Error(res && res.status || 'keine Route');
-      out.routes[k] = {
-        name: d.name,
-        normal: leg.duration.value,
-        traffic: leg.duration_in_traffic ? leg.duration_in_traffic.value : null,
-        km: Math.round(leg.distance.value / 100) / 10,
-        via: r.summary || '',
-        url: 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + encodeURIComponent(HOME) + '&destination=' + encodeURIComponent(d.addr)
-      };
+      var x = route_(d.addr); x.name = d.name; out.routes[k] = x;
     } catch (err) {
       out.routes[k] = { name: d.name, error: String(err && err.message || err) };
     }
   });
+  // Termine mit Adresse: Route je Adresse 10 Minuten zwischenspeichern (schont das Maps-Kontingent)
+  try {
+    eventsWithAddress_().forEach(function (e, i) {
+      var ck = 'r:' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, e.loc, Utilities.Charset.UTF_8));
+      var x, c = cache.get(ck);
+      if (c) x = JSON.parse(c);
+      else {
+        try { x = route_(e.loc); cache.put(ck, JSON.stringify(x), 600); } catch (err) { return; }
+      }
+      x.name = e.title; x.ev = { start: e.start, end: e.end, loc: e.loc };
+      out.routes['ev' + i] = x;
+    });
+  } catch (err) {}
   cache.put('drive', JSON.stringify(out), 180);
   return out;
 }
@@ -1165,6 +1202,9 @@ function dhl_(num, wait) {
 <script>
 {
 const $=id=>document.getElementById(id);
+/* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
+const APP_VERSION='1.2.0';
+$('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const setHtml=(el,h)=>{if(el.__h!==h){el.__h=h;el.innerHTML=h}};
@@ -2675,28 +2715,31 @@ window.dpLayoutWatch=cb=>{
 {
   const card=$('now');
   let on=store.get('dp_wxview','wx')==='drive',data=null,at=0,err='',busy=false;
-  const relevant=()=>{
-    const now=Date.now(),[a,b]=dayBounds();
-    const ev=(evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b&&e.e>now).map(e=>({e,k:/hochschule|\bhsb\b/i.test(e.title)?'hsb':(/\barbeit/i.test(e.title)&&!/home.?office|mobil|urlaub|frei\b/i.test(e.title))?'work':''})).filter(x=>x.k);
-    return ev[0]||null;
+  const kindOf=t=>/hochschule|\bhsb\b/i.test(t)?'hsb':(/\barbeit/i.test(t)&&!/home.?office|mobil|urlaub|frei\b/i.test(t))?'work':'';
+  const todayK=()=>{const [a,b]=dayBounds();return (evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b).map(e=>({e,k:kindOf(e.title)})).filter(x=>x.k)};
+  /* only routes for today's appointments that are not over yet: Arbeit/Hochschule (fixed targets in the script)
+     and any other appointment with an address (the script sends those as ev0, ev1, …) */
+  const upcoming=()=>{
+    const now=Date.now(),r=data&&data.routes||{},out=[];
+    for(const k of ['work','hsb']){const x=todayK().find(y=>y.k===k&&y.e.e>now);if(x&&r[k])out.push({k,s:x.e.s,late:k==='hsb'})}
+    for(const k of Object.keys(r)){const ev=r[k].ev;if(!ev)continue;const s=new Date(ev.start),e=new Date(ev.end);if(!isNaN(s)&&e>now)out.push({k,s,late:true})}
+    return out.sort((a,b)=>a.s-b.s);
   };
   function render(){
     const r=data&&data.routes||{};
-    const rel=relevant();
     $('drS').textContent=at?'Stand '+hm(new Date(at)):'';
     if(!calUrl){$('drL').innerHTML='<div class="drm">Erst das Google-Skript verbinden (Reiter Termine).</div>';return}
     if(!data){$('drL').innerHTML=`<div class="drm">${err?esc(err):'Fahrzeiten werden geladen …'}</div>`;return}
-    const order=rel?[rel.k,...Object.keys(r).filter(k=>k!==rel.k)]:Object.keys(r);
-    $('drL').innerHTML=order.filter(k=>r[k]).map(k=>{
-      const x=r[k];
+    const list=upcoming();
+    $('drL').innerHTML=list.map((u,i)=>{
+      const k=u.k,x=r[k];
       if(x.error)return `<div class="dr"><span class="dn">${esc(x.name)}</span><span class="dv">${esc(x.error)}</span></div>`;
       const t=x.traffic||x.normal,min=Math.round(t/60),extra=x.traffic?Math.round((x.traffic-x.normal)/60):0;
       const cls=extra>=8?'bad':extra>=3?'mid':'ok',ratio=Math.min(1,x.normal/Math.max(t,1));
       const arr=new Date(Date.now()+t*1000);
-      const when=rel&&rel.k===k?` · Termin ${hm(rel.e.s)}`:'';
-      const late=rel&&rel.k===k&&k==='hsb'&&arr>rel.e.s;
-      return `<a class="dr${rel&&rel.k===k?' hl':''}" href="${esc(x.url||'#')}" target="_blank" rel="noopener"><span class="dn">${esc(x.name)}${when}</span><span class="dt"><b class="${cls}">${min} Min</b><small${late?' class="bad"':''}>an ${hm(arr)}</small></span><span class="dv">${x.traffic?(extra>0?`<span class="${cls}">+${extra} Min Verkehr</span>`:'<span class="ok">frei</span>'):'ohne Verkehrsdaten'} · ${x.km} km${x.via?' · über '+esc(x.via):''}</span><span class="bar"><i class="${cls}" style="width:${Math.round(ratio*100)}%;background:currentColor"></i></span></a>`;
-    }).join('')||'<div class="drm">Keine Routen</div>';
+      const late=u.late&&arr>u.s;
+      return `<a class="dr${i===0?' hl':''}" href="${esc(x.url||'#')}" target="_blank" rel="noopener"${x.ev&&x.ev.loc?` title="${esc(x.ev.loc)}"`:''}><span class="dn">${esc(x.name)} · Termin ${hm(u.s)}</span><span class="dt"><b class="${cls}">${min} Min</b><small${late?' class="bad"':''}>an ${hm(arr)}</small></span><span class="dv">${x.traffic?(extra>0?`<span class="${cls}">+${extra} Min Verkehr</span>`:'<span class="ok">frei</span>'):'ohne Verkehrsdaten'} · ${x.km} km${x.via?' · über '+esc(x.via):''}</span><span class="bar"><i class="${cls}" style="width:${Math.round(ratio*100)}%;background:currentColor"></i></span></a>`;
+    }).join('')||'<div class="drm">Heute keine anstehenden Termine mit Fahrt</div>';
     if(on&&window.dpClock)requestAnimationFrame(()=>window.dpClock());
   }
   async function load(force){

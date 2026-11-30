@@ -692,6 +692,13 @@ body.sphide .mus{display:none!important}
 /* Spotify hidden: the calendar takes Spotify's place on the right, at the same size; the Spotify symbol switches back */
 .sfc{display:none;flex-direction:column;gap:8px;min-height:0;overflow:hidden;flex:1 1 0}
 #sfCalL{overflow:hidden!important}
+.sfrng{margin-left:auto;height:26px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e6e9ee;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.sfrng[aria-pressed=true]{background:#e6e9ee;color:#0d1016;border-color:#e6e9ee}
+.bdy{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:none}
+.bdy[hidden]{display:none}
+.bdy svg{width:16px;height:16px;fill:none;stroke:#f2a6c8;stroke-width:1.8;flex:none}
+.bdy .bd{font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(242,166,200,.12);color:#f5c6da;white-space:nowrap}
+.bdy .bd.t{background:#f2a6c8;color:#2a0d1a;font-weight:700}
 #sfCalL li.more{display:block;border-bottom:0;padding:6px 0 0;font-size:13px;color:var(--dim)}
 body.music.sphide .sfc{display:flex}
 .sfh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:rgba(255,255,255,.6);flex:none}
@@ -920,7 +927,7 @@ body.tablet.extra .art{display:block}
       <div class="note" style="margin:0;opacity:.7" id="verRow"></div>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
     </div>
-    <div class="card sfc" id="sfCal"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Kalender</span></div><ul class="ag" id="sfCalL"></ul></div>
+    <div class="card sfc" id="sfCal"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span id="sfCalT">Kalender · 24 Std</span><button class="sfrng" id="sfRng" type="button" title="Ganze Woche anzeigen">Woche</button></div><div class="bdy" id="sfBday" hidden></div><ul class="ag" id="sfCalL"></ul></div>
     <div id="wkw" class="wkbox" hidden></div>
     <div class="card pkc blk spk" id="pkw" hidden><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Pakete</span></div><div id="pk" role="status"></div></div>
     <div class="card wb blk swb" id="wb" role="status" hidden></div>
@@ -1374,7 +1381,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='2.1.2';
+const APP_VERSION='2.2.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3376,8 +3383,20 @@ window.dpLayoutWatch=cb=>{
     if(!calUrl){el.innerHTML='<li><span class="empty">Kalender noch nicht verbunden (Info → Google-Skript).</span></li>';return}
     const now=new Date(),[a]=dayBounds(),t1=new Date(a);t1.setDate(t1.getDate()+1);const t2=new Date(t1);t2.setDate(t2.getDate()+1);
     const lbl=d=>d<t1?'Heute':d<t2?'Morgen':fmtL.format(d);
-    const up=(evs||[]).filter(e=>e.e>now).slice(0,12);
-    if(!up.length){el.innerHTML='<li><span class="empty">Keine Termine in den nächsten 7 Tagen.</span></li>';return}
+    const week=store.get('dp_calrange','24h')==='week';
+    $('sfRng').textContent=week?'24 Std':'Woche';$('sfRng').setAttribute('aria-pressed',String(week));$('sfRng').title=week?'Nur die nächsten 24 Stunden':'Ganze Woche anzeigen';
+    $('sfCalT').textContent='Kalender · '+(week?'7 Tage':'24 Std');
+    /* birthdays: small strip (next 7 days), not in the list */
+    const isBd=e=>/geburtstag|birthday|bday/i.test(e.calendar||'')||/geburtstag|birthday/i.test(e.title);
+    const bdName=t=>String(t).replace(/['’]s birthday/i,'').replace(/^(.*[^s])s\s+geburtstag$/i,'$1').replace(/\s+hat\s+geburtstag$/i,'').replace(/geburtstag(e)?\s*(von|:)?/i,'').replace(/^\s*[-–:]\s*|\s*[-–:]\s*$/g,'').trim()||t;
+    const wEnd=new Date(a);wEnd.setDate(wEnd.getDate()+7);
+    const bds=(evs||[]).filter(e=>isBd(e)&&e.e>a&&e.s<wEnd);
+    const fmtW=new Intl.DateTimeFormat('de-DE',{weekday:'short'});
+    $('sfBday').hidden=!bds.length;
+    $('sfBday').innerHTML=bds.length?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M4 16c2 1.3 4 1.3 6 0s4-1.3 6 0 3 1 4 .5M12 12V8M12 5.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5z"/></svg>'+bds.map(e=>{const d=e.s<a?a:e.s,today=d<t1;return `<span class="bd${today?' t':''}" title="${esc(e.title)}">${esc(bdName(e.title))} · ${today?'heute':d<t2?'morgen':fmtW.format(d)}</span>`}).join(''):'';
+    const until=new Date(now.getTime()+(week?7*24:24)*36e5);
+    const up=(evs||[]).filter(e=>!isBd(e)&&e.e>now&&e.s<until).slice(0,30);
+    if(!up.length){el.innerHTML=`<li><span class="empty">Keine Termine in den nächsten ${week?'7 Tagen':'24 Stunden'}.</span></li>`;return}
     let h='',last='';
     for(const e of up){
       const day=lbl(e.s<a?a:e.s);
@@ -3390,9 +3409,10 @@ window.dpLayoutWatch=cb=>{
     requestAnimationFrame(()=>{
       const items=[...el.children];let cut=0;
       while(el.scrollHeight>el.clientHeight+1&&items.length>1){const it=items.pop();if(!it.classList.contains('sfd'))cut++;it.remove();const lastLi=items[items.length-1];if(lastLi&&lastLi.classList.contains('sfd')){items.pop();lastLi.remove()}}
-      if(cut){const m=document.createElement('li');m.className='more';m.textContent='+ '+cut+' weitere Termine';el.appendChild(m);while(el.scrollHeight>el.clientHeight+1&&items.length>1){const it=items.pop();if(!it.classList.contains('sfd'))m.textContent='+ '+(++cut)+' weitere Termine';it.remove()}}
+      if(cut){const m=document.createElement('li');m.className='more';m.textContent='+ '+cut+(cut===1?' weiterer Termin':' weitere Termine');el.appendChild(m);while(el.scrollHeight>el.clientHeight+1&&items.length>1){const it=items.pop();if(!it.classList.contains('sfd')){++cut;m.textContent='+ '+cut+(cut===1?' weiterer Termin':' weitere Termine')};it.remove()}}
     });
   }
+  $('sfRng').addEventListener('click',()=>{store.set('dp_calrange',store.get('dp_calrange','24h')==='week'?'24h':'week');sfCal()});
   window.dpSideFill=()=>{if(document.body.classList.contains('sphide'))sfCal()};
   window.dpSpVis();
   window.dpSideFill();

@@ -778,6 +778,7 @@ body.tablet.extra .art{display:block}
       <div class="stat" id="pkStat" role="status"></div>
       <button class="link" id="pkUnhide" type="button" hidden>Ausgeblendete Pakete wieder anzeigen</button>
       <div class="stat wkr" id="wkRoute"></div>
+      <div class="stat wkr" id="plRow" hidden></div>
       <div class="stat wkr" id="fkRow" hidden>Display-Helligkeit (FreeKiosk): <span id="fkS">…</span> · <button type="button" id="fkKeyB">API-Schlüssel</button></div>
       <div class="note" style="margin:0">Fahrplandaten: <a href="https://transitous.org/sources/" target="_blank" rel="noopener" style="color:inherit">Transitous und Datenquellen</a></div>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
@@ -1099,6 +1100,14 @@ function dhl_(num, wait) {
     <form id="walkForm" autocomplete="off"><input id="walkIn" type="number" min="0" max="30" step="1" inputmode="numeric" aria-label="Minuten"><button class="btn go" type="submit">Speichern</button></form>
   </div>
 </div>
+<div class="pop" id="plPop" hidden>
+  <div class="card wpop" role="dialog" aria-label="Orte entsperren">
+    <h2>Orte entsperren <button class="ico" id="plClose" type="button" aria-label="Schließen">×</button></h2>
+    <div class="note" style="margin:0">Arbeit, Hochschule und Wetterort sind verschlüsselt. Gib einmal das Orte-Passwort ein, dann merkt sich dieses Gerät sie.</div>
+    <form id="plForm" autocomplete="off"><input id="plIn" type="password" aria-label="Orte-Passwort" placeholder="Orte-Passwort"><button class="btn go" type="submit">Entsperren</button></form>
+    <div class="stat bad" id="plErr" role="status"></div>
+  </div>
+</div>
 <div class="pop" id="devPop" hidden>
   <div class="card" role="dialog" aria-label="Wiedergabe auf Gerät">
     <h2>Abspielen auf <button class="ico" id="devClose" type="button" aria-label="Schließen">×</button></h2>
@@ -1180,6 +1189,18 @@ async function openSetup(blob,pin){
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64uToBytes(i1)},await pinKey(pin,b64uToBytes(s1)),b64uToBytes(c1));
   return JSON.parse(new TextDecoder().decode(pt));
 }
+/* Orte (Arbeit, Hochschule, Wetter) stehen nur verschlüsselt im Code (AES-256-GCM, Passwort per PBKDF2).
+   Erzeugt mit: node tools/seal-places.js (liest places.json + PLACES_PASSWORD aus .env).
+   Nach dem Entsperren merkt sich das Gerät die Orte. */
+const PLACES_ENC='FwXAgwF47lW_fT-dl89IBg.Dxu-oPJeVPogK5X_.db7ruVKJ-QMqvTTI-NdQga6bdGkw7Kvd0tBD7OWUKiR_duvT9rjq0EHtDTfOarcOeblyIWfnALNEb4c_EeyzyrK_df71GGkRpEoEZlT1K9fs8G6GATqOAxJBWFvdEgPug22rCy7HxOzHG-1v0zjMC1uOZJEyTPIz92JQA_PKN40oY_HVci4K-GN-Xxf7myGELaLe8NFhvLB4nRAyU7pkpnp1CpII5zozOXAnIqpxoSRL68EaiscZ8tJcJCF-tRHj112SFz6mznBslo-0M04p_taaTaewsls1HA-_eY9lYQ5MEcstNCbHT3W4p6tf8Uh4_bR_L2T_rSksvSEkW8cX13W-xLQ3EVty7c55X2S-hIhXq9FLlToanc0Z6yuahz6sJFGL6oX-2j62cFgoX3b_F3zbev3-aJHqkxbuKEzLEJStKxz0AG4blv2tXW0kKJvLLE4Wp42T1yuEl7TZFhQ6nAnipns04-Iks9wpS8F6R86_OEl6ZkU6fX9gTh0m66KS_SLymZoy8w';
+let PLACES=store.get('dp_places',null);
+if(PLACES&&PLACES._v!==PLACES_ENC){PLACES=null;store.set('dp_places',null)}
+async function unlockPlaces(pw){
+  const p=await openSetup(PLACES_ENC,pw);
+  p._v=PLACES_ENC;store.set('dp_places',p);
+  if(p.wx&&isFinite(+p.wx.lat)&&isFinite(+p.wx.lon)&&!store.get('dp_loc_own',false))store.set('dp_loc',{lat:String(p.wx.lat),lon:String(p.wx.lon),name:String(p.wx.name||'Ort')});
+  return p;
+}
 function applySetup(c){
   let n=0;
   if(c.t&&Date.now()-c.t>30*60e3)throw new Error('alt');
@@ -1188,6 +1209,7 @@ function applySetup(c){
   if(typeof c.sr==='string'&&c.sr.length>20&&c.sr.length<600){store.set('sp_tok',{a:'',r:c.sr,exp:0});n++}
   if(c.loc&&isFinite(+c.loc.lat)&&isFinite(+c.loc.lon)){store.set('dp_loc',{lat:String(c.loc.lat),lon:String(c.loc.lon),name:String(c.loc.name||'Ort').slice(0,60)});store.set('dp_loc_v10',true);n++}
   if(c.wk&&typeof c.wk==='object'){const w={};for(const k of ['klinikum','holler','hbf','office','hsb'])if(c.wk[k]!=null&&isFinite(+c.wk[k]))w[k]=Math.max(0,Math.min(30,Math.round(+c.wk[k])));if(Object.keys(w).length){store.set('dp_walk',w);n++}}
+  if(c.pl&&typeof c.pl==='object'&&c.pl._v===PLACES_ENC&&PLACES_ENC){store.set('dp_places',c.pl);n++}
   {const nd={};if(c.pd&&typeof c.pd==='object')for(const k in c.pd)if(k.length<120)nd[k]=Number(c.pd[k])||Date.now();store.set('dp_pk_done',nd)}
   return n;
 }
@@ -1571,6 +1593,8 @@ $('spOut').addEventListener('click',()=>{tok=null;store.set('sp_tok',null);st=nu
 {let arm=0;$('bOut').addEventListener('click',()=>{const b=$('bOut');if(Date.now()>arm){arm=Date.now()+4000;b.textContent='Nochmal tippen zum Abmelden';setTimeout(()=>{b.textContent='Von Spotify abmelden'},4000);return}arm=0;b.textContent='Von Spotify abmelden';bigClose();$('spOut').click()})}
 
 (async()=>{
+  /* Client ID aus .env (über den lokalen Server, /config); hat Vorrang vor der im Browser gespeicherten */
+  try{const r=await fetch('/config',{cache:'no-store'});if(r.ok){const c=await r.json();if(/^[0-9a-f]{32}$/.test(c.spotifyClientId||'')&&c.spotifyClientId!==cid){cid=c.spotifyClientId;store.set('sp_cid',cid)}}}catch(e){}
   const q=new URLSearchParams(location.search);
   if(q.get('code')||q.get('error')){
     history.replaceState(null,'',REDIRECT+location.hash);
@@ -1641,7 +1665,7 @@ const ICONS={
   storm:CLOUDUP+'<path d="M12.5 14l-2 4h3l-2 4"/>'
 };
 let loc=store.get('dp_loc',null);
-if(!store.get('dp_loc_v10',false)){loc={lat:'53.079',lon:'8.807',name:'Bremen'};store.set('dp_loc',loc);store.set('dp_loc_v10',true)}
+if(!store.get('dp_loc_v10',false)||!loc){const w=PLACES&&PLACES.wx;loc=w?{lat:String(w.lat),lon:String(w.lon),name:String(w.name||'Ort')}:{lat:'53.079',lon:'8.807',name:'Bremen'};store.set('dp_loc',loc);store.set('dp_loc_v10',true)}
 const CL='<path d="M7.5 18h9.5a4 4 0 0 0 .6-7.95A5.8 5.8 0 0 0 6.6 11 3.5 3.5 0 0 0 7.5 18z" fill="#dfe6ef"/><path d="M9.5 18h7.5a4 4 0 0 0 1.6-7.7 5 5 0 0 1-9.1 7.7z" fill="#c3cede"/>';
 const CLU='<g transform="translate(0,-3)">'+CL+'</g>';
 const ICONS_C={
@@ -1681,7 +1705,7 @@ async function loadWx(){
 }
 const wxOpen=()=>{$('wxPop').hidden=false;$('wxErr').textContent='';$('wxRes').innerHTML='';setTimeout(()=>$('wxQ').focus(),50)};
 const wxClose=()=>{$('wxPop').hidden=true};
-const wxSet=l=>{loc=l;store.set('dp_loc',l);wxClose();loadWx();toast('Ort gespeichert: '+l.name)};
+const wxSet=l=>{loc=l;store.set('dp_loc',l);store.set('dp_loc_own',true);wxClose();loadWx();toast('Ort gespeichert: '+l.name)};
 $('wx').addEventListener('click',wxOpen);
 $('wxClose').addEventListener('click',wxClose);
 $('wxPop').addEventListener('click',e=>{if(e.target===$('wxPop'))wxClose()});
@@ -1780,7 +1804,7 @@ async function loadCal(){
 window.dpMinute=d=>{
   if(d.toDateString()!==calDay){calDay=d.toDateString();loadCal()}else renderCal();
 };
-$('calCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('gasCode').textContent.trim());toast('Code kopiert')}catch(e){toast('Kopieren ging nicht')}});
+$('calCopy').addEventListener('click',async()=>{try{let code=$('gasCode').textContent.trim();if(PLACES){if(PLACES.work&&PLACES.work.addr)code=code.replace("'DEINE ARBEITSADRESSE'",JSON.stringify(PLACES.work.addr).replace(/^"|"$/g,"'"));if(PLACES.hsb&&PLACES.hsb.addr)code=code.replace("'DEINE HOCHSCHULADRESSE'",JSON.stringify(PLACES.hsb.addr).replace(/^"|"$/g,"'"))}await navigator.clipboard.writeText(code);toast('Code kopiert')}catch(e){toast('Kopieren ging nicht')}});
 $('calForm').addEventListener('submit',e=>{
   e.preventDefault();const v=$('calUrl').value.replace(/[\s\u200B-\u200D\uFEFF]/g,'');
   if(!/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec(\?k=[\w-]+)?$/.test(v)){$('calErr').textContent='Der Link muss mit https://script.google.com/macros/s/ beginnen und auf /exec enden (optional mit ?k=Geheimwort). Nimm den Link der Web-App, nicht den des Editors.';return}
@@ -1946,7 +1970,7 @@ async function loadBus(){
 }
 let walkKey='';
 const WALK_T={hbf:'Umstiegszeit am Hbf',office:'Fußweg Haltestelle → Büro',hsb:'Fußweg zur Hochschule'};
-const WALK_N={hbf:'Wie viele Minuten planst du am Hauptbahnhof zum Umsteigen in die Linie 5 ein?',office:'Wie viele Minuten läufst du von der Haltestelle Arbeit-Haltestelle bis ins Büro?',hsb:'Wie viele Minuten läufst du von der Haltestelle HSB-Haltestelle bis zur Hochschule?'};
+const WALK_N=(()=>{const w=(PLACES&&PLACES.work)||{},h=(PLACES&&PLACES.hsb)||{};return {hbf:`Wie viele Minuten planst du am Hauptbahnhof zum Umsteigen${w.line?' in die Linie '+w.line:''} ein?`,office:`Wie viele Minuten läufst du von der Haltestelle${w.stop?' '+w.stop:''} bis ins Büro?`,hsb:`Wie viele Minuten läufst du von der Haltestelle${h.stop?' '+h.stop:''} bis zur Hochschule${h.street?' in der '+h.street:''}?`}})();
 function walkOpen(k,def){walkKey=k;$('walkN').textContent=WALK_N[k]||'Wie viele Minuten brauchst du zu Fuß bis zur Haltestelle? Dann zeigt das Panel, wann du los musst.';const b=BOARD.find(x=>x.key===k);$('walkT').firstChild.textContent=(WALK_T[k]||'Fußweg zu '+(b?b.label:'Haltestelle'))+' ';$('walkIn').value=walk[k]??def??5;$('walkPop').hidden=false;setTimeout(()=>$('walkIn').select(),50)}
 $('bus').addEventListener('click',e=>{
   const st=e.target.closest('.st');
@@ -1970,10 +1994,13 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
   document.querySelector('.now>.rn').addEventListener('click',e=>{e.stopPropagation();window.open(radarUrl(),'_blank','noopener')});
 }
 /* way to work / Hochschule: card appears ~1 h before a calendar entry with "Arbeit" or "Hochschule".
-   Arbeit: board to Hbf + tram 5 to Arbeit-Haltestelle. Hochschule: Transitous route planner to HSB-Haltestelle (HSB) */
+   Arbeit: board to Hbf + tram to the work stop. Hochschule: Transitous route planner to the HSB stop.
+   Stops and coordinates come from the encrypted PLACES; without them (locked) the card stays off. */
 {
-  const W={lat:53.079,lon:8.807,stop:'Arbeit-Haltestelle',re:/arbeit.?haltestelle/i,line:'5'};
-  const H={stop:'HSB-Haltestelle',q:'HSB-Haltestelle Bremen',re:/hsb.?haltestelle/i};
+  const pw=(PLACES&&PLACES.work)||{},ph=(PLACES&&PLACES.hsb)||{};
+  const rx=s=>{try{return s?new RegExp(s,'i'):/(?!)/}catch(e){return /(?!)/}};
+  const W={lat:+pw.lat,lon:+pw.lon,stop:String(pw.stop||''),re:rx(pw.re),line:String(pw.line||'')};
+  const H={stop:String(ph.stop||''),q:String(ph.q||''),re:rx(ph.re)};
   const LEAD=60*60e3,FLEX=60*60e3; /* Arbeit: Gleitzeit ±1 Std, Hochschule: pünktlich */
   const L5_COL=['#00a0dc','#ffffff'];
   let l5=[],l5Err='',l5At=0,l5Busy=false;
@@ -1982,7 +2009,7 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
   const todayK=()=>{const [a,b]=dayBounds();return (evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b).map(e=>({e,k:kindOf(e.title)})).filter(x=>x.k)};
   const destEvs=()=>{
     const now=Date.now(),out=[],seen={};
-    for(const x of todayK()){const st=x.e.s.getTime(),end=x.k==='work'?st+FLEX:st;if(!seen[x.k]&&now<end&&st-now<=LEAD){out.push(x);seen[x.k]=1}}
+    for(const x of todayK()){if(x.k==='work'?!(W.line&&isFinite(W.lat)):!H.q)continue;const st=x.e.s.getTime(),end=x.k==='work'?st+FLEX:st;if(!seen[x.k]&&now<end&&st-now<=LEAD){out.push(x);seen[x.k]=1}}
     return out;
   };
   /* coming from work? then the Hochschule route starts at the office */
@@ -2022,7 +2049,7 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
         if(j){res=pick(j);if(res.length)break}
       }
       if(!res.length&&last)throw last;
-      res.sort((a,b)=>a.dep-b.dep);l5=res;l5Err=res.length?'':'Keine Linie 5 ab Hbf gefunden';l5At=Date.now();
+      res.sort((a,b)=>a.dep-b.dep);l5=res;l5Err=res.length?'':'Keine Linie '+W.line+' ab Hbf gefunden';l5At=Date.now();
     }catch(e){
       l5Err=errTxt(e);
       if(/nicht gefunden/.test(l5Err)){delete busStops.hbf;store.set('dp_tt_stops2',busStops)}
@@ -2073,7 +2100,7 @@ loadBus();setInterval(loadBus,120e3);setInterval(renderBus,15e3);
       if(!t)continue;
       const r={leave,arr:t.arr+ew,ln,
         html:`${badge(ln,colOf(ln,d))}${hm(new Date(d.when))}${dl(d)}<span class="ar">→</span>${badge(W.line,colOf(W.line,t))}<span class="t5">${hm(new Date(t.dep))} ${dl(t)}</span>`,
-        title:`${b.label} ${hm(new Date(d.when))} → Hbf an ${hm(new Date(d.arr))}, ${Math.round((t.dep-d.arr)/60e3)} Min Umstieg, Linie 5 ${hm(new Date(t.dep))} → ${W.stop} ${hm(new Date(t.arr))}`};
+        title:`${b.label} ${hm(new Date(d.when))} → Hbf an ${hm(new Date(d.arr))}, ${Math.round((t.dep-d.arr)/60e3)} Min Umstieg, Linie ${W.line} ${hm(new Date(t.dep))} → ${W.stop} ${hm(new Date(t.arr))}`};
       const o=byTrip.get(t.dep);
       if(!o||r.leave>o.leave)byTrip.set(t.dep,r);
     }
@@ -2270,6 +2297,29 @@ async function loadPak(){
 }
 loadPak();setInterval(loadPak,10*60e3);
 
+/* unlock the encrypted places (Arbeit, Hochschule, Wetterort) */
+{
+  const row=$('plRow');
+  const renderPl=()=>{
+    row.hidden=!PLACES_ENC;
+    row.innerHTML=PLACES?'Orte entsperrt auf diesem Gerät · <button type="button" id="plLock">sperren</button>':'Arbeit, Hochschule und Wetterort sind verschlüsselt · <button type="button" id="plOpen">entsperren</button>';
+  };
+  const open=()=>{$('plErr').textContent='';$('plIn').value='';$('plPop').hidden=false;setTimeout(()=>$('plIn').focus(),50)};
+  row.addEventListener('click',e=>{
+    if(e.target.id==='plOpen')open();
+    if(e.target.id==='plLock'){store.set('dp_places',null);toast('Orte gesperrt');setTimeout(()=>location.reload(),700)}
+  });
+  $('plClose').addEventListener('click',()=>{$('plPop').hidden=true});
+  let busy=false;
+  $('plForm').addEventListener('submit',async e=>{
+    e.preventDefault();if(busy)return;busy=true;$('plErr').textContent='';
+    try{await unlockPlaces($('plIn').value);$('plPop').hidden=true;toast('Orte entsperrt');setTimeout(()=>location.reload(),700)}
+    catch(err){$('plErr').textContent='Passwort falsch.'}
+    finally{busy=false}
+  });
+  renderPl();
+}
+
 /* transfer dialog (encrypted with a PIN) */
 function xferData(){
   const c={t:Date.now()};
@@ -2279,12 +2329,13 @@ function xferData(){
   const l=store.get('dp_loc',null);if(l)c.loc=l;
   const pd=store.get('dp_pk_done',{});if(Object.keys(pd).length)c.pd=pd;
   const wk=store.get('dp_walk',null);if(wk&&Object.keys(wk).length)c.wk=wk;
+  if(PLACES)c.pl=PLACES;
   return c;
 }
 let xfUrl='';
 function xferInfo(){
   const c=xferData();
-  const parts=[c.cal?'Skript-Link':'',c.sc?'Spotify':'',c.loc?'Wetterort':''].filter(Boolean);
+  const parts=[c.cal?'Skript-Link':'',c.sc?'Spotify':'',c.loc?'Wetterort':'',c.pl?'Orte':''].filter(Boolean);
   $('xfInfo').textContent=parts.length?'Enthält: '+parts.join(', ')+(c.sc&&!c.sr?' (ohne Anmeldung, am Handy einmal anmelden)':''):'Noch nichts eingerichtet, das übertragen werden kann.';
 }
 function xferReset(){xfUrl='';$('xfQr').hidden=true;$('xfQr').innerHTML='';$('xfCopy').disabled=true;xferInfo()}

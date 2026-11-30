@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# Klartext der Orte (Arbeit, Hochschule, Wetter) – wird nur verschlüsselt in index.html eingetragen
+places.json
 
 # Node
 node_modules/

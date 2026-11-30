@@ -26,6 +26,8 @@ const env = Object.assign({}, loadEnv(path.join(ROOT, '.env')), process.env);
 const KEY = env.VBN_OTP_KEY || '';
 const BASE = (env.VBN_OTP_BASE || 'http://gtfsr.vbn.de/api').replace(/\/+$/, '');
 const PORT = +env.PORT || 8080;
+// Spotify Client ID (öffentlich, kein Geheimnis – PKCE-Login braucht kein Client Secret)
+const SPOTIFY_CLIENT_ID = /^[0-9a-f]{32}$/i.test(env.SPOTIFY_CLIENT_ID || '') ? env.SPOTIFY_CLIENT_ID.toLowerCase() : '';
 const HOST = env.HOST || '127.0.0.1';
 
 // Der VBN akzeptiert den Key je nach Server als "Bearer <key>" oder nur "<key>".
@@ -76,6 +78,7 @@ http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://localhost');
   try {
     if (u.pathname === '/vbn-status') return send(res, 200, { key: !!KEY, base: BASE, auth: authStyle || 'auto' });
+    if (u.pathname === '/config') return send(res, 200, { spotifyClientId: SPOTIFY_CLIENT_ID });
     if (u.pathname.startsWith('/vbn/')) return await proxyVbn(req, res, u.pathname.slice(4) + u.search);
     const f = STATIC[u.pathname];
     if (!f) return send(res, 404, { error: 'nicht gefunden' });
@@ -87,4 +90,5 @@ http.createServer(async (req, res) => {
 }).listen(PORT, HOST, () => {
   console.log(`Desk Panel läuft auf http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
   console.log(KEY ? 'VBN-OTP-Key aus .env geladen.' : 'Achtung: VBN_OTP_KEY in .env ist leer.');
+  console.log(SPOTIFY_CLIENT_ID ? 'Spotify Client ID aus .env geladen.' : 'Hinweis: SPOTIFY_CLIENT_ID in .env fehlt oder hat nicht 32 Zeichen.');
 });

@@ -30,6 +30,7 @@ const PORT = +env.PORT || 8080;
 // Spotify Client ID (öffentlich, kein Geheimnis – PKCE-Login braucht kein Client Secret)
 const SPOTIFY_CLIENT_ID = /^[0-9a-f]{32}$/i.test(env.SPOTIFY_CLIENT_ID || '') ? env.SPOTIFY_CLIENT_ID.toLowerCase() : '';
 const HOST = env.HOST || '127.0.0.1';
+const PLACES_PASSWORD = env.PLACES_PASSWORD || '';
 
 // Der VBN akzeptiert den Key je nach Server als "Bearer <key>" oder nur "<key>".
 // Wir probieren beides und merken uns, was funktioniert.
@@ -72,6 +73,43 @@ function send(res, code, obj) {
   res.end(JSON.stringify(obj));
 }
 
+// --- Orte mit der PIN entsperren ---
+// Der Server prüft die 4-stellige PIN gegen denselben Hash wie die PIN-Sperre im Panel (aus index.html gelesen)
+// und gibt nur bei richtiger PIN das Orte-Passwort heraus. Nach 5 Fehlversuchen pro Adresse: 60 s Sperre.
+const crypto = require('crypto');
+const fromB64u = s => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+let LOCK = null;
+function lockHash() {
+  if (LOCK) return LOCK;
+  try {
+    const h = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+    const salt = (h.match(/L_SALT='([\w-]+)'/) || [])[1], hash = (h.match(/L_HASH='([\w-]+)'/) || [])[1];
+    if (salt && hash) LOCK = { salt: fromB64u(salt), hash: fromB64u(hash) };
+  } catch (e) {}
+  return LOCK;
+}
+const fails = new Map();
+async function unlock(req, res) {
+  if (req.method !== 'POST') return send(res, 405, { error: 'nur POST' });
+  if (!PLACES_PASSWORD) return send(res, 503, { error: 'PLACES_PASSWORD ist auf dem Server nicht gesetzt' });
+  const L = lockHash();
+  if (!L) return send(res, 503, { error: 'PIN-Hash nicht gefunden' });
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const f = fails.get(ip) || { n: 0, until: 0 };
+  if (Date.now() < f.until) return send(res, 429, { error: 'Zu viele Versuche – bitte eine Minute warten' });
+  let pin = '';
+  try { pin = String(JSON.parse((await readBody(req)).toString() || '{}').pin || ''); } catch (e) {}
+  await new Promise(r => setTimeout(r, 400)); // bremst Durchprobieren zusätzlich
+  const ok = /^\d{4}$/.test(pin) && crypto.timingSafeEqual(crypto.pbkdf2Sync(pin, L.salt, 310000, 32, 'sha256'), L.hash);
+  if (!ok) {
+    f.n++; if (f.n >= 5) { f.n = 0; f.until = Date.now() + 60e3; }
+    fails.set(ip, f);
+    return send(res, 401, { error: 'PIN falsch' });
+  }
+  fails.delete(ip);
+  send(res, 200, { password: PLACES_PASSWORD });
+}
+
 // Nur diese Adressen liefern die Seite aus – .env, server.js usw. nie.
 // Fester Pfad, damit Vercel index.html beim Bündeln der Funktion mitnimmt.
 const INDEX_FILE = path.join(__dirname, 'index.html');
@@ -82,6 +120,7 @@ http.createServer(async (req, res) => {
   try {
     if (u.pathname === '/vbn-status') return send(res, 200, { key: !!KEY, base: BASE, auth: authStyle || 'auto' });
     if (u.pathname === '/config') return send(res, 200, { spotifyClientId: SPOTIFY_CLIENT_ID });
+    if (u.pathname === '/unlock') return await unlock(req, res);
     if (u.pathname.startsWith('/vbn/')) return await proxyVbn(req, res, u.pathname.slice(4) + u.search);
     if (!STATIC[u.pathname]) return send(res, 404, { error: 'nicht gefunden' });
     // erst lesen, dann antworten: fehlt die Datei, gibt es einen sauberen Fehler statt einer hängenden Antwort

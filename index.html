@@ -1280,8 +1280,8 @@ function dhl_(num, wait) {
 <div class="pop" id="plPop" hidden>
   <div class="card wpop" role="dialog" aria-label="Orte entsperren">
     <h2>Orte entsperren <button class="ico" id="plClose" type="button" aria-label="Schließen">×</button></h2>
-    <div class="note" style="margin:0">Arbeit, Hochschule und Wetterort sind verschlüsselt. Gib einmal das Orte-Passwort ein, dann merkt sich dieses Gerät sie.</div>
-    <form id="plForm" autocomplete="off"><input id="plIn" type="password" aria-label="Orte-Passwort" placeholder="Orte-Passwort"><button class="btn go" type="submit">Entsperren</button></form>
+    <div class="note" style="margin:0">Arbeit, Hochschule und Wetterort sind verschlüsselt. Gib einmal deine PIN oder das Orte-Passwort ein, dann merkt sich dieses Gerät sie.</div>
+    <form id="plForm" autocomplete="off"><input id="plIn" type="password" aria-label="PIN oder Orte-Passwort" placeholder="PIN oder Orte-Passwort"><button class="btn go" type="submit">Entsperren</button></form>
     <div class="stat bad" id="plErr" role="status"></div>
   </div>
 </div>
@@ -1343,7 +1343,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='1.8.1';
+const APP_VERSION='1.9.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2814,11 +2814,21 @@ loadPak();setInterval(loadPak,10*60e3);
     if(e.target.id==='plLock'){store.set('dp_places',null);toast('Orte gesperrt');setTimeout(()=>location.reload(),700)}
   });
   $('plClose').addEventListener('click',()=>{$('plPop').hidden=true});
+  /* 4-digit PIN: the server checks it and hands out the places password (see server.js /unlock) */
+  window.dpPlacesFromPin=async pin=>{
+    const r=await fetch('/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.password){const e=new Error(j.error||('Code '+r.status));e.status=r.status;throw e}
+    await unlockPlaces(j.password);
+  };
   let busy=false;
   $('plForm').addEventListener('submit',async e=>{
     e.preventDefault();if(busy)return;busy=true;$('plErr').textContent='';
-    try{await unlockPlaces($('plIn').value);$('plPop').hidden=true;toast('Orte entsperrt');setTimeout(()=>location.reload(),700)}
-    catch(err){$('plErr').textContent='Passwort falsch.'}
+    const v=$('plIn').value.trim();
+    try{
+      if(/^d{4}$/.test(v))await window.dpPlacesFromPin(v);else await unlockPlaces(v);
+      $('plPop').hidden=true;toast('Orte entsperrt');setTimeout(()=>location.reload(),700);
+    }catch(err){$('plErr').textContent=/^d{4}$/.test(v)?(err.status===401?'PIN falsch.':'Entsperren per PIN ging nicht: '+err.message):'Passwort falsch.'}
     finally{busy=false}
   });
   renderPl();
@@ -2921,7 +2931,13 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
     checking=true;$('lkErr').textContent='';
     let good=false;try{good=await ok(code)}catch(e){}
     checking=false;
-    if(good){if(IS_PC){try{sessionStorage.setItem('dp_unlock_s',L_HASH)}catch(e){}}else if($('lkRem').checked)store.set('dp_unlock',L_HASH);lock.hidden=true;window.dpLocked=false;tries=0;return}
+    if(good){
+      try{sessionStorage.setItem('dp_unlock_s',L_HASH)}catch(e){}
+      if(!IS_PC&&$('lkRem').checked)store.set('dp_unlock',L_HASH);
+      lock.hidden=true;window.dpLocked=false;tries=0;
+      /* places still locked on this device → unlock them with the same PIN via the server */
+      if(PLACES_ENC&&!PLACES&&window.dpPlacesFromPin){const pin=code;window.dpPlacesFromPin(pin).then(()=>{toast('Orte entsperrt');setTimeout(()=>location.reload(),600)}).catch(()=>{})}
+      code='';return}
     tries++;code='';dots();$('lkDots').classList.remove('bad');void $('lkDots').offsetWidth;$('lkDots').classList.add('bad');
     if(tries>=5){until=Date.now()+30e3;tries=0;$('lkErr').textContent='Zu viele Versuche – 30 Sekunden warten';setTimeout(()=>{$('lkErr').textContent=''},30e3)}
     else $('lkErr').textContent='Falsche PIN';
@@ -2934,7 +2950,7 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
     dots();if(code.length===4)check();
   });
   addEventListener('keydown',e=>{if(lock.hidden||checking)return;if(/^\d$/.test(e.key)&&code.length<4&&Date.now()>=until){code+=e.key;dots();if(code.length===4)check()}else if(e.key==='Backspace'){code=code.slice(0,-1);dots()}});
-  const need=IS_PC?!sessOk():!remembered();
+  const need=IS_PC?!sessOk():!(remembered()||sessOk());
   lock.hidden=!need;window.dpLocked=need;
 }
 

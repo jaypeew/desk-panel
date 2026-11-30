@@ -695,48 +695,26 @@ body.sphide .mus{display:none!important}
 /* Spotify hidden: the calendar takes Spotify's place on the right, at the same size; the Spotify symbol switches back */
 .sfc{display:none;flex-direction:column;gap:8px;min-height:0;overflow:hidden;flex:1 1 0}
 #sfCalL{overflow:hidden!important}
-/* week window: Monday–Sunday columns like a calendar week view; never scrolls – "N weitere" per day.
-   Opens/closes with a soft slide, the day columns fade in one after another. */
-.wkov{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;gap:14px;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
- background:radial-gradient(120% 80% at 50% -10%,#1b2333 0%,#0f1218 55%,#0b0d12 100%);
- opacity:1;transform:none;transition:opacity .35s ease,transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s}
-.wkov[hidden]{display:flex!important;opacity:0;transform:translateY(18px) scale(.985);visibility:hidden;pointer-events:none;transition:opacity .25s ease,transform .25s ease,visibility 0s .25s}
-.wkoh{display:flex;align-items:baseline;gap:12px;flex:none}
-.wkoh h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
-.wkoh small{color:#9aa3b2;font-size:15px;font-weight:500}
-.wkoh .ico{margin-left:auto;align-self:center;border-radius:50%}
-.wkg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-.wkc7{display:flex;flex-direction:column;min-width:0;min-height:0;padding:10px 8px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
-.wkc7.we{background:rgba(255,255,255,.022)}
-.wkc7.today{background:linear-gradient(180deg,rgba(138,180,248,.16),rgba(138,180,248,.05) 40%,rgba(255,255,255,.035));border-color:rgba(138,180,248,.35);box-shadow:0 8px 30px rgba(66,133,244,.12)}
-.wkc7.past{opacity:.42}
-.wkov.anim .wkc7{animation:wvIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*45ms + 60ms)}
-@keyframes wvIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.wkov.anim .wkc7.past{animation-name:wvInPast}
-@keyframes wvInPast{from{opacity:0;transform:translateY(14px)}to{opacity:.42;transform:none}}
-.wvdh{display:flex;flex-direction:column;align-items:center;gap:3px;padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.07);flex:none}
-.wvdh .wd{font-size:11px;font-weight:700;letter-spacing:.1em;color:#9aa3b2;text-transform:uppercase}
-.wkc7.we .wvdh .wd{color:#c79a9a}
-.wvdh .dn{font-size:19px;font-weight:700;width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
-.wvdh .mo{font-size:11px;color:#9aa3b2}
-.wkc7.today .wvdh .wd{color:#8ab4f8}.wkc7.today .wvdh .dn{background:#8ab4f8;color:#0d1016;box-shadow:0 0 0 4px rgba(138,180,248,.18)}
-.wvb{display:flex;flex-direction:column;gap:5px;min-height:0;flex:1;overflow:hidden}
-.wvad{font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;color:#fff;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;flex:none}
-.wvad.bd{background:linear-gradient(90deg,#f2a6c8,#f7c3a8)!important;color:#2a0d1a}
-.wve{display:flex;flex-direction:column;gap:1px;padding:5px 7px 5px 8px;border-radius:8px;border-left:3px solid var(--c);background:var(--t);min-width:0;flex:none}
-.wve .r0{font-size:11px;font-weight:700;color:#e6e9ee;opacity:.85;font-variant-numeric:tabular-nums;white-space:nowrap}
-.wve .r1{font-size:13px;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
-.wve .wl{font-size:11px;color:#b5bcc8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:4px;align-items:center}
-.wve .wl svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
-.wve.past{opacity:.45}.wve.now{box-shadow:0 0 0 1px var(--c) inset}
-.wvmore{font-size:12px;font-weight:700;color:#cfd5de;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.07);align-self:flex-start;flex:none}
-.wvempty{font-size:12px;color:#7d8592;text-align:center;padding-top:8px}
-@media(max-width:700px){
- .wkg{grid-template-columns:1fr;gap:6px}
- .wkc7{flex-direction:row;gap:10px;padding:8px 10px;min-height:0}
- .wvdh{flex-direction:row;width:76px;align-items:center;gap:6px;padding:0;margin:0;border:0}
- .wvdh .dn{width:28px;height:28px;font-size:15px}.wvdh .mo{display:none}
-}
+/* week inside the calendar card: a clean table, one row per day (Mon–Sun); colour only as small dots */
+.sfwk{display:none;flex:1;min-height:0;grid-template-rows:repeat(7,minmax(0,1fr))}
+.sfc.wk #sfCalL,.sfc.wk #sfBday{display:none!important}
+.sfc.wk .sfwk{display:grid}
+.sfwr{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:center;min-height:0;overflow:hidden;border-top:1px solid rgba(255,255,255,.06)}
+.sfwr:first-child{border-top:0}
+.sfwr .sfdd{display:flex;align-items:baseline;gap:6px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8e9195}
+.sfwr .sfdd b{font-size:16px;font-weight:600;letter-spacing:0;color:#e6e9ee;font-variant-numeric:tabular-nums}
+.sfwr.today .sfdd,.sfwr.today .sfdd b{color:#8ab4f8}
+.sfwr.past{opacity:.38}
+.sfwr .sfev{display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px 14px;min-width:0;max-height:100%;overflow:hidden}
+.we1{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;min-width:0;max-width:100%}
+.we1 i{width:6px;height:6px;border-radius:50%;flex:none;opacity:.9}
+.we1 b{font-weight:600;color:#cfd5de;font-variant-numeric:tabular-nums}
+.we1 span{overflow:hidden;text-overflow:ellipsis;color:#e6e9ee}
+.we1 small{color:#8e9195;overflow:hidden;text-overflow:ellipsis}
+.we1.bd span{color:#f2b6cf}.we1.done{opacity:.45}
+.sfwr .none{font-size:12px;color:#6f7680}
+.sfwr .cake{font-size:12px;letter-spacing:0;filter:saturate(.7)}
+.sfwr .more{font-size:12px;font-weight:600;color:#8e9195}
 .sfrng{margin-left:auto;height:26px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e6e9ee;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .sfrng[aria-pressed=true]{background:#e6e9ee;color:#0d1016;border-color:#e6e9ee}
 .bdy{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:none}
@@ -785,7 +763,8 @@ body.music.sphide #busTg2,body.music.sphide #mcTg{display:none!important}
 .bxn .m small{font-size:.55em;font-weight:600;margin-left:3px;opacity:.8}
 .bxn .s{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bxn .s .rt{vertical-align:1px;margin:0 3px 0 4px}
-.bxn.go .m,.bxn.go .lv{color:#ffd54a}.bxn.soon .m{color:#ffe9a8}
+.bxn.go .m,.bxn.go .lv{color:#ffd54a}
+.bxn.miss .m{opacity:.45}.bxn.miss .lv{color:#8e9195;font-weight:500}.bxn.soon .m{color:#ffe9a8}
 .bxn .lv{font-weight:600;color:#cfd5de}
 .bxn .dn{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .bxn{min-width:0}
@@ -972,7 +951,7 @@ body.tablet.extra .art{display:block}
       <div class="note" style="margin:0;opacity:.7" id="verRow"></div>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
     </div>
-    <div class="card sfc" id="sfCal"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span id="sfCalT">Kalender · 24 Std</span><button class="sfrng" id="sfRng" type="button" title="Ganze Woche anzeigen">Woche</button></div><div class="bdy" id="sfBday" hidden></div><ul class="ag" id="sfCalL"></ul></div>
+    <div class="card sfc" id="sfCal"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span id="sfCalT">Kalender · 24 Std</span><button class="sfrng" id="sfRng" type="button" title="Ganze Woche anzeigen">Woche</button></div><div class="bdy" id="sfBday" hidden></div><ul class="ag" id="sfCalL"></ul><div class="sfwk" id="sfWk"></div></div>
     <div id="wkw" class="wkbox" hidden></div>
     <div class="card pkc blk spk" id="pkw" hidden><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Pakete</span></div><div id="pk" role="status"></div></div>
     <div class="card wb blk swb" id="wb" role="status" hidden></div>
@@ -1360,7 +1339,6 @@ function dhl_(num, wait) {
   <div class="pknl" id="pkNewL"></div>
   <button class="btn go" id="pkNewOk" type="button">OK</button>
 </div>
-<div class="wkov" id="wkOv" hidden role="dialog" aria-label="Wochenansicht"><div class="wkoh"><h2>Woche</h2><small id="wkOvR"></small><button class="ico" id="wkOvX" type="button" aria-label="Zurück">×</button></div><div class="wkg" id="wkG"></div></div>
 <div class="pop" id="plPop" hidden>
   <div class="card wpop" role="dialog" aria-label="Orte entsperren">
     <h2>Orte entsperren <button class="ico" id="plClose" type="button" aria-label="Schließen">×</button></h2>
@@ -1427,7 +1405,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='2.4.0';
+const APP_VERSION='2.5.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2461,7 +2439,7 @@ function renderBusX(){
   $('busSrc').className='bxlive'+(live?'':' plan');
   $('busSrc').innerHTML=busSrc?`<i></i>${live?'Live':'Fahrplan'} <small>${agoT}</small>`:'';
   const any=BOARD.some(b=>b.lines.some(ln=>(busByLine[ln]||[]).length));
-  if(!any){$('busXL').innerHTML=`<div class="bxe">${busErr?esc(busErr):'Abfahrten werden geladen …'}</div>`;return}
+  if(!any){$('busXL').innerHTML=`<div class="bxe">${busErr?esc(busErr):busAt?'Gerade keine Abfahrten zum Hbf in den nächsten 2 Stunden.':'Abfahrten werden geladen …'}</div>`;return}
   const st=d=>{
     if(d.cancelled)return '<span class="cx">fällt aus</span>';
     if(!d.rt)return '<span class="pl">Plan</span>';
@@ -2475,17 +2453,18 @@ function renderBusX(){
       const all=(busByLine[ln]||[]).filter(d=>d.when-now>-30e3);
       const mins=d=>Math.max(0,Math.round((d.when-now)/60000));
       const i0=all.findIndex(d=>!d.cancelled&&mins(d)>=w);
-      const next=i0>=0?all[i0]:null;
-      const rest=(i0>=0?all.slice(i0+1):all).slice(0,2);
+      /* nothing reachable on foot any more? still show when the next one comes (dimmed) */
+      const reach=i0>=0,next=reach?all[i0]:(all.find(d=>!d.cancelled)||null);
+      const rest=next?all.slice(all.indexOf(next)+1,all.indexOf(next)+3):[];
       const ref=next||all[0];
       const col=ref&&hexOk(ref.c)?[hexOk(ref.c),hexOk(ref.tc)||'#ffffff']:(LINE_COL[ln]||['#3a3d41','#ffffff']);
       let big;
-      if(!next)big=`<div class="bxn"><span class="bxe">${all.length?'nicht mehr erreichbar':'keine Abfahrt'}</span></div>`;
+      if(!next)big=`<div class="bxn"><span class="bxe">${all.length?'fällt aus':'keine Abfahrt'}</span></div>`;
       else{
         const m=mins(next),lv=m-w;
-        const cls=lv<=1?' go':lv<=5?' soon':'';
+        const cls=!reach?' miss':lv<=1?' go':lv<=5?' soon':'';
         const then=rest.map(d=>d.cancelled?`<span class="cx">${hm(new Date(d.when))} fällt aus</span>`:`${mins(d)}${d.rt&&d.delay>=60?`<span class="dly">+${Math.round(d.delay/60)}</span>`:''}`).join(' · ');
-        big=`<div class="bxn${cls}" title="${esc(next.stop)} → Hbf ${hm(new Date(next.when))}${next.rt?' (Echtzeit)':' (Fahrplan)'}"><span class="m">${m<1?'jetzt':m}${m<1?'':'<small>Min</small>'}</span><span class="s">${hm(new Date(next.when))} ${st(next)}</span><span class="dn">${w?`<span class="lv">${lv<=0?'jetzt los!':'los in '+lv+' Min'}</span> · `:''}${then?'dann '+then:'dann keine'}</span></div>`;
+        big=`<div class="bxn${cls}" title="${esc(next.stop)} → Hbf ${hm(new Date(next.when))}${next.rt?' (Echtzeit)':' (Fahrplan)'}"><span class="m">${m<1?'jetzt':m}${m<1?'':'<small>Min</small>'}</span><span class="s">${hm(new Date(next.when))} ${st(next)}</span><span class="dn">${!reach?'<span class="lv">nicht mehr erreichbar</span> · ':w?`<span class="lv">${lv<=0?'jetzt los!':'los in '+lv+' Min'}</span> · `:''}${then?'dann '+then:'dann keine'}</span></div>`;
       }
       const small=rest.map(d=>`<div class="bxd${d.cancelled?' cxs':''}"><b>${d.cancelled?hm(new Date(d.when)):mins(d)<1?'jetzt':mins(d)+' Min'}</b><small>${d.cancelled?'<span class="cx">fällt aus</span>':hm(new Date(d.when))+' '+st(d)}</small></div>`).join('');
       return `<div class="bxr"><span class="ln" style="background:${col[0]};color:${col[1]}">${esc(ln)}</span>${big}</div>`;
@@ -2671,54 +2650,6 @@ window.DP_HOME_LL=DP_HOME;
   window.dpWorkLoad=()=>load(false);
   setInterval(()=>load(false),30e3);
   setTimeout(()=>window.dpWork(),1500);
-}
-
-/* week window: Monday–Sunday of the current week. Days before today have no data from the script (it delivers from
-   today on) – they stay empty for this week. Birthdays and all-day entries on top, then appointments with time and place. */
-{
-  const ov=$('wkOv');let closeT=0;
-  const WD=new Intl.DateTimeFormat('de-DE',{weekday:'short'}),DM=new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short'});
-  const isBd=e=>/geburtstag|birthday|bday/i.test(e.calendar||'')||/geburtstag|birthday/i.test(e.title);
-  const tint=c=>okColor(c)+'2e';
-  const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>';
-  function render(){
-    const now=new Date(),t0=new Date(now);t0.setHours(0,0,0,0);
-    const mon=new Date(t0);mon.setDate(mon.getDate()-((t0.getDay()+6)%7));
-    const days=[...Array(7)].map((_,i)=>{const a=new Date(mon);a.setDate(a.getDate()+i);const b=new Date(a);b.setDate(b.getDate()+1);return [a,b]});
-    $('wkOvR').textContent=DM.format(days[0][0])+' – '+DM.format(days[6][0]);
-    if(!calUrl){$('wkG').innerHTML='<div class="wvempty" style="grid-column:1/-1;padding:30px">Kalender noch nicht verbunden (Info → Google-Skript).</div>';return}
-    $('wkG').innerHTML=days.map(([a,b],i)=>{
-      const past=b<=t0,today=+a===+t0,we=i>=5;
-      const head=`<div class="wvdh"><span class="wd">${WD.format(a).replace('.','')}</span><span class="dn">${a.getDate()}</span><span class="mo">${a.getDate()===1||i===0?new Intl.DateTimeFormat('de-DE',{month:'short'}).format(a):'&nbsp;'}</span></div>`;
-      if(past)return `<div class="wkc7 past${we?' we':''}" style="--i:${i}">${head}<div class="wvb"><div class="wvempty">–</div></div></div>`;
-      const list=(evs||[]).filter(e=>e.s<b&&e.e>a);
-      const allDay=list.filter(e=>e.allDay||(e.s<=a&&e.e>=b)).sort((x,y)=>isBd(y)-isBd(x));
-      const timed=list.filter(e=>!allDay.includes(e)).sort((x,y)=>x.s-y.s);
-      const ad=allDay.map(e=>`<div class="wvad${isBd(e)?' bd':''}" style="background:${okColor(e.color)}" title="${esc(e.title)}">${isBd(e)?'🎂 ':''}${esc(e.title)}</div>`).join('');
-      const tm=timed.map(e=>{
-        const p=e.e<=now,cur=e.s<=now&&e.e>now;
-        return `<div class="wve${p?' past':''}${cur?' now':''}" style="--c:${okColor(e.color)};--t:${tint(e.color)}" title="${esc(hm(e.s)+'–'+hm(e.e)+' '+e.title+(e.location?' · '+e.location:''))}"><span class="r0">${hm(e.s<a?a:e.s)}–${hm(e.e>b?b:e.e)}</span><span class="r1">${esc(e.title)}</span>${e.location?`<span class="wl">${PIN}${esc(e.location)}</span>`:''}</div>`;
-      }).join('');
-      return `<div class="wkc7${today?' today':''}${we?' we':''}" style="--i:${i}">${head}<div class="wvb">${ad+tm||'<div class="wvempty">frei</div>'}</div></div>`;
-    }).join('');
-    /* no scrolling: per day hide the last entries and show "N weitere" */
-    requestAnimationFrame(()=>{
-      for(const box of $('wkG').querySelectorAll('.wvb')){
-        if(box.scrollHeight<=box.clientHeight+1)continue;
-        const items=[...box.children];let cut=0;
-        const more=document.createElement('div');more.className='wvmore';box.appendChild(more);
-        while(box.scrollHeight>box.clientHeight+1&&items.length>1){items.pop().remove();cut++;more.textContent='+ '+cut+' weitere'}
-      }
-    });
-  }
-  const open=()=>{render();ov.classList.remove('anim');void ov.offsetWidth;ov.classList.add('anim');ov.hidden=false;clearTimeout(closeT);closeT=setTimeout(close,120e3)};
-  const close=()=>{ov.hidden=true;clearTimeout(closeT)};
-  window.dpWeekOpen=open;
-  $('wkOvX').addEventListener('click',close);
-  ov.addEventListener('click',e=>{if(e.target===ov)close()});
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
-  addEventListener('resize',()=>{if(!ov.hidden){ov.classList.remove('anim');render()}});
-  setInterval(()=>{if(!ov.hidden){ov.classList.remove('anim');render()}},60e3);
 }
 
 /* Werder Bremen: card only on match days (OpenLigaDB, free, no key) */
@@ -3477,12 +3408,15 @@ window.dpLayoutWatch=cb=>{
     if(!calUrl){el.innerHTML='<li><span class="empty">Kalender noch nicht verbunden (Info → Google-Skript).</span></li>';return}
     const now=new Date(),[a]=dayBounds(),t1=new Date(a);t1.setDate(t1.getDate()+1);const t2=new Date(t1);t2.setDate(t2.getDate()+1);
     const lbl=d=>d<t1?'Heute':d<t2?'Morgen':fmtL.format(d);
-    const week=false;
-    $('sfRng').textContent='Woche';$('sfRng').title='Wochenansicht öffnen';
-    $('sfCalT').textContent='Kalender · '+(week?'7 Tage':'24 Std');
+    const week=store.get('dp_calrange','24h')==='week';
+    $('sfCal').classList.toggle('wk',week);
+    $('sfRng').textContent=week?'24 Std':'Woche';$('sfRng').setAttribute('aria-pressed',String(week));$('sfRng').title=week?'Nächste 24 Stunden':'Ganze Woche (Mo–So)';
+    $('sfCalT').textContent='Kalender · '+(week?'Woche':'24 Std');
     /* birthdays: small strip (next 7 days), not in the list */
     const isBd=e=>/geburtstag|birthday|bday/i.test(e.calendar||'')||/geburtstag|birthday/i.test(e.title);
     const bdName=t=>String(t).replace(/['’]s birthday/i,'').replace(/^(.*[^s])s\s+geburtstag$/i,'$1').replace(/\s+hat\s+geburtstag$/i,'').replace(/geburtstag(e)?\s*(von|:)?/i,'').replace(/^\s*[-–:]\s*|\s*[-–:]\s*$/g,'').trim()||t;
+    window.dpBdName=bdName;
+    if(week){sfWeek();return}
     const wEnd=new Date(a);wEnd.setDate(wEnd.getDate()+7);
     const bds=(evs||[]).filter(e=>isBd(e)&&e.e>a&&e.s<wEnd);
     const fmtW=new Intl.DateTimeFormat('de-DE',{weekday:'short'});
@@ -3506,7 +3440,41 @@ window.dpLayoutWatch=cb=>{
       if(cut){const m=document.createElement('li');m.className='more';m.textContent='+ '+cut+(cut===1?' weiterer Termin':' weitere Termine');el.appendChild(m);while(el.scrollHeight>el.clientHeight+1&&items.length>1){const it=items.pop();if(!it.classList.contains('sfd')){++cut;m.textContent='+ '+cut+(cut===1?' weiterer Termin':' weitere Termine')};it.remove()}}
     });
   }
-  $('sfRng').addEventListener('click',()=>{if(window.dpWeekOpen)window.dpWeekOpen()});
+  /* week mode of the calendar card: Monday–Sunday, one row per day; days before today have no data (script delivers from today) */
+  function sfWeek(){
+    const el=$('sfWk');
+    if(!calUrl){el.innerHTML='<div class="sfwr"><span></span><span class="none">Kalender noch nicht verbunden</span></div>';return}
+    const now=new Date(),t0=new Date(now);t0.setHours(0,0,0,0);
+    const mon=new Date(t0);mon.setDate(mon.getDate()-((t0.getDay()+6)%7));
+    const WD=new Intl.DateTimeFormat('de-DE',{weekday:'short'});
+    const isBd=e=>/geburtstag|birthday|bday/i.test(e.calendar||'')||/geburtstag|birthday/i.test(e.title);
+    el.innerHTML=[...Array(7)].map((_,i)=>{
+      const a=new Date(mon);a.setDate(a.getDate()+i);const b=new Date(a);b.setDate(b.getDate()+1);
+      const past=b<=t0,today=+a===+t0;
+      const head=`<span class="sfdd">${WD.format(a).replace('.','')}<b>${a.getDate()}.</b></span>`;
+      if(past)return `<div class="sfwr past">${head}<span class="sfev"><span class="none">–</span></span></div>`;
+      const dayEv=(evs||[]).filter(e=>e.s<b&&e.e>a);
+      const bds=dayEv.filter(isBd);
+      const list=dayEv.filter(e=>!isBd(e)).sort((x,y)=>((x.allDay?0:1)-(y.allDay?0:1))||(x.s-y.s));
+      const items=list.map(e=>{
+        const bd=isBd(e),all=e.allDay||(e.s<=a&&e.e>=b);
+        const t=bd?'🎂':all?'ganztägig':hm(e.s<a?a:e.s);
+        return `<span class="we1${bd?' bd':''}${!all&&e.e<=now?' done':''}" title="${esc((all?'':hm(e.s)+'–'+hm(e.e)+' ')+e.title+(e.location?' · '+e.location:''))}"><i style="background:${okColor(e.color)}"></i><b>${t}</b><span>${esc(bd&&window.dpBdName?window.dpBdName(e.title):e.title)}</span>${e.location&&!bd?`<small>· ${esc(e.location)}</small>`:''}</span>`;
+      }).join('');
+      const cake=bds.length?`<span class="cake" title="${esc(bds.map(e=>window.dpBdName?window.dpBdName(e.title):e.title).join(', '))} – Geburtstag">🎂</span>`:'';
+      return `<div class="sfwr${today?' today':''}">${head.replace('</span>',cake+'</span>')}<span class="sfev">${items||'<span class="none">frei</span>'}</span></div>`;
+    }).join('');
+    /* no scrolling: per day drop the last entries and show "+N" */
+    requestAnimationFrame(()=>{
+      for(const row of el.querySelectorAll('.sfwr')){
+        const ev=row.querySelector('.sfev');const over=()=>ev.scrollHeight>ev.clientHeight+1||row.scrollHeight>row.clientHeight+1;
+        if(!ev||!over())continue;
+        const items=[...ev.querySelectorAll('.we1')];let cut=0;const more=document.createElement('span');more.className='more';ev.appendChild(more);
+        while(over()&&items.length>1){items.pop().remove();cut++;more.textContent='+'+cut+' weitere'}
+      }
+    });
+  }
+  $('sfRng').addEventListener('click',()=>{store.set('dp_calrange',store.get('dp_calrange','24h')==='week'?'24h':'week');sfCal();const c=$('sfCal');c.classList.remove('swapin');void c.offsetWidth;c.classList.add('swapin')});
   window.dpSideFill=()=>{if(document.body.classList.contains('sphide'))sfCal()};
   window.dpSpVis();
   window.dpSideFill();

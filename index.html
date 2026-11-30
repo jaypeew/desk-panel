@@ -689,30 +689,15 @@ body.tablet.rt2 .art{display:none!important}body.tablet.rt2 .mus .c{width:44px!i
 .sib.spb.live:not([aria-pressed=true]){animation:pkpulse 2.4s ease-in-out infinite}
 /* Spotify card hidden: when nothing plays, or tapped away via the Spotify symbol */
 body.sphide .mus{display:none!important}
-/* nothing left on the right but the symbols: the right column shrinks to the symbol bar, the left side gets the width */
-/* nothing else on the right: calendar and departures move there as larger cards (the small boxes on the left step aside) */
-.sfx{display:none;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
-body.sidefill .sfx{display:flex}
-body.sidefill #scal,body.sidefill #sbus,body.sidefill #mcal{display:none!important}
-.sfc{flex:1 1 0}.sfv{flex:0 0 auto;max-height:65%}
-html body .side>.sfv.lastb.lastb{flex-grow:0!important}
+/* Spotify hidden: the calendar takes Spotify's place on the right, at the same size; the Spotify symbol switches back */
+.sfc{display:none;flex-direction:column;gap:8px;min-height:0;overflow:hidden;flex:1 1 0}
+body.music.sphide .sfc{display:flex}
 .sfh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:rgba(255,255,255,.6);flex:none}
 .sfh svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
-.sfh small{margin-left:auto;font-weight:500;color:var(--dim);font-size:12px}
 .sfc .ag li.sfd{display:block;padding:10px 0 2px;border-bottom:0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
 .sfc .ag li.sfd:first-child{padding-top:0}
 .sfc .ag .tm{font-size:17px}.sfc .ag .ti{font-size:15px}
-.sfc .empty,.sfv .empty{color:var(--dim);font-size:14px}
-#sfVbnL{display:flex;flex-direction:column;gap:12px;overflow-y:auto;min-height:0}
-.sfs h4{margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,.75);cursor:pointer;display:flex;gap:8px;align-items:baseline}
-.sfs h4 small{font-weight:400;color:var(--dim)}
-.sfr{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:3px 0}
-.sfr .ln{border-radius:7px;text-align:center;line-height:26px;font-weight:700;font-size:14px}
-.sft{display:flex;flex-wrap:wrap;gap:6px 14px;font-variant-numeric:tabular-nums}
-.sft span{font-size:15px;white-space:nowrap}.sft span:first-child{font-size:18px;font-weight:600}
-.sft .miss{opacity:.4}.sft .go{color:#ffd54a}.sft .late{color:#ff8a6b;font-size:12px;font-weight:600;margin-left:3px}
-.sft .x{color:#ff8a6b;text-decoration:line-through}
-.sft .lg{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#0d1016;background:#ffd54a;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:2px}
+.sfc .empty{color:var(--dim);font-size:14px}
 .sib.pkb{position:relative;color:#ffd95a;border-color:rgba(255,204,0,.35);background:rgba(255,204,0,.1)}
 .sib.pkb[aria-pressed=true]{background:#ffcc00;color:#2a2000;border-color:#ffcc00}
 .sib.pkb.hot{animation:pkpulse 2.4s ease-in-out infinite}
@@ -887,8 +872,7 @@ body.tablet.extra .art{display:block}
       <div class="note" style="margin:0;opacity:.7" id="verRow"></div>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
     </div>
-    <div class="card sfx sfc" id="sfCal"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Kalender</span></div><ul class="ag" id="sfCalL"></ul></div>
-    <div class="card sfx sfv" id="sfVbn"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Abfahrten zum Hbf</span><small id="sfSrc"></small></div><div id="sfVbnL"></div></div>
+    <div class="card sfc" id="sfCal"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Kalender</span></div><ul class="ag" id="sfCalL"></ul></div>
     <div id="wkw" class="wkbox" hidden></div>
     <div class="card pkc blk spk" id="pkw" hidden><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Pakete</span></div><div id="pk" role="status"></div></div>
     <div class="card wb blk swb" id="wb" role="status" hidden></div>
@@ -1341,7 +1325,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='1.7.0';
+const APP_VERSION='1.7.1';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3186,14 +3170,17 @@ window.dpLayoutWatch=cb=>{
 /* tablet / PC landscape: line the boxes up – Spotify starts level with the weather box, and both are equally tall,
    so the boxes underneath (calendar/bus vs. work/packages) start on the same line too */
 {
-  const side=document.querySelector('.side'),now=$('now'),mus=$('vMusic');
-  let raf=0;
+  const side=document.querySelector('.side'),now=$('now'),spCard=$('vMusic'),calCard=$('sfCal');
+  let raf=0,mus=spCard;
   const clock=document.querySelector('.clock');
   const over=()=>side.scrollHeight-side.clientHeight;
   const put=(st,prop,v)=>{if(st[prop]!==v)st[prop]=v};
   function align(){
     raf=0;
     const B=document.body.classList;
+    /* the card in Spotify's slot: Spotify, or the calendar while Spotify is hidden */
+    mus=B.contains('sphide')?calCard:spCard;
+    const idle=mus===spCard?calCard:spCard;idle.style.marginTop='';idle.style.minHeight='';
     const on=B.contains('tablet')&&innerWidth>innerHeight&&B.contains('music');
     const before=[mus.style.marginTop,now.style.minHeight,mus.style.minHeight,B.contains('rt1'),B.contains('rt2')].join('|');
     mus.style.marginTop='';now.style.minHeight='';mus.style.minHeight='';B.remove('rt1','rt2');
@@ -3266,13 +3253,13 @@ window.dpLayoutWatch=cb=>{
   window.dpPkBtn();
 }
 
-/* Spotify card: shown while Spotify plays somewhere, hidden otherwise. The Spotify symbol opens or hides it at any time;
-   that choice holds until playback starts or stops, then the automatic rule applies again. */
+/* Spotify slot on the right: Spotify while it plays, otherwise the calendar in the same place and size.
+   The Spotify symbol switches between the two at any time; that choice holds until playback starts or stops. */
 {
   const b=$('spBtn');let ovr=null,wasLive=null;
   const live=()=>!!(st&&st.item);
   const shown=()=>!document.body.classList.contains('sphide')&&document.body.classList.contains('music');
-  const aria=()=>{const s=shown();b.setAttribute('aria-pressed',String(s));const t=s?'Spotify ausblenden':'Spotify einblenden';b.title=t;b.setAttribute('aria-label',t)};
+  const aria=()=>{const s=shown();b.setAttribute('aria-pressed',String(s));const t=s?'Kalender statt Spotify anzeigen':'Spotify anzeigen';b.title=t;b.setAttribute('aria-label',t)};
   window.dpSpVis=()=>{
     const l=live();
     if(wasLive!==null&&l!==wasLive)ovr=null;
@@ -3282,20 +3269,13 @@ window.dpLayoutWatch=cb=>{
     document.body.classList.toggle('sphide',!show);
     b.classList.toggle('live',l);
     aria();
-    if(changed&&window.dpClock)window.dpClock();
+    if(changed){window.dpSideFill();if(window.dpClock)window.dpClock();if(window.dpAlign)window.dpAlign()}
   };
   b.addEventListener('click',()=>{
     if(shown())ovr=false;else{ovr=true;setTab('music')}
     window.dpSpVis();
   });
   new MutationObserver(aria).observe(document.body,{attributes:true,attributeFilter:['class']});
-  window.dpSpVis();
-  /* right column otherwise empty (no Spotify, Info, packages, way-to-work card) → body.sidefill: calendar + departures cards there */
-  const side=document.querySelector('.side');let raf=0;
-  const fit=()=>{raf=0;
-    const empty=[...side.children].every(c=>c.classList.contains('sbar')||c.classList.contains('sfx')||c.hidden||getComputedStyle(c).display==='none');
-    if(document.body.classList.contains('sidefill')!==empty){document.body.classList.toggle('sidefill',empty);if(empty)window.dpSideFill();if(window.dpClock)window.dpClock()}
-  };
   const fmtL=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long'});
   function sfCal(){
     const el=$('sfCalL');
@@ -3314,35 +3294,9 @@ window.dpLayoutWatch=cb=>{
     }
     el.innerHTML=h;
   }
-  function sfVbn(){
-    const now=Date.now();
-    $('sfSrc').textContent=busSrc==='vbn'?'VBN Echtzeit':busSrc==='tt'?'Fahrplan':'';
-    const any=BOARD.some(b=>b.lines.some(ln=>(busByLine[ln]||[]).length));
-    if(!any){$('sfVbnL').innerHTML=`<div class="empty">${busErr?esc(busErr):'Abfahrten werden geladen …'}</div>`;return}
-    $('sfVbnL').innerHTML=BOARD.map(b=>{
-      const w=+walk[b.key]||0;
-      const rows=b.lines.map(ln=>{
-        const l=(busByLine[ln]||[]).filter(d=>d.when-now>-30e3).slice(0,4);
-        const d0=l[0];
-        const col=d0&&hexOk(d0.c)?[hexOk(d0.c),hexOk(d0.tc)||'#ffffff']:(LINE_COL[ln]||['#3a3d41','#ffffff']);
-        const ts=l.length?l.map((d,i)=>{
-          const m=Math.max(0,Math.round((d.when-now)/60000));
-          if(d.cancelled)return `<span class="x">${hm(new Date(d.when))}</span>`;
-          const miss=w&&m<w,go=!miss&&w&&m-w<=1;
-          const late=d.delay>=60?`<span class="late">+${Math.round(d.delay/60)}</span>`:'';
-          return `<span class="${miss?'miss':go?'go':''}" title="${hm(new Date(d.when))}${d.rt?' (Echtzeit)':' (Fahrplan)'}">${m<1?'jetzt':m+' Min'}${late}${go&&i===l.findIndex(x=>!x.cancelled&&Math.round((x.when-now)/60000)>=w)?'<span class="lg">los!</span>':''}</span>`;
-        }).join(''):'<span class="empty">keine Abfahrt</span>';
-        return `<div class="sfr"><span class="ln" style="background:${col[0]};color:${col[1]}">${esc(ln)}</span><span class="sft">${ts}</span></div>`;
-      }).join('');
-      return `<div class="sfs"><h4 data-k="${b.key}" title="Fußweg einstellen">${esc(b.label)}<small>${w?w+' Min Fußweg':''}</small></h4>${rows}</div>`;
-    }).join('');
-  }
-  window.dpSideFill=()=>{if(!document.body.classList.contains('sidefill'))return;sfCal();sfVbn()};
-  $('sfVbnL').addEventListener('click',e=>{const h=e.target.closest('h4[data-k]');if(h)walkOpen(h.dataset.k)});
-  const req=()=>{if(!raf)raf=requestAnimationFrame(fit)};
-  new MutationObserver(req).observe(side,{attributes:true,attributeFilter:['hidden','class'],subtree:true,childList:true});
-  new MutationObserver(req).observe(document.body,{attributes:true,attributeFilter:['class']});
-  req();
+  window.dpSideFill=()=>{if(document.body.classList.contains('sphide'))sfCal()};
+  window.dpSpVis();
+  window.dpSideFill();
 }
 
 /* display protection: shift the whole panel a few pixels every 3 minutes (prevents OLED burn-in) */

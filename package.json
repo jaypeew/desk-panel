@@ -1,6 +1,6 @@
 {
   "name": "desk-panel",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "private": true,
   "description": "Handy Desk Panel – lokaler Server mit VBN-OTP-Proxy",
   "scripts": {

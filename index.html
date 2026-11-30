@@ -695,31 +695,33 @@ body.sphide .mus{display:none!important}
 /* Spotify hidden: the calendar takes Spotify's place on the right, at the same size; the Spotify symbol switches back */
 .sfc{display:none;flex-direction:column;gap:8px;min-height:0;overflow:hidden;flex:1 1 0}
 #sfCalL{overflow:hidden!important}
-/* week inside the calendar card: one small box per day (2 × 4 grid, the 8th box lists the birthdays of the week) */
-.sfwk{display:none;flex:1;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
+/* week inside the calendar card: a calm time grid (Mon–Sun), blocks sized by duration, overlapping ones side by side */
+.sfwk{display:none;flex:1;min-height:0;flex-direction:column;gap:4px}
 .sfc.wk #sfCalL,.sfc.wk #sfBday{display:none!important}
-.sfc.wk .sfwk{display:grid}
-/* low card (e.g. the Öffi card is open as well): 4 × 2 boxes instead of 2 × 4 */
-.sfwk.w4{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
-.sfwk.w4 .wbx{padding:5px 7px}.sfwk.w4 .wbe small{display:none}.sfwk.w4 .wbe{font-size:12px}
-.wbx{display:flex;flex-direction:column;gap:3px;min-width:0;min-height:0;overflow:hidden;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
-.wbx.today{border-color:rgba(138,180,248,.45);background:rgba(138,180,248,.07)}
-.wbx.past{opacity:.38}
-.wbh{display:flex;align-items:baseline;gap:6px;flex:none;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8e9195}
-.wbh b{font-size:15px;font-weight:600;letter-spacing:0;color:#e6e9ee;font-variant-numeric:tabular-nums}
-.wbx.today .wbh,.wbx.today .wbh b{color:#8ab4f8}
-.wbh .cake{margin-left:auto;font-size:12px;letter-spacing:0}
-.wbl{display:flex;flex-direction:column;gap:2px;min-height:0;overflow:hidden;flex:1}
-.wbe{display:flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap;min-width:0;line-height:1.35;flex:none}
-.wbe i{width:6px;height:6px;border-radius:50%;flex:none}
-.wbe b{font-weight:600;color:#cfd5de;font-variant-numeric:tabular-nums;flex:none}
-.wbe span{overflow:hidden;text-overflow:ellipsis;color:#e6e9ee;min-width:0}
-.wbe small{color:#8e9195;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 0}
-.wbe.done{opacity:.45}
-.wbx .none{font-size:12px;color:#6f7680}
-.wbx .more{font-size:11.5px;font-weight:600;color:#8e9195;flex:none}
-.wbx.bdx .wbh{color:#d79ab6}
-.wbx.bdx .wbe span{color:#f2c6d8}
+.sfc.wk .sfwk{display:flex}
+.tgh,.tga,.tgb{display:grid;grid-template-columns:22px repeat(7,minmax(0,1fr));flex:none}
+.tgh>div{text-align:center;line-height:1.1;padding-bottom:2px}
+.tgh .wd{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;color:#8e9195;text-transform:uppercase}
+.tgh b{display:inline-grid;place-items:center;font-size:14px;font-weight:600;color:#e6e9ee;width:24px;height:24px;border-radius:50%;font-variant-numeric:tabular-nums}
+.tgh .t .wd{color:#8ab4f8}.tgh .t b{background:#8ab4f8;color:#0d1016}
+.tgh .p{opacity:.4}
+.tga>div{min-width:0;padding:0 2px;display:flex;flex-direction:column;gap:2px}
+.tga .ad{font-size:10.5px;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.07);color:#cfd5de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tga .ad.bd{background:rgba(242,166,200,.14);color:#f2c6d8}
+.tgb{flex:1;min-height:0;position:relative}
+.tgx{position:relative;overflow:hidden;border-right:1px solid rgba(255,255,255,.05)}
+.tgx.p{opacity:.4}
+.tgx.t{background:rgba(138,180,248,.045)}
+.tgl{position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.05)}
+.tgg{position:relative}
+.tgg span{position:absolute;right:3px;transform:translateY(-50%);font-size:9.5px;color:#6f7680;font-variant-numeric:tabular-nums}
+.tge{position:absolute;box-sizing:border-box;padding:2px 3px 2px 4px;border-radius:4px;background:#1f2430;border-left:2px solid var(--c);box-shadow:0 0 0 1px #12151b;overflow:hidden;font-size:10px;line-height:1.2;color:#e6e9ee}
+.tge b{display:block;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow-wrap:normal;word-break:normal}
+.tge small{display:block;color:#8e9195;font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tge.done{opacity:.5}
+.tge.short b{-webkit-line-clamp:2}.tge.short small{display:none}
+.tgnow{position:absolute;left:0;right:0;height:0;border-top:1.5px solid #8ab4f8;z-index:2}
+.tgnow::before{content:"";position:absolute;left:-3px;top:-4px;width:6px;height:6px;border-radius:50%;background:#8ab4f8}
 .sfrng{margin-left:auto;height:26px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e6e9ee;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .sfrng[aria-pressed=true]{background:#e6e9ee;color:#0d1016;border-color:#e6e9ee}
 .bdy{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:none}
@@ -1410,7 +1412,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='2.6.0';
+const APP_VERSION='2.7.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3449,43 +3451,55 @@ window.dpLayoutWatch=cb=>{
       if(cut){const m=document.createElement('li');m.className='more';m.textContent='+ '+cut+(cut===1?' weiterer Termin':' weitere Termine');el.appendChild(m);while(el.scrollHeight>el.clientHeight+1&&items.length>1){const it=items.pop();if(!it.classList.contains('sfd')){++cut;m.textContent='+ '+cut+(cut===1?' weiterer Termin':' weitere Termine')};it.remove()}}
     });
   }
-  /* week mode of the calendar card: Monday–Sunday as small boxes; days before today have no data (script delivers from today) */
+  /* week mode of the calendar card: Monday–Sunday as a time grid. Days before today have no data (the script delivers
+     from today on) – they stay empty for this week. All-day entries and birthdays in a row above the grid. */
   function sfWeek(){
     const el=$('sfWk');
-    if(!calUrl){el.innerHTML='<div class="wbx" style="grid-column:1/-1"><span class="none">Kalender noch nicht verbunden</span></div>';return}
+    if(!calUrl){el.innerHTML='<span class="none" style="padding:8px">Kalender noch nicht verbunden</span>';return}
     const now=new Date(),t0=new Date(now);t0.setHours(0,0,0,0);
     const mon=new Date(t0);mon.setDate(mon.getDate()-((t0.getDay()+6)%7));
     const WD=new Intl.DateTimeFormat('de-DE',{weekday:'short'});
     const isBd=e=>/geburtstag|birthday|bday/i.test(e.calendar||'')||/geburtstag|birthday/i.test(e.title);
     const bdN=t=>window.dpBdName?window.dpBdName(t):t;
-    const weekBds=[];
-    const boxes=[...Array(7)].map((_,i)=>{
+    const days=[...Array(7)].map((_,i)=>{
       const a=new Date(mon);a.setDate(a.getDate()+i);const b=new Date(a);b.setDate(b.getDate()+1);
-      const past=b<=t0,today=+a===+t0;
-      const dayEv=past?[]:(evs||[]).filter(e=>e.s<b&&e.e>a);
-      const bds=dayEv.filter(isBd);bds.forEach(e=>weekBds.push({e,a}));
-      const head=`<div class="wbh">${WD.format(a).replace('.','')}<b>${a.getDate()}.</b>${bds.length?`<span class="cake" title="${esc(bds.map(e=>bdN(e.title)).join(', '))}">🎂</span>`:''}</div>`;
-      if(past)return `<div class="wbx past">${head}<div class="wbl"><span class="none">–</span></div></div>`;
-      const list=dayEv.filter(e=>!isBd(e)).sort((x,y)=>((x.allDay?0:1)-(y.allDay?0:1))||(x.s-y.s));
-      const items=list.map(e=>{
-        const all=e.allDay||(e.s<=a&&e.e>=b);
-        return `<div class="wbe${!all&&e.e<=now?' done':''}" title="${esc((all?'ganztägig ':hm(e.s)+'–'+hm(e.e)+' ')+e.title+(e.location?' · '+e.location:''))}"><i style="background:${okColor(e.color)}"></i><b>${all?'ganzt.':hm(e.s<a?a:e.s)}</b><span>${esc(e.title)}</span>${e.location?`<small>${esc(e.location)}</small>`:''}</div>`;
-      }).join('');
-      return `<div class="wbx${today?' today':''}">${head}<div class="wbl">${items||'<span class="none">frei</span>'}</div></div>`;
+      const past=b<=t0,ev=past?[]:(evs||[]).filter(e=>e.s<b&&e.e>a);
+      const all=ev.filter(e=>isBd(e)||e.allDay||(e.s<=a&&e.e>=b));
+      const timed=ev.filter(e=>!all.includes(e)).map(e=>({e,s:Math.max(+e.s,+a),en:Math.min(+e.e,+b)})).sort((x,y)=>x.s-y.s||y.en-x.en);
+      return {a,b,past,today:+a===+t0,all,timed};
     });
-    const DW=new Intl.DateTimeFormat('de-DE',{weekday:'short'});
-    boxes.push(`<div class="wbx bdx"><div class="wbh">🎂 Geburtstage</div><div class="wbl">${weekBds.length?weekBds.map(({e,a})=>`<div class="wbe"><b>${DW.format(a).replace('.','')}</b><span>${esc(bdN(e.title))}</span></div>`).join(''):'<span class="none">diese Woche keine</span>'}</div></div>`);
-    el.innerHTML=boxes.join('');
-    /* no scrolling: per box drop the last entries and show "+N weitere" */
-    requestAnimationFrame(()=>{
-      el.classList.toggle('w4',el.clientHeight<300);
-      for(const box of el.querySelectorAll('.wbx')){
-        const l=box.querySelector('.wbl');const over=()=>l.scrollHeight>l.clientHeight+1;
-        if(!l||!over())continue;
-        const items=[...l.querySelectorAll('.wbe')];let cut=0;const more=document.createElement('span');more.className='more';l.appendChild(more);
-        while(over()&&items.length>1){items.pop().remove();cut++;more.textContent='+'+cut+' weitere'}
+    /* hour range: at least 8–18, widened to the appointments of the week */
+    let h0=8,h1=18;
+    for(const d of days)for(const t of d.timed){const s=(t.s-d.a)/36e5,e=(t.en-d.a)/36e5;h0=Math.min(h0,Math.floor(s));h1=Math.max(h1,Math.ceil(e))}
+    h0=Math.max(0,h0);h1=Math.min(24,h1);if(h1-h0>12)h1=h0+12;const span=h1-h0;
+    const pct=(ms,a)=>((ms-a)/36e5-h0)/span*100;
+    /* side by side: lanes within groups of overlapping appointments */
+    for(const d of days){
+      let group=[],end=0;const flush=()=>{const n=Math.max(...group.map(x=>x.lane))+1;group.forEach(x=>x.n=n);group=[]};
+      for(const t of d.timed){
+        if(group.length&&t.s>=end)flush();
+        const used=group.filter(x=>x.en>t.s).map(x=>x.lane);let l=0;while(used.includes(l))l++;
+        t.lane=l;group.push(t);end=Math.max(end,t.en);
       }
-    });
+      if(group.length)flush();
+    }
+    const head=`<div class="tgh"><div></div>${days.map(d=>`<div class="${d.today?'t':d.past?'p':''}"><span class="wd">${WD.format(d.a).replace('.','')}</span><b>${d.a.getDate()}</b></div>`).join('')}</div>`;
+    const anyAll=days.some(d=>d.all.length);
+    const allRow=anyAll?`<div class="tga"><div></div>${days.map(d=>{const l=d.all;const x=l.slice(0,2).map(e=>`<span class="ad${isBd(e)?' bd':''}" title="${esc(e.title)}">${isBd(e)?'🎂 '+esc(bdN(e.title)):esc(e.title)}</span>`).join('');return `<div>${x}${l.length>2?`<span class="ad">+${l.length-2}</span>`:''}</div>`}).join('')}</div>`:'';
+    const step=span>12?2:1;
+    let gut='',lines='';
+    for(let h=h0;h<=h1;h+=step){const y=(h-h0)/span*100;if(h>h0&&h<h1)gut+=`<span style="top:${y}%">${pad(h)}</span>`;lines+=`<div class="tgl" style="top:${y}%"></div>`}
+    const cols=days.map(d=>{
+      const blocks=d.timed.map(t=>{
+        const top=pct(t.s,d.a),hgt=Math.max(pct(t.en,d.a)-top,0),off=Math.min(t.lane*28,56);
+        const short=(t.en-t.s)<80*6e4;
+        const tt=String(t.e.title).replace(/^\s*hochschule\s*[-–:]\s*/i,'');
+        return `<div class="tge${t.en<=+now?' done':''}${short?' short':''}" style="--c:${okColor(t.e.color)};top:${top}%;height:calc(${hgt}% - 2px);left:calc(${off}% + 1px);width:calc(${100-off}% - 2px);z-index:${t.lane+1}" title="${esc(hm(t.e.s)+'–'+hm(t.e.e)+' '+t.e.title+(t.e.location?' · '+t.e.location:''))}"><b>${esc(tt)}</b><small>${hm(t.e.s)}${t.e.location?' · '+esc(t.e.location):''}</small></div>`;
+      }).join('');
+      const nowLine=d.today&&now.getHours()>=h0&&now.getHours()<h1?`<div class="tgnow" style="top:${pct(+now,d.a)}%"></div>`:'';
+      return `<div class="tgx${d.today?' t':d.past?' p':''}">${lines}${blocks}${nowLine}</div>`;
+    }).join('');
+    el.innerHTML=head+allRow+`<div class="tgb"><div class="tgg">${gut}</div>${cols}</div>`;
   }
   $('sfRng').addEventListener('click',()=>{store.set('dp_calrange',store.get('dp_calrange','24h')==='week'?'24h':'week');sfCal();const c=$('sfCal');c.classList.remove('swapin');void c.offsetWidth;c.classList.add('swapin')});
   window.dpSideFill=()=>{if(document.body.classList.contains('sphide'))sfCal()};

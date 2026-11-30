@@ -278,6 +278,20 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .pkx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2}
 .cr{font-size:12px;font-weight:700;border-radius:6px;padding:0 7px;line-height:22px;min-width:52px;text-align:center}
 .cr.dh{background:#ffcc00;color:#8a0410}.cr.hm{background:#0b5fa5;color:#e8f3fc}
+/* new-package notice: stays until tapped away, shown once per package */
+.pknew{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:25;width:min(460px,calc(100% - 32px));background:#1c212d;border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.55);padding:14px 16px;display:flex;flex-direction:column;gap:10px;animation:pknIn .35s ease}
+.pknew[hidden]{display:none}
+@keyframes pknIn{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+.pknh{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}
+.pknh svg{width:24px;height:24px;fill:none;stroke:var(--acc);stroke-width:1.8;flex:none}
+.pknl{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow-y:auto}
+.pkni{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;padding:6px 4px;border-radius:10px}
+.pkni:hover{background:rgba(255,255,255,.05)}
+.pkni .pi{display:flex;flex-direction:column;min-width:0}
+.pkni b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkni small{color:var(--dim);font-size:13px}
+.pknew .btn.go{align-self:flex-end;min-width:96px}
+body.nm .pknew{filter:brightness(.7)}
 .pi{display:flex;flex-direction:column;min-width:0;line-height:1.3}
 .pi b{font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ps{font-size:14px}.ps.today{color:var(--acc);font-weight:600}.ps.pick{color:#ffcc00;font-weight:600}.ps.soon{color:var(--ink)}.ps.way,.ps.done{color:var(--dim)}
@@ -730,7 +744,7 @@ body.tablet.extra .art{display:block}
     <div class="trow">
       <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
       <div class="tools">
-        <span id="bat" class="bat">Version 75</span>
+        <span id="bat" class="bat"></span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path id="fsP" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -1224,6 +1238,11 @@ function dhl_(num, wait) {
     <form id="walkForm" autocomplete="off"><input id="walkIn" type="number" min="0" max="30" step="1" inputmode="numeric" aria-label="Minuten"><button class="btn go" type="submit">Speichern</button></form>
   </div>
 </div>
+<div class="pknew" id="pkNew" hidden role="alertdialog" aria-labelledby="pkNewT">
+  <div class="pknh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span id="pkNewT">Neues Paket</span></div>
+  <div class="pknl" id="pkNewL"></div>
+  <button class="btn go" id="pkNewOk" type="button">OK</button>
+</div>
 <div class="pop" id="plPop" hidden>
   <div class="card wpop" role="dialog" aria-label="Orte entsperren">
     <h2>Orte entsperren <button class="ico" id="plClose" type="button" aria-label="Schließen">×</button></h2>
@@ -1290,7 +1309,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='1.4.0';
+const APP_VERSION='1.5.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2633,7 +2652,7 @@ function pakStat(){
   e.classList.remove('bad');
   if(paks===null){e.textContent='Pakete: wird geprüft …';return}
   const open=paks.filter(p=>p.status!=='Zugestellt').length,rel=paks.filter(p=>pakWhen(p)).length,hid=paks.filter(p=>pkDone[pkId(p)]).length;
-  e.textContent=`Pakete: ${rel?rel+' für heute/morgen/abholbereit':'heute und morgen keins'} · ${paks.length} gefunden · ${hid} ausgeblendet · geprüft ${hm(t)} · V43`;
+  e.textContent=`Pakete: ${rel?rel+' für heute/morgen/abholbereit':'heute und morgen keins'} · ${paks.length} gefunden · ${hid} ausgeblendet · geprüft ${hm(t)}`;
   $('pkUnhide').hidden=!Object.keys(pkDone).length;
 }
 function renderPak(){
@@ -2655,6 +2674,7 @@ $('pk').addEventListener('click',e=>{
   const b=e.target.closest('.pkx');if(!b)return;
   e.preventDefault();
   pkDone[b.dataset.id]=Date.now();
+  if(pkSeen){pkSeen[b.dataset.id]=Date.now();store.set('dp_pk_seen',pkSeen)}
   for(const k in pkDone)if(Date.now()-pkDone[k]>60*864e5)delete pkDone[k];
   store.set('dp_pk_done',pkDone);toast('Paket ausgeblendet');renderPak();
 });
@@ -2668,9 +2688,32 @@ async function loadPak(){
     if(!Array.isArray(j.packages))throw new Error('Skript kennt noch keine Pakete – neuen Code bereitstellen (neue Version).');
     paks=j.packages.map(p=>({carrier:String(p.carrier||'DHL'),num:String(p.num||''),subject:String(p.subject||''),date:String(p.date||''),status:String(p.status||'Angekündigt'),window:String(p.window||''),shop:String(p.shop||''),day:String(p.day||'')}));
     pakErr='';
+    pkNotify();
   }catch(e){pakErr=e instanceof TypeError?'Skript nicht erreichbar':e.message}
   renderPak();
 }
+/* notice for new packages: every package is announced once; it stays until tapped away ("OK").
+   Packages already there on the very first check count as known, so an update does not announce old ones. */
+let pkSeen=store.get('dp_pk_seen',null);
+function pkNotify(){
+  if(!paks)return;
+  const now=Date.now();
+  if(!pkSeen){pkSeen={};for(const p of paks)pkSeen[pkId(p)]=now;store.set('dp_pk_seen',pkSeen);return}
+  for(const k in pkSeen)if(now-pkSeen[k]>90*864e5)delete pkSeen[k];
+  const fresh=paks.filter(p=>!pkSeen[pkId(p)]&&!pkDone[pkId(p)]&&p.status!=='Zugestellt');
+  for(const p of paks)if(p.status==='Zugestellt'&&!pkSeen[pkId(p)])pkSeen[pkId(p)]=now;
+  store.set('dp_pk_seen',pkSeen);
+  if(!fresh.length)return;
+  const line=p=>{const w=pakWhen(p);const s=w==='pick'?'abholbereit':w==='today'?'kommt heute':w==='tomorrow'?'kommt morgen':p.status;return s+(p.window&&(w==='today'||w==='tomorrow')?' '+p.window:'')};
+  $('pkNewT').textContent=fresh.length===1?'Neues Paket':fresh.length+' neue Pakete';
+  $('pkNewL').innerHTML=fresh.map(p=>{const title=p.shop||String(p.subject||'').replace(/^(ihre?|deine?)\s+/i,'').slice(0,50)||'Paket';return `<a class="pkni" href="${esc(trackUrl(p))}" target="_blank" rel="noopener" data-id="${esc(pkId(p))}"><span class="cr ${p.carrier==='Hermes'?'hm':'dh'}">${esc(p.carrier)}</span><span class="pi"><b>${esc(title)}</b><small>${esc(line(p))}</small></span></a>`}).join('');
+  $('pkNew').hidden=false;
+}
+$('pkNewOk').addEventListener('click',()=>{
+  const now=Date.now();
+  $('pkNewL').querySelectorAll('[data-id]').forEach(a=>{pkSeen[a.dataset.id]=now});
+  store.set('dp_pk_seen',pkSeen);$('pkNew').hidden=true;
+});
 loadPak();setInterval(loadPak,10*60e3);
 
 /* unlock the encrypted places (Arbeit, Hochschule, Wetterort) */

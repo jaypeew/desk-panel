@@ -1962,7 +1962,7 @@ $('spCid').addEventListener('input',()=>{$('spErr1').textContent='';const v=$('s
 $('spGo').addEventListener('click',saveCid);
 $('spGo').addEventListener('touchend',e=>{e.preventDefault();saveCid()});
 const LOCAL=location.protocol!=='https:';
-const localMsg='Diese Seite ist als Datei auf deinem Gerät geöffnet (Adresse beginnt mit „'+location.protocol+'“). Spotify lehnt das als unsicher ab. Öffne das Panel stattdessen über deine GitHub-Adresse, z. B. https://jaypeew.github.io/desk-panel/';
+const localMsg='Diese Seite ist als Datei auf deinem Gerät geöffnet (Adresse beginnt mit „'+location.protocol+'“). Spotify lehnt das als unsicher ab. Öffne das Panel stattdessen über deine Vercel-Adresse: https://desk-panel-sigma.vercel.app/';
 $('spLogin').addEventListener('click',()=>{if(LOCAL){$('spErr').textContent=localMsg;$('spErr').classList.add('bad');return}login().catch(()=>toast('Anmeldung konnte nicht starten'))});
 $('spReset').addEventListener('click',()=>{cid='';store.set('sp_cid','');showSetup()});
 $('spOut').addEventListener('click',()=>{tok=null;store.set('sp_tok',null);st=null;lastId='';renderSp();showSetup()});

@@ -1,0 +1,7 @@
+# Nie mit hochladen (bei CLI-Deploys): Geheimnisse, Klartext der Orte, lokale Werkzeuge
+.env
+.env.*
+places.json
+tools/
+.claude/
+node_modules/

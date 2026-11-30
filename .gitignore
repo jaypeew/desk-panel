@@ -8,3 +8,6 @@ places.json
 # Node
 node_modules/
 npm-debug.log*
+
+# Vercel (Verknüpfung und lokales OIDC-Token in .env.local, das schon oben abgedeckt ist)
+.vercel

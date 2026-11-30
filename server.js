@@ -24,7 +24,8 @@ function loadEnv(file) {
 }
 const env = Object.assign({}, loadEnv(path.join(ROOT, '.env')), process.env);
 const KEY = env.VBN_OTP_KEY || '';
-const BASE = (env.VBN_OTP_BASE || 'http://gtfsr.vbn.de/api').replace(/\/+$/, '');
+// Der VBN-Server antwortet nur über http (https liefert 404) – eine https-Angabe wird deshalb korrigiert.
+const BASE = (env.VBN_OTP_BASE || 'http://gtfsr.vbn.de/api').replace(/\/+$/, '').replace(/^https:\/\/gtfsr\.vbn\.de\b/i, 'http://gtfsr.vbn.de');
 const PORT = +env.PORT || 8080;
 // Spotify Client ID (öffentlich, kein Geheimnis – PKCE-Login braucht kein Client Secret)
 const SPOTIFY_CLIENT_ID = /^[0-9a-f]{32}$/i.test(env.SPOTIFY_CLIENT_ID || '') ? env.SPOTIFY_CLIENT_ID.toLowerCase() : '';
@@ -71,8 +72,10 @@ function send(res, code, obj) {
   res.end(JSON.stringify(obj));
 }
 
-// Nur diese Dateien werden ausgeliefert – .env, server.js usw. nie.
-const STATIC = { '/': 'index.html', '/index.html': 'index.html' };
+// Nur diese Adressen liefern die Seite aus – .env, server.js usw. nie.
+// Fester Pfad, damit Vercel index.html beim Bündeln der Funktion mitnimmt.
+const INDEX_FILE = path.join(__dirname, 'index.html');
+const STATIC = { '/': 1, '/index.html': 1 };
 
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://localhost');
@@ -80,10 +83,11 @@ http.createServer(async (req, res) => {
     if (u.pathname === '/vbn-status') return send(res, 200, { key: !!KEY, base: BASE, auth: authStyle || 'auto' });
     if (u.pathname === '/config') return send(res, 200, { spotifyClientId: SPOTIFY_CLIENT_ID });
     if (u.pathname.startsWith('/vbn/')) return await proxyVbn(req, res, u.pathname.slice(4) + u.search);
-    const f = STATIC[u.pathname];
-    if (!f) return send(res, 404, { error: 'nicht gefunden' });
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-    fs.createReadStream(path.join(ROOT, f)).pipe(res);
+    if (!STATIC[u.pathname]) return send(res, 404, { error: 'nicht gefunden' });
+    // erst lesen, dann antworten: fehlt die Datei, gibt es einen sauberen Fehler statt einer hängenden Antwort
+    const html = fs.readFileSync(INDEX_FILE);
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+    res.end(html);
   } catch (e) {
     send(res, 500, { error: e.message });
   }

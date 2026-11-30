@@ -2826,9 +2826,9 @@ loadPak();setInterval(loadPak,10*60e3);
     e.preventDefault();if(busy)return;busy=true;$('plErr').textContent='';
     const v=$('plIn').value.trim();
     try{
-      if(/^d{4}$/.test(v))await window.dpPlacesFromPin(v);else await unlockPlaces(v);
+      if(/^\d{4}$/.test(v))await window.dpPlacesFromPin(v);else await unlockPlaces(v);
       $('plPop').hidden=true;toast('Orte entsperrt');setTimeout(()=>location.reload(),700);
-    }catch(err){$('plErr').textContent=/^d{4}$/.test(v)?(err.status===401?'PIN falsch.':'Entsperren per PIN ging nicht: '+err.message):'Passwort falsch.'}
+    }catch(err){$('plErr').textContent=/^\d{4}$/.test(v)?(err.status===401?'PIN falsch.':'Entsperren per PIN ging nicht: '+err.message):'Passwort falsch.'}
     finally{busy=false}
   });
   renderPl();

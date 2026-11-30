@@ -1309,7 +1309,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='1.5.0';
+const APP_VERSION='1.5.1';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1989,7 +1989,8 @@ $('spOut').addEventListener('click',()=>{tok=null;store.set('sp_tok',null);st=nu
 
 (async()=>{
   /* Client ID aus .env (über den lokalen Server, /config); hat Vorrang vor der im Browser gespeicherten */
-  try{const r=await fetch('/config',{cache:'no-store'});if(r.ok){const c=await r.json();if(/^[0-9a-f]{32}$/.test(c.spotifyClientId||'')&&c.spotifyClientId!==cid){cid=c.spotifyClientId;store.set('sp_cid',cid)}}}catch(e){}
+  /* …but never while a Spotify login exists: it belongs to the Client ID it was made with (e.g. one transferred by QR) */
+  try{const r=await fetch('/config',{cache:'no-store'});if(r.ok){const c=await r.json();if(/^[0-9a-f]{32}$/.test(c.spotifyClientId||'')&&c.spotifyClientId!==cid&&!(tok&&tok.r)){cid=c.spotifyClientId;store.set('sp_cid',cid)}}}catch(e){}
   const q=new URLSearchParams(location.search);
   if(q.get('code')||q.get('error')){
     history.replaceState(null,'',REDIRECT+location.hash);
@@ -2740,6 +2741,7 @@ loadPak();setInterval(loadPak,10*60e3);
 }
 
 /* transfer dialog (encrypted with a PIN) */
+const XFER_HOME='https://desk-panel-sigma.vercel.app/';
 function xferData(){
   const c={t:Date.now()};
   const cal=store.get('dp_cal','');if(cal)c.cal=cal;
@@ -2766,11 +2768,12 @@ $('xfForm').addEventListener('submit',async e=>{
   xfTries=0;
   try{
     const blob=await sealSetup(xferData(),pin);
-    xfUrl=location.origin+location.pathname+'#s2='+blob;
+    /* the QR always leads to the live panel on Vercel – also when it is made on the old GitHub address or on localhost */
+    xfUrl=XFER_HOME+'#s2='+blob;
     if(typeof qrcode!=='function')throw new Error('noqr');
     const q=qrcode(0,'L');q.addData(xfUrl);q.make();
     $('xfQr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});$('xfQr').hidden=false;$('xfCopy').disabled=false;
-    xferInfo();$('xfInfo').textContent+=' · Am Handy dieselbe PIN eingeben.';
+    xferInfo();$('xfInfo').textContent+=' · Öffnet '+XFER_HOME.replace(/^https:\/\/|\/$/g,'')+' · Am Handy dieselbe PIN eingeben.';
   }catch(err){$('xfCopy').disabled=!xfUrl;$('xfInfo').textContent=xfUrl?'QR-Code ging nicht, nimm „Link kopieren“.':'Verschlüsseln ging nicht.'}
 });
 const PIN_SALT='sAQ_UQRgvfm7fLhpkxWuSA',PIN_HASH='q5KKjZz34o3oSHJmem3gpy-jm-ONIHDIi4xyjaeJg6E';

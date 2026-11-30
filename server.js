@@ -89,6 +89,24 @@ function lockHash() {
   return LOCK;
 }
 const fails = new Map();
+// Selbstprüfung ohne Geheimnis: kann PLACES_PASSWORD die verschlüsselten Orte in index.html öffnen?
+let checkCache = null;
+function placesCheck() {
+  if (checkCache) return checkCache;
+  try {
+    const h = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+    const blob = (h.match(/const PLACES_ENC='([\w.-]*)'/) || [])[1] || '';
+    if (!blob) return (checkCache = { ok: false, reason: 'keine verschlüsselten Orte in index.html' });
+    if (!PLACES_PASSWORD) return (checkCache = { ok: false, reason: 'PLACES_PASSWORD fehlt' });
+    const [s, i, c] = blob.split('.').map(fromB64u);
+    const key = crypto.pbkdf2Sync(PLACES_PASSWORD, s, 310000, 32, 'sha256');
+    const d = crypto.createDecipheriv('aes-256-gcm', key, i);
+    d.setAuthTag(c.subarray(c.length - 16));
+    JSON.parse(Buffer.concat([d.update(c.subarray(0, c.length - 16)), d.final()]).toString('utf8'));
+    checkCache = { ok: true };
+  } catch (e) { checkCache = { ok: false, reason: 'PLACES_PASSWORD passt nicht zu den verschlüsselten Orten' }; }
+  return checkCache;
+}
 async function unlock(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'nur POST' });
   if (!PLACES_PASSWORD) return send(res, 503, { error: 'PLACES_PASSWORD ist auf dem Server nicht gesetzt' });
@@ -121,6 +139,7 @@ http.createServer(async (req, res) => {
     if (u.pathname === '/vbn-status') return send(res, 200, { key: !!KEY, base: BASE, auth: authStyle || 'auto' });
     if (u.pathname === '/config') return send(res, 200, { spotifyClientId: SPOTIFY_CLIENT_ID });
     if (u.pathname === '/unlock') return await unlock(req, res);
+    if (u.pathname === '/unlock-check') return send(res, 200, placesCheck());
     if (u.pathname.startsWith('/vbn/')) return await proxyVbn(req, res, u.pathname.slice(4) + u.search);
     if (!STATIC[u.pathname]) return send(res, 404, { error: 'nicht gefunden' });
     // erst lesen, dann antworten: fehlt die Datei, gibt es einen sauberen Fehler statt einer hängenden Antwort

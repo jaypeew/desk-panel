@@ -716,12 +716,13 @@ body.music.sphide #busTg2,body.music.sphide #mcTg{display:none!important}
 #busTg2 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
 .bxl{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px 16px;min-height:0;flex:1;overflow-y:auto;align-content:space-evenly}
 .bxs{display:flex;flex-direction:column;gap:6px;min-width:0}
+.bxs h4{height:18px;line-height:18px;white-space:nowrap;overflow:hidden}
 .bxs h4{margin:0;font-size:13px;font-weight:600;color:rgba(255,255,255,.8);cursor:pointer;display:flex;gap:8px;align-items:baseline;letter-spacing:.01em}
 .bxs h4 small{font-weight:400;color:var(--dim);font-size:12px}
-.bxr{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.035)}
+.bxr{display:grid;grid-template-columns:42px minmax(0,1fr);height:54px;box-sizing:border-box;overflow:hidden;gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.035)}
 .bxr .ln{border-radius:8px;text-align:center;line-height:28px;font-weight:700;font-size:15px}
 .bxn{display:grid;grid-template-columns:auto auto;column-gap:10px;align-items:center;line-height:1.15;font-variant-numeric:tabular-nums}
-.bxn .m{grid-row:span 2;font-size:clamp(22px,3.6vh,30px);font-weight:700;letter-spacing:-.01em;min-width:2.6em}
+.bxn .m{grid-row:span 2;font-size:clamp(22px,3.4vh,28px);font-weight:700;letter-spacing:-.01em;min-width:2.6em}
 .bxn .bxe{grid-row:span 2}
 .bxn .m small{font-size:.55em;font-weight:600;margin-left:3px;opacity:.8}
 .bxn .s{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1367,7 +1368,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='2.1.0';
+const APP_VERSION='2.1.1';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

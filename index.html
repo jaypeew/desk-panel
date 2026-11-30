@@ -683,6 +683,15 @@ body.tablet.rt2 .art{display:none!important}body.tablet.rt2 .mus .c{width:44px!i
 .sib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .sib[aria-pressed=true]{background:#f2f3f5;color:#0d1016;border-color:#f2f3f5}
 .sbar{gap:8px}
+.sib.spb{color:#1db954;border-color:rgba(29,185,84,.35);background:rgba(29,185,84,.08)}
+.sib.spb svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.sib.spb[aria-pressed=true]{background:#1db954;color:#04170a;border-color:#1db954}
+.sib.spb.live:not([aria-pressed=true]){animation:pkpulse 2.4s ease-in-out infinite}
+/* Spotify card hidden: when nothing plays, or tapped away via the Spotify symbol */
+body.sphide .mus{display:none!important}
+/* nothing left on the right but the symbols: the right column shrinks to the symbol bar, the left side gets the width */
+body.sidemin .app{grid-template-columns:minmax(0,1fr) auto}
+body.sidemin .sbar{flex-direction:column;margin-bottom:0}
 .sib.pkb{position:relative;color:#ffd95a;border-color:rgba(255,204,0,.35);background:rgba(255,204,0,.1)}
 .sib.pkb[aria-pressed=true]{background:#ffcc00;color:#2a2000;border-color:#ffcc00}
 .sib.pkb.hot{animation:pkpulse 2.4s ease-in-out infinite}
@@ -789,7 +798,7 @@ body.tablet.extra .art{display:block}
   </section>
 
   <aside class="side">
-    <div class="sbar"><button class="sib pkb" id="pkBtn" type="button" aria-pressed="false" title="Pakete anzeigen" aria-label="Pakete anzeigen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span class="pkn" id="pkN"></span></button><button class="sib" id="infoBtn" type="button" aria-pressed="false" title="Info: Termine, Pakete &amp; Einstellungen" aria-label="Info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".7" fill="currentColor"/></svg></button></div>
+    <div class="sbar"><button class="sib pkb" id="pkBtn" type="button" aria-pressed="false" title="Pakete anzeigen" aria-label="Pakete anzeigen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span class="pkn" id="pkN"></span></button><button class="sib spb" id="spBtn" type="button" aria-pressed="false" title="Spotify einblenden" aria-label="Spotify einblenden"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7.5 9.6c3-1 6.4-.7 9.2.8M8.2 12.5c2.5-.8 5.1-.5 7.3.7M8.9 15.2c1.9-.5 3.7-.3 5.3.5"/></svg></button><button class="sib" id="infoBtn" type="button" aria-pressed="false" title="Info: Termine, Pakete &amp; Einstellungen" aria-label="Info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".7" fill="currentColor"/></svg></button></div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tabM" aria-selected="true">Musik</button>
       <button class="tab" role="tab" id="tabC" aria-selected="false">Termine</button>
@@ -1309,7 +1318,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='1.5.2';
+const APP_VERSION='1.6.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1477,6 +1486,7 @@ const stat=(t,bad)=>{const e=$('mStat');e.textContent=t||'';e.classList.toggle('
 /* render */
 const setPlayIcons=p=>{$('cPlayP').setAttribute('d',p?PAUSE:PLAY);$('sPlayP').setAttribute('d',p?PAUSE:PLAY);$('cPlay').setAttribute('aria-label',p?'Pause':'Abspielen')};
 function renderSp(){
+  if(window.dpSpVis)window.dpSpVis();
   const it=st&&st.item;
   const on=!!(st&&st.is_playing);
   if(!it){
@@ -1527,7 +1537,7 @@ async function poll(){
       if(st.item.type==='track'){try{const r=await api('GET','/me/library/contains?uris='+encodeURIComponent(id));liked=Array.isArray(r)&&!!r[0]}catch(e){}}
     }
     renderSp();
-    const tm=new Date();stat(st?'':'Verbunden ✓ ('+pad(tm.getHours())+':'+pad(tm.getMinutes())+':'+pad(tm.getSeconds())+') · Spotify meldet keine Wiedergabe. Starte einen Song in der Spotify-App.');
+    stat('');
   }catch(e){
     if(e.message==='nologin')return;
     if(/invalid_grant|refresh/i.test(e.message)){tok=null;store.set('sp_tok',null);showSetup();toast('Bitte neu bei Spotify anmelden');return}
@@ -2000,7 +2010,7 @@ $('spOut').addEventListener('click',()=>{tok=null;store.set('sp_tok',null);st=nu
   }
   if(LOCAL){const w=document.createElement('div');w.className='stat bad';w.textContent=localMsg;$('spSetup').prepend(w)}
   showSetup();renderSp();
-  if(tok){stat('Verbunden, frage Spotify ab …');schedule(50)}
+  if(tok)schedule(50);
 })();
 
 /* rain / snow / wind card */
@@ -3229,6 +3239,42 @@ window.dpLayoutWatch=cb=>{
   b.addEventListener('click',()=>setOpen(!document.body.classList.contains('pkopen')));
   new MutationObserver(()=>window.dpPkBtn()).observe($('pkw'),{attributes:true,attributeFilter:['hidden'],subtree:true,childList:true});
   window.dpPkBtn();
+}
+
+/* Spotify card: shown while Spotify plays somewhere, hidden otherwise. The Spotify symbol opens or hides it at any time;
+   that choice holds until playback starts or stops, then the automatic rule applies again. */
+{
+  const b=$('spBtn');let ovr=null,wasLive=null;
+  const live=()=>!!(st&&st.item);
+  const shown=()=>!document.body.classList.contains('sphide')&&document.body.classList.contains('music');
+  const aria=()=>{const s=shown();b.setAttribute('aria-pressed',String(s));const t=s?'Spotify ausblenden':'Spotify einblenden';b.title=t;b.setAttribute('aria-label',t)};
+  window.dpSpVis=()=>{
+    const l=live();
+    if(wasLive!==null&&l!==wasLive)ovr=null;
+    wasLive=l;
+    const show=ovr!==null?ovr:l;
+    const changed=document.body.classList.contains('sphide')===show;
+    document.body.classList.toggle('sphide',!show);
+    b.classList.toggle('live',l);
+    aria();
+    if(changed&&window.dpClock)window.dpClock();
+  };
+  b.addEventListener('click',()=>{
+    if(shown())ovr=false;else{ovr=true;setTab('music')}
+    window.dpSpVis();
+  });
+  new MutationObserver(aria).observe(document.body,{attributes:true,attributeFilter:['class']});
+  window.dpSpVis();
+  /* right column empty except for the symbol bar → body.sidemin */
+  const side=document.querySelector('.side');let raf=0;
+  const fit=()=>{raf=0;
+    const empty=[...side.children].every(c=>c.classList.contains('sbar')||c.hidden||getComputedStyle(c).display==='none');
+    if(document.body.classList.contains('sidemin')!==empty){document.body.classList.toggle('sidemin',empty);if(window.dpClock)window.dpClock()}
+  };
+  const req=()=>{if(!raf)raf=requestAnimationFrame(fit)};
+  new MutationObserver(req).observe(side,{attributes:true,attributeFilter:['hidden','class'],subtree:true,childList:true});
+  new MutationObserver(req).observe(document.body,{attributes:true,attributeFilter:['class']});
+  req();
 }
 
 /* display protection: shift the whole panel a few pixels every 3 minutes (prevents OLED burn-in) */

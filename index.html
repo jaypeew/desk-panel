@@ -771,7 +771,7 @@ body.music.sphide #busTg2,body.music.sphide #mcTg{display:none!important}
 /* fit levels (set by JS when the board does not fit): smaller rows → no "dann" line → no stop headers */
 .busx.t1 .bxr{height:46px;padding:4px 8px}.busx.t1 .bxn .m{font-size:22px}.busx.t1 .bxl{gap:6px 14px}.busx.t1 .bxs{gap:4px}
 .busx.t2 .bxr{height:38px}.busx.t2 .bxn .dn{display:none}.busx.t2 .bxn .m{font-size:20px;grid-row:auto}.busx.t2 .bxr .ln{line-height:24px;font-size:14px}
-.busx.t3 .bxs h4{display:none}.busx.t3 .bxh{display:none}
+.busx.t3 .bxh{display:none}.busx.t3 .bxs h4{font-size:12px}
 .bxs{display:flex;flex-direction:column;gap:6px;min-width:0}
 .bxs h4{height:18px;line-height:18px;white-space:nowrap;overflow:hidden}
 .bxs h4{margin:0;font-size:13px;font-weight:600;color:rgba(255,255,255,.8);cursor:pointer;display:flex;gap:8px;align-items:baseline;letter-spacing:.01em}
@@ -786,6 +786,26 @@ body.music.sphide #busTg2,body.music.sphide #mcTg{display:none!important}
 .bxn .s .rt{vertical-align:1px;margin:0 3px 0 4px}
 .bxn.go .m,.bxn.go .lv{color:#ffd54a}
 .bxn.miss .m{opacity:.45}
+/* disruptions: dot on the line badge, strip under the header, popup with all messages */
+.bxr .ln{position:relative}
+.bxr .ln.al::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#8ab4f8;box-shadow:0 0 0 2px #161a22}
+.bxr .ln.al.ac::after{background:#ff9f43;animation:bxpulse 2s infinite}
+.bxal{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:5px 10px;border-radius:10px;border:1px solid rgba(255,159,67,.35);background:rgba(255,159,67,.1);color:#ffd2a6;font:inherit;font-size:12.5px;text-align:left;cursor:pointer;flex:none}
+.bxal[hidden]{display:none}
+.bxal.info{border-color:rgba(138,180,248,.25);background:rgba(138,180,248,.07);color:#c9dafc}
+.bxal svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.bxal span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.bxal b{font-weight:700;flex:none}
+.alc{width:min(560px,100%)!important}
+.all{display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:60vh}
+.alm{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border-left:3px solid #8ab4f8}
+.alm.ac{border-left-color:#ff9f43;background:rgba(255,159,67,.08)}
+.alm .al1{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.alm .al1 .lnb{border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;line-height:20px}
+.alm .al1 small{margin-left:auto;color:var(--dim);font-size:11px}
+.alm b{display:block;font-size:14px;margin-bottom:3px}
+.alm p{margin:0;font-size:13px;color:#c4cad4;white-space:pre-line;line-height:1.4}
+.wc .frm{font-size:12px;color:#aab2bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bxw{display:flex;flex-direction:column;align-items:flex-end;gap:3px;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bxw .stt{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#8e9195}
 .bxw .stt .rt{width:7px;height:7px;border-radius:50%;background:#2ecc71;display:inline-block}
@@ -899,7 +919,7 @@ body.tablet.extra .art{display:block}
     </div>
     <div class="nx" id="nx"></div>
     <div class="blk scal" id="scal"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Heute</span></div><div class="mag" id="mag" role="button" tabindex="0" aria-label="Termine öffnen"></div></div>
-    <div class="blk sbus" id="sbus"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Zum Hauptbahnhof</span><button class="tgl" id="busTg" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><button class="bust" id="busT" type="button" aria-expanded="false" aria-controls="busW"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span class="bustl">Zum Hbf</span><span class="busn" id="busN"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><div class="busw" id="busW"><div class="bus" id="bus" role="status"></div></div><div class="busx" id="busX"><div class="bxh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Abfahrten zum Hauptbahnhof</span><span class="bxlive" id="busSrc"></span><button id="busTg2" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><div class="bxl" id="busXL"></div></div></div>
+    <div class="blk sbus" id="sbus"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Zum Hauptbahnhof</span><button class="tgl" id="busTg" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><button class="bust" id="busT" type="button" aria-expanded="false" aria-controls="busW"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span class="bustl">Zum Hbf</span><span class="busn" id="busN"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><div class="busw" id="busW"><div class="bus" id="bus" role="status"></div></div><div class="busx" id="busX"><div class="bxh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Abfahrten zum Hauptbahnhof</span><span class="bxlive" id="busSrc"></span><button id="busTg2" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><button class="bxal" id="busAl" type="button" hidden></button><div class="bxl" id="busXL"></div></div></div>
     <div class="blk smc" id="mcal" hidden><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span id="mcM"></span><button class="tgl" id="mcTg" type="button" title="Fahrplan anzeigen" aria-label="Fahrplan anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg></button></div><div class="mcw"><div class="mcg" id="mcG"></div><div class="mcl" id="mcL"></div></div></div>
     <div class="np" id="np">
       <div class="disc" aria-hidden="true"></div>
@@ -1368,6 +1388,13 @@ function dhl_(num, wait) {
   <div class="pknl" id="pkNewL"></div>
   <button class="btn go" id="pkNewOk" type="button">OK</button>
 </div>
+<div class="pop" id="alPop" hidden>
+  <div class="card alc" role="dialog" aria-label="Meldungen zu deinen Linien">
+    <h2>Meldungen zu deinen Linien <button class="ico" id="alX" type="button" aria-label="Schließen">×</button></h2>
+    <div class="all" id="alL"></div>
+    <div class="note" style="margin:0">Quelle: BSAG (Umleitungen, Hinweise und Störticker)</div>
+  </div>
+</div>
 <div class="pop" id="plPop" hidden>
   <div class="card wpop" role="dialog" aria-label="Orte entsperren">
     <h2>Orte entsperren <button class="ico" id="plClose" type="button" aria-label="Schließen">×</button></h2>
@@ -1434,7 +1461,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='2.9.1';
+const APP_VERSION='3.0.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2458,12 +2485,44 @@ function renderBus(){
   if(window.dpSideFill)window.dpSideFill();
   renderBusX();
 }
-$('busXL').addEventListener('click',e=>{const h=e.target.closest('h4[data-k]');if(h)walkOpen(h.dataset.k)});
+$('busXL').addEventListener('click',e=>{const h=e.target.closest('h4[data-k]');if(h){walkOpen(h.dataset.k);return}if(e.target.closest('.ln.al')){renderAlertPop();$('alPop').hidden=false}});
 $('busTg2').addEventListener('click',e=>{e.stopPropagation();$('busTg').click()});
 /* departure board: per line the next departure you can still reach on foot (large) and the following ones (small),
    each with live status – real-time dot, delay, cancellation or "Plan" when there is no real-time data */
 const WALK_I='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 3v3M7 12l3-4 4 1 2 4 3 1M11 15l-1-4"/></svg>';
+/* disruptions and notices for the lines on the board (BSAG via the server, every 5 min) */
+let busAlerts=null;
+async function loadAlerts(){
+  if(!(await vbnAvail()))return;
+  try{const r=await fetch('/alerts',{cache:'no-store'});if(r.ok){busAlerts=await r.json();renderBusX()}}catch(e){}
+}
+const myAlerts=()=>{
+  const out=[],seen={};if(!busAlerts)return out;
+  for(const b of BOARD)for(const ln of b.lines)for(const m of (busAlerts.lines[ln]||[])){
+    if(!seen[m.id]){seen[m.id]={...m,lines:[ln]};out.push(seen[m.id])}else if(!seen[m.id].lines.includes(ln))seen[m.id].lines.push(ln);
+  }
+  return out.sort((a,b)=>(b.acute-a.acute)||(String(b.date).localeCompare(String(a.date))));
+};
+const lineAlert=ln=>{const l=(busAlerts&&busAlerts.lines[ln])||[];return l.length?(l.some(m=>m.acute)?2:1):0};
+const ALERT_I='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>';
+function renderAlertStrip(){
+  const el=$('busAl'),l=myAlerts();
+  if(!l.length){el.hidden=true;return}
+  const ac=l.filter(m=>m.acute);
+  el.hidden=false;el.classList.toggle('info',!ac.length);
+  if(ac.length){const m=ac[0];const first=(m.text.split('\n')[0]||m.title);el.innerHTML=`${ALERT_I}<b>${esc(m.lines.join(', '))}</b><span>${esc(first)}</span>${l.length>1?`<small>+${l.length-1}</small>`:''}`}
+  else el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/></svg><span>${l.length} Hinweis${l.length>1?'e':''} zu deinen Linien (z. B. Haltestellen verlegt)</span>`;
+}
+function renderAlertPop(){
+  const l=myAlerts(),fmt=new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short'});
+  $('alL').innerHTML=l.length?l.map(m=>`<div class="alm${m.acute?' ac':''}"><div class="al1">${m.lines.map(ln=>{const c=LINE_COL[ln]||['#3a3d41','#fff'];return `<span class="lnb" style="background:${c[0]};color:${c[1]}">${esc(ln)}</span>`}).join('')}${m.acute?'<span style="color:#ff9f43;font-size:12px;font-weight:700">Störung</span>':''}<small>${m.date?fmt.format(new Date(m.date)):''}</small></div><b>${esc(m.title)}</b><p>${esc(m.text)}</p></div>`).join(''):'<div class="note">Gerade keine Meldungen zu deinen Linien.</div>';
+}
+$('busAl').addEventListener('click',()=>{renderAlertPop();$('alPop').hidden=false});
+$('alX').addEventListener('click',()=>{$('alPop').hidden=true});
+$('alPop').addEventListener('click',e=>{if(e.target===$('alPop'))$('alPop').hidden=true});
+setTimeout(loadAlerts,2000);setInterval(loadAlerts,5*60e3);
 function renderBusX(){
+  renderAlertStrip();
   const now=Date.now();
   const live=busSrc==='vbn';
   const ago=busAt?Math.max(0,Math.round((now-busAt)/1000)):null;
@@ -2471,7 +2530,7 @@ function renderBusX(){
   $('busSrc').className='bxlive'+(live?'':' plan');
   $('busSrc').innerHTML=busSrc?`<i></i>${live?'Live':'Fahrplan'} <small>${agoT}</small>`:'';
   const any=BOARD.some(b=>b.lines.some(ln=>(busByLine[ln]||[]).length));
-  if(!any){$('busXL').innerHTML=`<div class="bxe">${busErr?esc(busErr):busAt?'Gerade keine Abfahrten zum Hbf in den nächsten 2 Stunden.':'Abfahrten werden geladen …'}</div>`;return}
+  if(!any&&(busErr||!busAt)){$('busXL').innerHTML=`<div class="bxe">${busErr?esc(busErr):'Abfahrten werden geladen …'}</div>`;return}
   const st=d=>{
     if(d.cancelled)return '<span class="cx">fällt aus</span>';
     if(!d.rt)return '<span class="pl">Plan</span>';
@@ -2501,7 +2560,8 @@ function renderBusX(){
       const small=rest.map(d=>`<div class="bxd${d.cancelled?' cxs':''}"><b>${d.cancelled?hm(new Date(d.when)):mins(d)<1?'jetzt':mins(d)+' Min'}</b><small>${d.cancelled?'<span class="cx">fällt aus</span>':hm(new Date(d.when))+' '+st(d)}</small></div>`).join('');
       let go='';
       if(next){const lv=mins(next)-w,lt=new Date(next.when-w*60e3);go=`<div class="bxw${!reach?' miss':lv<=1?' go':lv<=5?' soon':''}"><span class="stt">${st(next)}</span><span class="wl"><span class="wk">${WALK_I}${w} Min</span> · <b>${!reach?'zu knapp':lv<=0?'jetzt los':'los '+hm(lt)}</b></span></div>`}
-      return `<div class="bxr"><span class="ln" style="background:${col[0]};color:${col[1]}">${esc(ln)}</span>${big}${go}</div>`;
+      const la=lineAlert(ln);
+      return `<div class="bxr"><span class="ln${la?' al':''}${la===2?' ac':''}" style="background:${col[0]};color:${col[1]}"${la?` title="${la===2?'Störung':'Hinweis'} – antippen"`:''}>${esc(ln)}</span>${big}${go}</div>`;
     }).join('');
     return `<div class="bxs"><h4 data-k="${b.key}" title="Fußweg einstellen">${esc(b.label)}<small>${w?w+' Min Fußweg':'Fußweg einstellen'}</small></h4>${rows}</div>`;
   }).join('');
@@ -2662,7 +2722,7 @@ window.DP_HOME_LL=DP_HOME;
       const dl=f.delay>=60?`<span class="lt">+${Math.round(f.delay/60)}</span>`:f.rt?'<span class="rtd" title="Echtzeit"></span>':'';
       const legs=i.legs.map(badge).join('<span class="ar">→</span>');
       const title=i.legs.map(l=>`${l.ln} ab ${l.from} ${hm(new Date(l.dep))}`).join(' → ')+` → an ${hm(new Date(i.arr))}`;
-      return `<div class="wc${c}" title="${esc(title)}"><span class="wt"><b>${hm(new Date(i.leave))}</b><small>${m<1?'los!':'in '+m+' Min'}</small></span><span class="wv">${legs}<span class="t5">ab ${esc(f.from)} ${hm(new Date(f.dep))}${dl}</span></span><span class="wa">${hm(new Date(i.arr))}<small>da</small></span></div>`;
+      return `<div class="wc${c}" title="${esc(title)}"><span class="wt"><b>${hm(new Date(i.leave))}</b><small>${m<1?'los!':'in '+m+' Min'}</small></span><span class="wv">${legs}<span class="frm">ab ${esc(f.from)} ${hm(new Date(f.dep))}${dl}</span></span><span class="wa">${hm(new Date(i.arr))}<small>da</small></span></div>`;
     }).join('');
     const nxt=its.find(i=>i.leave>=now-30e3)||its[0];
     nx.push({leave:nxt.leave,ln:nxt.legs[0].ln,lbl:isW?'Arbeit':'Hochschule'});

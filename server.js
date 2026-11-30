@@ -165,6 +165,48 @@ async function drive(req, res, u) {
   } catch (e) { send(res, 502, { error: 'Routenberechnung nicht erreichbar' }); }
 }
 
+// --- Störungen und Hinweise der BSAG (gleiche Quelle wie bsag.de: HAFAS-HIM-Feed + Störticker), 5 Min Zwischenspeicher ---
+let alertCache = null;
+const decode = s => String(s || '')
+  .replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|li|div)>/gi, '\n').replace(/<[^>]+>/g, ' ')
+  .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  .replace(/&([aou])uml;/gi, (m, c) => ({ a: 'ä', o: 'ö', u: 'ü', A: 'Ä', O: 'Ö', U: 'Ü' })[c]).replace(/&szlig;/g, 'ß')
+  .replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();
+async function alerts(req, res) {
+  if (alertCache && Date.now() - alertCache.t < 5 * 60e3) return send(res, 200, alertCache.v);
+  try {
+    const base = 'https://www.bsag.de';
+    const [rh, rt] = await Promise.all([
+      fetch(base + '/typo3conf/ext/iu_bsag/Resources/Public/Scripts/him-feeds/umleitungen-und-hinweise.php', { headers: UA }),
+      fetch(base + '/fileadmin/stoermeldungen.html', { headers: UA }).catch(() => null)
+    ]);
+    const j = await rh.json();
+    const ticker = rt && rt.ok ? await rt.text() : '';
+    const acuteIds = new Set([...ticker.matchAll(/<li[^>]*id="([^"]+)"/g)].map(m => m[1]));
+    const gid = x => typeof x === 'string' ? x : (x && (x[0] || x['#text'])) || '';
+    const items = {};
+    for (const it of [].concat((j.channel && j.channel.item) || [])) {
+      const id = gid(it.guid);
+      const title = decode(it.title);
+      const text = decode(it.description).replace(/^Betrifft die Linien?:[^\n]*\n?/i, '').replace(/^\s*(Grafische Darstellung|Darstellung der Umleitung(en)?)\s*$/gim, '').replace(/\n{2,}/g, '\n').trim();
+      items[id] = { id, title, text, date: it.pubDate ? new Date(it.pubDate).toISOString() : '', acute: acuteIds.has(id) || /^aktuelle meldung/i.test(title) };
+    }
+    const lines = {};
+    for (const [ln, ids] of Object.entries(j.lineMessages || {})) {
+      if (!ln) continue;
+      lines[ln] = [].concat(ids || []).map(gid).map(id => items[id]).filter(Boolean);
+    }
+    const tick = [...ticker.matchAll(/<li[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)].map(m => ({ id: m[1], text: decode(m[2]) }));
+    const v = { lines, ticker: tick, updated: new Date().toISOString(), source: 'BSAG' };
+    alertCache = { t: Date.now(), v };
+    send(res, 200, v);
+  } catch (e) {
+    if (alertCache) return send(res, 200, alertCache.v);
+    send(res, 502, { error: 'BSAG-Meldungen nicht erreichbar' });
+  }
+}
+
 // Nur diese Adressen liefern die Seite aus – .env, server.js usw. nie.
 // Fester Pfad, damit Vercel index.html beim Bündeln der Funktion mitnimmt.
 const INDEX_FILE = path.join(__dirname, 'index.html');
@@ -179,6 +221,7 @@ http.createServer(async (req, res) => {
     if (u.pathname === '/unlock-check') return send(res, 200, placesCheck());
     if (u.pathname === '/geo') return await geo(req, res, u.searchParams.get('q'));
     if (u.pathname === '/drive') return await drive(req, res, u);
+    if (u.pathname === '/alerts') return await alerts(req, res);
     if (u.pathname.startsWith('/vbn/')) return await proxyVbn(req, res, u.pathname.slice(4) + u.search);
     if (!STATIC[u.pathname]) return send(res, 404, { error: 'nicht gefunden' });
     // erst lesen, dann antworten: fehlt die Datei, gibt es einen sauberen Fehler statt einer hängenden Antwort

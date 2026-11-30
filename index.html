@@ -1342,7 +1342,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='1.7.2';
+const APP_VERSION='1.7.3';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3106,13 +3106,19 @@ window.dpLayoutWatch=cb=>{
   let last='';
   window.dpClock=apply=>{
     if(!phoneLand()){if(apply)apply();setFs('');last='';return}
-    const prevFs=t.style.getPropertyValue('font-size'),prevCls=document.body.className;
+    /* measure with the change applied, step back, then apply it with the new clock size in the next frame.
+       Only the classes the change itself added/removed are touched – never the whole class list, otherwise
+       classes set meanwhile by other parts (e.g. "sphide") get overwritten and the layout flickers. */
+    const B=document.body.classList,cls=()=>new Set([...B]);
+    const prevFs=t.style.getPropertyValue('font-size'),before=cls();
     t.style.transition='none';bw.style.transition='none';
     if(apply)apply();
-    const newCls=document.body.className,tg=target()+'px';
-    document.body.className=prevCls;setFs(prevFs);void col.offsetHeight;
+    const after=cls(),added=[...after].filter(c=>!before.has(c)),removed=[...before].filter(c=>!after.has(c));
+    const tg=target()+'px';
+    for(const c of added)B.remove(c);for(const c of removed)B.add(c);
+    setFs(prevFs);void col.offsetHeight;
     t.style.transition='';bw.style.transition='';
-    requestAnimationFrame(()=>{document.body.className=newCls;if(tg!==last||t.style.getPropertyValue('font-size')!==tg){setFs(tg);last=tg}});
+    requestAnimationFrame(()=>{for(const c of added)B.add(c);for(const c of removed)B.remove(c);if(tg!==last||t.style.getPropertyValue('font-size')!==tg){setFs(tg);last=tg}});
   };
   let closeT=0;
   const setOpen=o=>{

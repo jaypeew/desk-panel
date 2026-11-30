@@ -310,7 +310,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .devl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto}
 .devl button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;min-height:52px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);cursor:pointer;font-size:16px}
 .devl button:hover{border-color:#4a4e52}
-.devl button.on{border-color:#1db954}
+.devl button.on{border-color:#1db954;background:rgba(29,185,84,.14)}.devl button.on svg,.devl button.on .dn{color:#1db954}
 .devl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6}
 .devl .dn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .devl .dt{font-size:13px;color:var(--dim);display:block}
@@ -626,6 +626,31 @@ html body.nostretch .lastb.lastb{flex-grow:0!important}
 body:not(.tablet):not(.busopen) .sbus.lastb{display:flex;flex-direction:column;justify-content:center}
 .wkbox.lastb>.wkc:last-child,.wkbox.lastb>.wkc:only-child{flex:1 1 auto}
 .clock{justify-content:flex-start!important}
+
+/* ===== Spotify: device shown as a small green label under the controls (like the Spotify app) – it is the device picker button ===== */
+.mus .ctrls .cdev{display:none!important}
+html body .mus .mfoot{display:flex!important;justify-content:flex-start;margin-top:0}
+.mus .mfoot .swh,.mus .mfoot #spOut{display:none!important}
+.mus .mfoot #mDev{display:inline-flex;align-items:center;gap:7px;color:var(--dim);font-size:13px;font-weight:600;padding:4px 2px;text-decoration:none;max-width:100%}
+.mus .mfoot #mDev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;flex:none}
+.mus .mfoot #mDev span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mus .mfoot #mDev.on{color:#1db954}
+.c.cdev[aria-pressed=true]{color:#1db954}
+.cdn{display:none}
+@media(max-height:430px) and (min-aspect-ratio:1/1){
+ html body:not(.sp-l):not(.sp-m):not(.tablet) .mus .mfoot{display:none!important}
+ html body:not(.sp-l):not(.sp-m):not(.tablet) .mus .ctrls .cdev{display:grid!important}
+}
+#cShuf,#bShuf{position:relative}
+#cShuf[aria-pressed=true]::after,#bShuf[aria-pressed=true]::after{content:"";position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#1db954}
+/* ===== bigger album cover whenever the Spotify card is large (pure CSS, no measuring) ===== */
+@media(max-height:430px) and (min-aspect-ratio:1/1){
+ body.sp-l .art{width:min(36vh,16vw)!important;border-radius:14px!important;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+ body.sp-l #mT{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+body.tablet:not(.rt1):not(.rt2) .mus.lastb .art{width:clamp(90px,calc(min(27vh,16vw) / var(--z,1)),240px)!important;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+body.tablet .mus.lastb #mT{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.tablet .mus.lastb{justify-content:center!important}
 /* ===== Tablets: scale the whole panel up and let the cards fill the screen ===== */
 body.tablet .time{font-size:calc(min(15vw,26vh) / var(--z,1))!important;margin-top:-.04em}
 body.tablet .trow .tools{position:absolute;top:0;right:0}
@@ -646,7 +671,7 @@ body.tablet.extra .art{display:block}
     <div class="trow">
       <div class="time" id="time" aria-live="off">--<span class="colon">:</span>--<span class="sec">--</span></div>
       <div class="tools">
-        <span id="bat" class="bat">Version 73</span>
+        <span id="bat" class="bat">Version 75</span>
         <button class="ico" id="nmBtn" aria-pressed="false" title="Nachtmodus (automatisch 22–7 Uhr)" aria-label="Nachtmodus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ico" id="xferBtn" title="Aufs Handy übertragen" aria-label="Aufs Handy übertragen"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
         <button class="ico" id="fsBtn" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path id="fsP" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -726,7 +751,7 @@ body.tablet.extra .art{display:block}
         </div>
         <div class="prog"><span id="pCur">0:00</span><div class="ptrack" id="pTrack" role="slider" aria-label="Position" tabindex="0"><b><i id="pBar"></i></b></div><span id="pDur">0:00</span></div>
         <div class="ctrls">
-          <button class="c sm" id="cDev" aria-label="Gerät wählen" title="Gerät wählen"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="11" height="8" rx="1.5"/><path d="M6 16h5"/><rect x="16" y="6" width="5" height="12" rx="1.5"/><circle cx="18.5" cy="14.5" r="1"/></svg></button>
+          <button class="c sm cdev" id="cDev" aria-pressed="false" aria-label="Gerät wählen" title="Gerät wählen"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="11" height="8" rx="1.5"/><path d="M6 16h5"/><rect x="16" y="6" width="5" height="12" rx="1.5"/><circle cx="18.5" cy="14.5" r="1"/></svg><span class="cdn" id="cDevN"></span></button>
           <button class="c sm" id="cShuf" aria-pressed="false" aria-label="Zufallswiedergabe"><svg viewBox="0 0 24 24"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3.5-1.6 4.7-3.5M13.3 9.5C14.5 7.6 16 7 18 7h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
           <button class="c" id="cPrev" aria-label="Vorheriger Song"><svg viewBox="0 0 24 24"><path d="M5.5 5h2v14h-2zM19 5L9 12l10 7z"/></svg></button>
           <button class="c big" id="cPlay" aria-label="Abspielen"><svg viewBox="0 0 24 24"><path id="cPlayP" d="M7 4.5v15l13-7.5z"/></svg></button>
@@ -1133,6 +1158,7 @@ function dhl_(num, wait) {
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const setHtml=(el,h)=>{if(el.__h!==h){el.__h=h;el.innerHTML=h}};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
 /* settings transfer: PC shows a QR with #setup=<base64url json>; the phone imports it (the hash is never sent to the server) */
@@ -1286,7 +1312,7 @@ function renderSp(){
   if(!it){
     $('npT').textContent=st?'Gerade läuft nichts':'Spotify';$('npA').textContent=st?'Spotify':'Starte Spotify auf einem Gerät';
     $('mT').textContent='Gerade läuft nichts';$('mA').textContent='Starte Spotify auf dem Handy oder einem anderen Gerät';$('mX').textContent='';
-    $('mArt').classList.remove('has');$('vMusic').style.removeProperty('--cov');$('mDev').textContent='Gerät wählen ▾';
+    $('mArt').classList.remove('has');$('vMusic').style.removeProperty('--cov');setHtml($('mDev'),'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="11" height="8" rx="1.5"/><path d="M6 16h5"/><rect x="16" y="6" width="5" height="12" rx="1.5"/></svg><span>Gerät wählen</span>');$('mDev').classList.remove('on');$('cDev').setAttribute('aria-pressed','false');
     $('np').classList.remove('on');setPlayIcons(false);$('pBar').style.width='0';$('pCur').textContent='0:00';$('pDur').textContent='0:00';
     if(typeof renderBig==='function')renderBig();
     return;
@@ -1306,7 +1332,7 @@ function renderSp(){
   setPlayIcons(on);
   $('cShuf').setAttribute('aria-pressed',!!st.shuffle_state);
   $('cLike').setAttribute('aria-pressed',liked);$('cLike').disabled=ep;
-  $('mDev').textContent=st.device?'Spielt auf: '+st.device.name+' ▾':'Gerät wählen ▾';
+  setHtml($('mDev'),'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="11" height="8" rx="1.5"/><path d="M6 16h5"/><rect x="16" y="6" width="5" height="12" rx="1.5"/></svg><span>'+esc(st.device?st.device.name:'Gerät wählen')+'</span>');$('mDev').classList.toggle('on',!!st.device);$('cDev').setAttribute('aria-pressed',String(!!st.device));$('mDev').title=st.device?'Spielt auf: '+st.device.name+' – Gerät wechseln':'Gerät wählen';
   progress();
   if(typeof renderBig==='function')renderBig();
 }
@@ -2431,25 +2457,40 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
   fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
 }
 
+const TRANS=new Set(['sp-l','sp-m','rt1','rt2','nostretch','ckmax']);
+window.dpStableCls=()=>document.body.className.split(/\s+/).filter(c=>c&&!TRANS.has(c)).sort().join(' ');
+/* only react to changes that can actually change the layout (not to progress-bar ticks or our own measuring) */
+window.dpLayoutWatch=cb=>{
+  let last=window.dpStableCls();
+  new MutationObserver(()=>{const c=window.dpStableCls();if(c!==last){last=c;cb()}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+  const side=document.querySelector('.side'),clock=document.querySelector('.clock');
+  const relevant=m=>m.some(x=>!(x.target.closest&&x.target.closest('.trow,#date,.ptrack,#idle'))&&(x.type==='attributes'?x.attributeName==='hidden':[...x.addedNodes,...x.removedNodes].some(n=>n.nodeType===1)));
+  for(const el of [side,clock])new MutationObserver(m=>{if(relevant(m))cb()}).observe(el,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+  addEventListener('resize',cb);
+};
 /* phone landscape: pick the biggest Spotify size that still fits next to work/packages/Werder */
 {
   const side=document.querySelector('.side'),mus=$('vMusic');
-  const LV=['sp-l','sp-m',''];
-  let raf=0,busy=false,lastCls='';
+  const LV=['sp-l','sp-m'];
+  let raf=0;
   const fits=()=>side.scrollHeight<=side.clientHeight+1&&mus.scrollHeight<=mus.clientHeight+2;
   function fit(){
-    raf=0;if(busy)return;busy=true;
+    raf=0;
     const B=document.body.classList;
     const on=innerHeight<=430&&innerWidth>innerHeight&&!B.contains('tablet')&&B.contains('music');
-    for(const c of LV)if(c)B.remove(c);
-    if(on){for(const c of LV){if(!c)break;B.add(c);if(fits())break;B.remove(c)}}
-    busy=false;lastCls=document.body.className;
+    const cur=LV.find(c=>B.contains(c))||'';
+    let want='';
+    if(on){
+      for(const c of LV)B.remove(c);
+      for(const c of LV){B.add(c);const ok=fits();B.remove(c);if(ok){want=c;break}}
+      if(want)B.add(want);
+      
+    }else if(cur)B.remove(cur);
   }
   const req=()=>{if(!raf)raf=requestAnimationFrame(fit)};
-  new MutationObserver(m=>{if(!busy)req()}).observe(side,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
-  new MutationObserver(()=>{if(!busy&&document.body.className!==lastCls)req()}).observe(document.body,{attributes:true,attributeFilter:['class']});
-  addEventListener('resize',req);
-  setInterval(req,10e3);
+  window.dpFit=req;
+  window.dpLayoutWatch(req);
+  setInterval(req,15e3);
   req();
 }
 
@@ -2588,35 +2629,39 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
 {
   const side=document.querySelector('.side'),now=$('now'),mus=$('vMusic');
   let raf=0;
-  const colSlack=col=>{let used=0;for(const k of col.children)if(k.offsetParent!==null&&getComputedStyle(k).position!=='absolute')used=Math.max(used,k.offsetTop+k.offsetHeight);const cs=getComputedStyle(col);return col.clientHeight-(used-col.offsetTop)-parseFloat(cs.paddingBottom||0)};
-  const clock=document.querySelector('.clock'),t=$('time');
+  const clock=document.querySelector('.clock');
   const over=()=>side.scrollHeight-side.clientHeight;
+  const put=(st,prop,v)=>{if(st[prop]!==v)st[prop]=v};
   function align(){
     raf=0;
     const B=document.body.classList;
     const on=B.contains('tablet')&&innerWidth>innerHeight&&B.contains('music');
+    const before=[mus.style.marginTop,now.style.minHeight,mus.style.minHeight,B.contains('rt1'),B.contains('rt2')].join('|');
     mus.style.marginTop='';now.style.minHeight='';mus.style.minHeight='';B.remove('rt1','rt2');
-    if(!on)return;
-    const z=parseFloat($('app').style.zoom)||1;
-    const dy=(now.getBoundingClientRect().top-mus.getBoundingClientRect().top)/z;
-    if(dy<=2)return;
-    /* the left side stays as it is: Spotify moves down to the height of the weather box (tabs stay at the top);
-       if the right column then no longer fits, it gets more compact step by step */
-    mus.style.marginTop=Math.round(dy)+'px';
-    for(const c of ['rt1','rt2']){if(over()<=1)break;B.add(c)}
-    if(over()>1)mus.style.marginTop=Math.max(0,Math.round(dy-over()))+'px';
-    /* first boxes equally tall, if there is room, so the next row lines up too */
-    const hn=now.offsetHeight,hm_=mus.offsetHeight,d=Math.abs(hn-hm_);
-    if(d>2){
-      if(hn<hm_){if(clock.scrollHeight-clock.clientHeight+d<=0)now.style.minHeight=hm_+'px'}
-      else{mus.style.minHeight=hn+'px';if(over()>1)mus.style.minHeight=''}
+    let mt='',nmh='',mmh='',rt=[];
+    if(on){
+      const z=parseFloat($('app').style.zoom)||1;
+      const dy=(now.getBoundingClientRect().top-mus.getBoundingClientRect().top)/z;
+      if(dy>2){
+        mus.style.marginTop=Math.round(dy)+'px';
+        for(const c of ['rt1','rt2']){if(over()<=1)break;B.add(c);rt.push(c)}
+        if(over()>1)mus.style.marginTop=Math.max(0,Math.round(dy-over()))+'px';
+        mt=mus.style.marginTop;
+        const hn=now.offsetHeight,hm_=mus.offsetHeight,d=Math.abs(hn-hm_);
+        if(d>2){
+          if(hn<hm_){if(clock.scrollHeight-clock.clientHeight+d<=0)nmh=hm_+'px'}
+          else{mus.style.minHeight=hn+'px';if(over()<=1)mmh=hn+'px';mus.style.minHeight=''}
+        }
+      }
     }
+    put(mus.style,'marginTop',mt);put(now.style,'minHeight',nmh);put(mus.style,'minHeight',mmh);
+    for(const c of ['rt1','rt2'])B.toggle(c,rt.includes(c));
+    const after=[mt,nmh,mmh,rt.includes('rt1'),rt.includes('rt2')].join('|');
   }
   const req=()=>{if(!raf)raf=requestAnimationFrame(align)};
-  addEventListener('resize',req);
-  new MutationObserver(req).observe(document.body,{attributes:true,attributeFilter:['class']});
-  new ResizeObserver(req).observe(document.querySelector('.clock'));
-  setInterval(req,5e3);setTimeout(req,800);
+  window.dpAlign=req;
+  window.dpLayoutWatch(req);
+  setInterval(req,15e3);setTimeout(req,800);
 }
 
 /* the last visible box of the left and of the right column is stretched down to the bottom edge */
@@ -2625,17 +2670,17 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
   const skip=el=>el.matches('.trow,.date,#date,.sbar,.tabs,.np,#nx')||getComputedStyle(el).position==='absolute'||getComputedStyle(el).position==='fixed';
   let raf=0;
   function mark(){
-    raf=0;
+    raf=0;let ch=false;
     for(const c of cols){
       let last=null;
-      for(const k of c.children){k.classList.remove('lastb');if(k.offsetParent!==null&&k.offsetHeight>0&&!skip(k))last=k}
-      if(last)last.classList.add('lastb');
+      for(const k of c.children)if(k.offsetParent!==null&&k.offsetHeight>0&&!skip(k))last=k;
+      for(const k of c.children){const want=k===last;if(k.classList.contains('lastb')!==want){k.classList.toggle('lastb',want);ch=true}}
     }
+    if(ch){window.dpFit&&window.dpFit();window.dpAlign&&window.dpAlign()}
   }
   const req=()=>{if(!raf)raf=requestAnimationFrame(mark)};
-  for(const c of cols)new MutationObserver(req).observe(c,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
-  new MutationObserver(m=>{if(m.some(x=>x.oldValue&&x.oldValue.split(' ').filter(c=>!c.startsWith('sp-')&&c!=='rt1'&&c!=='rt2').join(' ')!==document.body.className.split(' ').filter(c=>!c.startsWith('sp-')&&c!=='rt1'&&c!=='rt2').join(' ')))req()}).observe(document.body,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
-  addEventListener('resize',req);setInterval(req,5e3);req();
+  window.dpLayoutWatch(req);
+  setInterval(req,15e3);req();
 }
 
 /* packages fold into a small box symbol (only when a package is relevant); tapping shows the package card */

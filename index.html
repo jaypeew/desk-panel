@@ -690,8 +690,29 @@ body.tablet.rt2 .art{display:none!important}body.tablet.rt2 .mus .c{width:44px!i
 /* Spotify card hidden: when nothing plays, or tapped away via the Spotify symbol */
 body.sphide .mus{display:none!important}
 /* nothing left on the right but the symbols: the right column shrinks to the symbol bar, the left side gets the width */
-body.sidemin .app{grid-template-columns:minmax(0,1fr) auto}
-body.sidemin .sbar{flex-direction:column;margin-bottom:0}
+/* nothing else on the right: calendar and departures move there as larger cards (the small boxes on the left step aside) */
+.sfx{display:none;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+body.sidefill .sfx{display:flex}
+body.sidefill #scal,body.sidefill #sbus,body.sidefill #mcal{display:none!important}
+.sfc{flex:1 1 0}.sfv{flex:0 0 auto;max-height:65%}
+html body .side>.sfv.lastb.lastb{flex-grow:0!important}
+.sfh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:rgba(255,255,255,.6);flex:none}
+.sfh svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
+.sfh small{margin-left:auto;font-weight:500;color:var(--dim);font-size:12px}
+.sfc .ag li.sfd{display:block;padding:10px 0 2px;border-bottom:0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+.sfc .ag li.sfd:first-child{padding-top:0}
+.sfc .ag .tm{font-size:17px}.sfc .ag .ti{font-size:15px}
+.sfc .empty,.sfv .empty{color:var(--dim);font-size:14px}
+#sfVbnL{display:flex;flex-direction:column;gap:12px;overflow-y:auto;min-height:0}
+.sfs h4{margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,.75);cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.sfs h4 small{font-weight:400;color:var(--dim)}
+.sfr{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:3px 0}
+.sfr .ln{border-radius:7px;text-align:center;line-height:26px;font-weight:700;font-size:14px}
+.sft{display:flex;flex-wrap:wrap;gap:6px 14px;font-variant-numeric:tabular-nums}
+.sft span{font-size:15px;white-space:nowrap}.sft span:first-child{font-size:18px;font-weight:600}
+.sft .miss{opacity:.4}.sft .go{color:#ffd54a}.sft .late{color:#ff8a6b;font-size:12px;font-weight:600;margin-left:3px}
+.sft .x{color:#ff8a6b;text-decoration:line-through}
+.sft .lg{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#0d1016;background:#ffd54a;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:2px}
 .sib.pkb{position:relative;color:#ffd95a;border-color:rgba(255,204,0,.35);background:rgba(255,204,0,.1)}
 .sib.pkb[aria-pressed=true]{background:#ffcc00;color:#2a2000;border-color:#ffcc00}
 .sib.pkb.hot{animation:pkpulse 2.4s ease-in-out infinite}
@@ -866,6 +887,8 @@ body.tablet.extra .art{display:block}
       <div class="note" style="margin:0;opacity:.7" id="verRow"></div>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
     </div>
+    <div class="card sfx sfc" id="sfCal"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Kalender</span></div><ul class="ag" id="sfCalL"></ul></div>
+    <div class="card sfx sfv" id="sfVbn"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Abfahrten zum Hbf</span><small id="sfSrc"></small></div><div id="sfVbnL"></div></div>
     <div id="wkw" class="wkbox" hidden></div>
     <div class="card pkc blk spk" id="pkw" hidden><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Pakete</span></div><div id="pk" role="status"></div></div>
     <div class="card wb blk swb" id="wb" role="status" hidden></div>
@@ -1318,7 +1341,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='1.6.0';
+const APP_VERSION='1.7.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2190,6 +2213,7 @@ function renderCal(){
   }).join('')+(upcoming.length>maxR?`<div class="more">+ ${upcoming.length-maxR} weitere</div>`:''):`<div class="none">${today.length?'Heute keine weiteren Termine':'Heute keine Termine'}</div>`;
   const hid=!show.length;if($('scal').hidden!==hid){$('scal').hidden=hid;if(window.dpClock)window.dpClock()}
   if(window.dpMini)window.dpMini();
+  if(window.dpSideFill)window.dpSideFill();
 }
 async function loadCal(){
   calShow();if(!calUrl)return;
@@ -2336,6 +2360,7 @@ function renderBus(){
   }
   nx.sort((a,b)=>a.diff-b.diff);
   $('busN').innerHTML=nx.length?nx.slice(0,3).map(x=>`<span class="ch${x.diff<=1?' go':x.diff<=5?' soon':''}"><span class="ln" style="background:${x.col[0]};color:${x.col[1]}">${esc(x.ln)}</span><b>${x.mins<1?'jetzt':x.mins+' Min'}</b>${x.late?`<span class="late">+${x.late}</span>`:''}${x.diff<=1?'<span class="lg">los!</span>':''}</span>`).join(''):'<span class="bm">keine Abfahrten</span>';
+  if(window.dpSideFill)window.dpSideFill();
 }
 async function loadBus(){
   if(document.hidden)return;
@@ -3265,12 +3290,55 @@ window.dpLayoutWatch=cb=>{
   });
   new MutationObserver(aria).observe(document.body,{attributes:true,attributeFilter:['class']});
   window.dpSpVis();
-  /* right column empty except for the symbol bar → body.sidemin */
+  /* right column otherwise empty (no Spotify, Info, packages, way-to-work card) → body.sidefill: calendar + departures cards there */
   const side=document.querySelector('.side');let raf=0;
   const fit=()=>{raf=0;
-    const empty=[...side.children].every(c=>c.classList.contains('sbar')||c.hidden||getComputedStyle(c).display==='none');
-    if(document.body.classList.contains('sidemin')!==empty){document.body.classList.toggle('sidemin',empty);if(window.dpClock)window.dpClock()}
+    const empty=[...side.children].every(c=>c.classList.contains('sbar')||c.classList.contains('sfx')||c.hidden||getComputedStyle(c).display==='none');
+    if(document.body.classList.contains('sidefill')!==empty){document.body.classList.toggle('sidefill',empty);if(empty)window.dpSideFill();if(window.dpClock)window.dpClock()}
   };
+  const fmtL=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  function sfCal(){
+    const el=$('sfCalL');
+    if(!calUrl){el.innerHTML='<li><span class="empty">Kalender noch nicht verbunden (Info → Google-Skript).</span></li>';return}
+    const now=new Date(),[a]=dayBounds(),t1=new Date(a);t1.setDate(t1.getDate()+1);const t2=new Date(t1);t2.setDate(t2.getDate()+1);
+    const lbl=d=>d<t1?'Heute':d<t2?'Morgen':fmtL.format(d);
+    const up=(evs||[]).filter(e=>e.e>now).slice(0,12);
+    if(!up.length){el.innerHTML='<li><span class="empty">Keine Termine in den nächsten 7 Tagen.</span></li>';return}
+    let h='',last='';
+    for(const e of up){
+      const day=lbl(e.s<a?a:e.s);
+      if(day!==last){h+=`<li class="sfd">${esc(day)}</li>`;last=day}
+      const cur=!e.allDay&&e.s<=now;
+      const tm=e.allDay?'<span class="tm">Ganztägig</span>':`<span class="tm">${cur?'Jetzt':hm(e.s)}<small>bis ${hm(e.e)}</small></span>`;
+      h+=`<li class="${cur?'now':''}">${tm}<span class="ti"><span class="dot" style="background:${okColor(e.color)}"></span>${esc(e.title)}${e.location?`<span class="lo">${esc(e.location)}</span>`:''}</span></li>`;
+    }
+    el.innerHTML=h;
+  }
+  function sfVbn(){
+    const now=Date.now();
+    $('sfSrc').textContent=busSrc==='vbn'?'VBN Echtzeit':busSrc==='tt'?'Fahrplan':'';
+    const any=BOARD.some(b=>b.lines.some(ln=>(busByLine[ln]||[]).length));
+    if(!any){$('sfVbnL').innerHTML=`<div class="empty">${busErr?esc(busErr):'Abfahrten werden geladen …'}</div>`;return}
+    $('sfVbnL').innerHTML=BOARD.map(b=>{
+      const w=+walk[b.key]||0;
+      const rows=b.lines.map(ln=>{
+        const l=(busByLine[ln]||[]).filter(d=>d.when-now>-30e3).slice(0,4);
+        const d0=l[0];
+        const col=d0&&hexOk(d0.c)?[hexOk(d0.c),hexOk(d0.tc)||'#ffffff']:(LINE_COL[ln]||['#3a3d41','#ffffff']);
+        const ts=l.length?l.map((d,i)=>{
+          const m=Math.max(0,Math.round((d.when-now)/60000));
+          if(d.cancelled)return `<span class="x">${hm(new Date(d.when))}</span>`;
+          const miss=w&&m<w,go=!miss&&w&&m-w<=1;
+          const late=d.delay>=60?`<span class="late">+${Math.round(d.delay/60)}</span>`:'';
+          return `<span class="${miss?'miss':go?'go':''}" title="${hm(new Date(d.when))}${d.rt?' (Echtzeit)':' (Fahrplan)'}">${m<1?'jetzt':m+' Min'}${late}${go&&i===l.findIndex(x=>!x.cancelled&&Math.round((x.when-now)/60000)>=w)?'<span class="lg">los!</span>':''}</span>`;
+        }).join(''):'<span class="empty">keine Abfahrt</span>';
+        return `<div class="sfr"><span class="ln" style="background:${col[0]};color:${col[1]}">${esc(ln)}</span><span class="sft">${ts}</span></div>`;
+      }).join('');
+      return `<div class="sfs"><h4 data-k="${b.key}" title="Fußweg einstellen">${esc(b.label)}<small>${w?w+' Min Fußweg':''}</small></h4>${rows}</div>`;
+    }).join('');
+  }
+  window.dpSideFill=()=>{if(!document.body.classList.contains('sidefill'))return;sfCal();sfVbn()};
+  $('sfVbnL').addEventListener('click',e=>{const h=e.target.closest('h4[data-k]');if(h)walkOpen(h.dataset.k)});
   const req=()=>{if(!raf)raf=requestAnimationFrame(fit)};
   new MutationObserver(req).observe(side,{attributes:true,attributeFilter:['hidden','class'],subtree:true,childList:true});
   new MutationObserver(req).observe(document.body,{attributes:true,attributeFilter:['class']});

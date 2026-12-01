@@ -1468,7 +1468,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='3.3.3';
+const APP_VERSION='3.3.4';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2702,7 +2702,7 @@ window.DP_HOME_LL=DP_HOME;
     return null;
   }
   window.dpDest=dest;
-  const due=()=>{const now=Date.now(),out=[],seen={};for(const e of (evs||[])){if(e.allDay)continue;const k=kindOf(e.title+' '+(e.location||'')),s=e.s.getTime();if(k&&!seen[k]&&s+GLEIT>now&&s-now<=LEAD){out.push(s<=now?{e,k,late:true}:{e,k});seen[k]=1}}
+  const due=()=>{const now=Date.now(),out=[],seen={};for(const e of (evs||[])){if(e.allDay)continue;const k=kindOf(e.title+' '+(e.location||'')),s=e.s.getTime();if(k&&!seen[k]&&s+(k==='work'?GLEIT:0)>now&&s-now<=LEAD){out.push(s<=now?{e,k,late:true}:{e,k});seen[k]=1}}
     /* no work/Hochschule entry due in the next 90 min: on weekdays 6–10 h always show the next connections to work
        (not on days off: all-day entries like Urlaub, frei, krank, Feiertag) */
     if(!out.length){

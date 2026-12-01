@@ -712,7 +712,7 @@ body.sphide .mus{display:none!important}
 .tgx{position:relative;overflow:hidden;border-right:1px solid rgba(255,255,255,.05)}
 .tgx.p{opacity:.4}
 .tgx.t{background:rgba(138,180,248,.045)}
-.tgl{position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.05)}
+.tgln{position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.05)}
 .tgg{position:relative}
 .tgg span{position:absolute;right:3px;transform:translateY(-50%);font-size:9.5px;color:#6f7680;font-variant-numeric:tabular-nums}
 .tge{position:absolute;box-sizing:border-box;padding:2px 3px 2px 4px;border-radius:6px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,#1b1f28),color-mix(in srgb,var(--c) 10%,#1b1f28));border-left:2px solid var(--c);box-shadow:0 0 0 1px #12151b;overflow:hidden;font-size:10px;line-height:1.2;color:#e6e9ee}
@@ -1478,7 +1478,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='3.1.1';
+const APP_VERSION='3.1.2';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3353,7 +3353,7 @@ window.dpLayoutWatch=cb=>{
     const [a,b0]=dayBounds(),b=Math.max(+b0,now+6*36e5);
     const evRoute=e=>Object.keys(r).find(k=>{const v=r[k].ev;return v&&!used[k]&&Math.abs(new Date(v.start)-e.s)<6e4&&r[k].name===e.title});
     for(const e of (evs||[])){
-      if(e.allDay||e.s<a||e.s>=b||e.e<=now)continue;
+      if(e.allDay||e.s<a||e.s>=b||e.e<=now||e.s-now>36e5)continue; /* only from 1 h before the appointment */
       const kind=kindOf(e.title+' '+(e.location||''));
       let k=kind&&r[kind]&&!used[kind]?kind:evRoute(e);
       if(k&&!r[k].error){used[k]=1;out.push({k,s:e.s,late:k!=='work',title:e.title});continue}
@@ -3404,7 +3404,7 @@ window.dpLayoutWatch=cb=>{
       const arr=new Date(Date.now()+t*1000);
       const late=u.late&&arr>u.s;
       return `<a class="dr${i===0?' hl':''}" href="${esc(x.url||'#')}" target="_blank" rel="noopener"${x.ev&&x.ev.loc?` title="${esc(x.ev.loc)}"`:''}><span class="dn">${esc(x.name)} · Termin ${hm(u.s)}</span><span class="dt"><b class="${cls}">${min} Min</b><small${late?' class="bad"':''}>an ${hm(arr)}</small></span><span class="dv">${x.traffic?(extra>0?`<span class="${cls}">+${extra} Min Verkehr</span>`:'<span class="ok">frei</span>'):'ohne Verkehrsdaten'} · ${x.km} km${x.via?' · über '+esc(x.via):''}</span><span class="bar"><i class="${cls}" style="width:${Math.round(ratio*100)}%;background:currentColor"></i></span></a>`;
-    }).join('')||'<div class="drm">Heute keine anstehenden Termine mehr</div>';
+    }).join('')||(()=>{const n=Date.now(),nx=(evs||[]).find(e=>!e.allDay&&e.s-n>36e5&&e.s<dayBounds()[1]);return nx?`<div class="drm">Nächster Termin um ${hm(nx.s)} – die Fahrzeit erscheint ab ${hm(new Date(nx.s-36e5))}.</div>`:'<div class="drm">Heute keine anstehenden Termine mehr</div>'})();
     if(on&&window.dpClock)requestAnimationFrame(()=>window.dpClock());
   }
   async function load(force){
@@ -3618,7 +3618,7 @@ window.dpLayoutWatch=cb=>{
     const allRow=anyAll?`<div class="tga"><div></div>${days.map(d=>{const l=d.all;const x=l.slice(0,2).map(e=>`<span class="ad${isBd(e)?' bd':''}" title="${esc(e.title)}">${isBd(e)?'🎂 '+esc(bdN(e.title)):esc(e.title)}</span>`).join('');return `<div>${x}${l.length>2?`<span class="ad">+${l.length-2}</span>`:''}</div>`}).join('')}</div>`:'';
     const step=span>12?2:1;
     let gut='',lines='';
-    for(let h=h0;h<=h1;h+=step){const y=(h-h0)/span*100;if(h>h0&&h<h1)gut+=`<span style="top:${y}%">${pad(h)}</span>`;lines+=`<div class="tgl" style="top:${y}%"></div>`}
+    for(let h=h0;h<=h1;h+=step){const y=(h-h0)/span*100;if(h>h0&&h<h1)gut+=`<span style="top:${y}%">${pad(h)}</span>`;lines+=`<div class="tgln" style="top:${y}%"></div>`}
     const cols=days.map(d=>{
       const blocks=d.timed.map(t=>{
         const top=pct(t.s,d.a),hgt=Math.max(pct(t.en,d.a)-top,0),off=Math.min(t.lane*28,56);

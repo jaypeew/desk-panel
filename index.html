@@ -788,6 +788,20 @@ body.music.sphide #busTg2,body.music.sphide #mcTg{display:none!important}
 .bxn.miss .m{opacity:.45}
 /* disruptions: dot on the line badge, strip under the header, popup with all messages */
 .bxr .ln{position:relative}
+.bxr.dis{position:relative;background:linear-gradient(90deg,rgba(255,159,67,.13),rgba(255,159,67,.04) 60%);box-shadow:inset 0 0 0 1.5px rgba(255,159,67,.75);animation:bxwarn 2.4s ease-in-out infinite}
+.bxr.dis::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:12px 0 0 12px;background:repeating-linear-gradient(-45deg,#ff9f43 0 4px,#1a1d24 4px 8px);opacity:.9}
+@keyframes bxwarn{0%,100%{box-shadow:inset 0 0 0 1.5px rgba(255,159,67,.75)}50%{box-shadow:inset 0 0 0 1.5px rgba(255,159,67,.35),0 0 12px rgba(255,159,67,.18)}}
+.sw{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 7px 1px 3px;border-radius:999px;background:rgba(255,255,255,.06);font-variant-numeric:tabular-nums}
+.sw svg{width:16px;height:16px;fill:none;stroke-linecap:round}
+.sw .cr{stroke:#8e9195;stroke-width:1.8}
+.sw .tr{stroke:rgba(255,255,255,.12);stroke-width:2.4}
+.sw .pg{stroke:#e6e9ee;stroke-width:2.4;stroke-dasharray:100 100;transition:stroke-dasharray .9s linear}
+.sw b{font-size:13px;font-weight:700;color:#e6e9ee;min-width:3.1em;text-align:right}
+.sw.soon{background:rgba(255,213,74,.12)}.sw.soon .pg{stroke:#ffd54a}.sw.soon b{color:#ffe9a8}
+.sw.now{background:rgba(255,213,74,.2);animation:swnow 1.2s ease-in-out infinite}.sw.now .pg{stroke:#ffd54a}.sw.now b{color:#ffd54a;text-transform:uppercase;letter-spacing:.03em;min-width:0}
+@keyframes swnow{50%{background:rgba(255,213,74,.07)}}
+.sw.off{padding:1px 7px;background:none}.sw.off b{color:#8e9195;font-weight:600;min-width:0}
+@media (prefers-reduced-motion:reduce){.bxr.dis,.sw.now{animation:none}}
 .bxr .ln.al::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#8ab4f8;box-shadow:0 0 0 2px #161a22}
 .bxr .ln.al.ac::after{background:#ff9f43;animation:bxpulse 2s infinite}
 .bxal{margin-left:auto;display:inline-flex;align-items:center;gap:5px;max-width:45%;height:22px;padding:0 8px;border-radius:999px;border:1px solid rgba(255,159,67,.4);background:rgba(255,159,67,.12);color:#ffcf9f;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;flex:none;white-space:nowrap}
@@ -1462,7 +1476,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='3.0.1';
+const APP_VERSION='3.1.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2524,7 +2538,24 @@ $('busAl').addEventListener('click',()=>{renderAlertPop();$('alPop').hidden=fals
 $('alX').addEventListener('click',()=>{$('alPop').hidden=true});
 $('alPop').addEventListener('click',e=>{if(e.target===$('alPop'))$('alPop').hidden=true});
 setTimeout(loadAlerts,2000);setInterval(loadAlerts,5*60e3);
+/* small stopwatch: ring empties over the last 20 min before you have to leave, text counts down m:ss */
+const SW_WIN=20*60e3;
+const swatch=t=>`<span class="sw" data-t="${t}" title="los um ${hm(new Date(t))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cr" d="M10 2.5h4M12 2.5v2.5M18.6 6.4l1.2-1.2"/><circle class="tr" cx="12" cy="14" r="7.5"/><circle class="pg" cx="12" cy="14" r="7.5" pathLength="100" transform="rotate(-90 12 14)"/></svg><b></b></span>`;
+function swTick(){
+  const now=Date.now();
+  for(const el of document.querySelectorAll('#busXL .sw[data-t]')){
+    const left=+el.dataset.t-now,b=el.firstElementChild.nextElementSibling,pg=el.querySelector('.pg');
+    const f=Math.max(0,Math.min(1,left/SW_WIN));
+    pg.style.strokeDasharray=(f*100).toFixed(1)+' 100';
+    el.classList.toggle('now',left<=0);el.classList.toggle('soon',left>0&&left<=5*60e3);
+    if(left<=0)b.textContent='jetzt los';
+    else if(left>=SW_WIN)b.textContent='los '+hm(new Date(+el.dataset.t));
+    else{const s=Math.ceil(left/1000);b.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+  }
+}
+setInterval(swTick,1000);
 function renderBusX(){
+  requestAnimationFrame(swTick);
   renderAlertStrip();
   const now=Date.now();
   const live=busSrc==='vbn';
@@ -2562,9 +2593,9 @@ function renderBusX(){
       }
       const small=rest.map(d=>`<div class="bxd${d.cancelled?' cxs':''}"><b>${d.cancelled?hm(new Date(d.when)):mins(d)<1?'jetzt':mins(d)+' Min'}</b><small>${d.cancelled?'<span class="cx">fällt aus</span>':hm(new Date(d.when))+' '+st(d)}</small></div>`).join('');
       let go='';
-      if(next){const lv=mins(next)-w,lt=new Date(next.when-w*60e3);go=`<div class="bxw${!reach?' miss':lv<=1?' go':lv<=5?' soon':''}"><span class="stt">${st(next)}</span><span class="wl"><span class="wk">${WALK_I}${w} Min</span> · <b>${!reach?'zu knapp':lv<=0?'jetzt los':'los '+hm(lt)}</b></span></div>`}
+      if(next){const lv=mins(next)-w,lt=new Date(next.when-w*60e3);go=`<div class="bxw${!reach?' miss':lv<=1?' go':lv<=5?' soon':''}"><span class="stt">${st(next)}</span><span class="wl"><span class="wk">${WALK_I}${w} Min</span>${reach?swatch(lt.getTime()):'<span class="sw off"><b>zu knapp</b></span>'}</span></div>`}
       const la=lineAlert(ln);
-      return `<div class="bxr"><span class="ln${la?' al':''}${la===2?' ac':''}" style="background:${col[0]};color:${col[1]}"${la?` title="${la===2?'Störung':'Hinweis'} – antippen"`:''}>${esc(ln)}</span>${big}${go}</div>`;
+      return `<div class="bxr${la===2?' dis':''}"><span class="ln${la?' al':''}${la===2?' ac':''}" style="background:${col[0]};color:${col[1]}"${la?` title="${la===2?'Störung':'Hinweis'} – antippen"`:''}>${esc(ln)}</span>${big}${go}</div>`;
     }).join('');
     return `<div class="bxs"><h4 data-k="${b.key}" title="Fußweg einstellen">${esc(b.label)}<small>${w?w+' Min Fußweg':'Fußweg einstellen'}</small></h4>${rows}</div>`;
   }).join('');

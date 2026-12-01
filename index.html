@@ -729,23 +729,10 @@ body.music.sphide .sfc{display:flex}
 #nwT b{font-size:14px;font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nwT small{display:block;font-size:11px;color:#a9c7ff;font-weight:600;margin-bottom:1px}
 #nwT li.new time{color:#ff9f43}
-/* compact agenda on top of the news card: the next appointments (24 h) */
-.nwag{display:flex;flex-direction:column;gap:2px;flex:none;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.04)}
-.nwag[hidden]{display:none}
-.nwag .ah{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
-.nwag .ah svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
-.nwag .ah span{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600;color:#a9c7ff}
-.nwag .ar{display:grid;grid-template-columns:auto 8px minmax(0,1fr);gap:8px;align-items:center;padding:3px 0;font-size:14px}
-.nwag .ar time{font-weight:600;color:#cfd5de;font-variant-numeric:tabular-nums;min-width:44px}
-.nwag .ar i{width:7px;height:7px;border-radius:50%;background:var(--c,#8ab4f8)}
-.nwag .ar b{font-weight:500;color:#e6e9ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nwag .ar b small{color:#8e9195;font-weight:400;font-size:12px;margin-left:6px}
-.nwag .ar.cur time{color:#7fd1a2}
-.nwag .more{font-size:12px;color:var(--dim);padding-top:2px}
 .nws.n1 .nwtk,.nws.n1 .nwsrc,.nws.n1 .nwh .fs{display:none}
 .nws.n1 .nwh{min-height:96px}
 .nws.n2 .nwh{min-height:0;flex:1 1 0}.nws.n2 .nwdots{display:none}
-.nws.n3 .nwh{display:none}.nws.n3 .nwag .more{display:none}.nws.n3 .nwag{flex:1 1 auto}
+.nws.n3 .nwh{min-height:60px}
 .nwsrc{font-size:10.5px;color:#6f747c;flex:none;text-align:right}
 .nwe{color:var(--dim);font-size:14px;padding:20px 0}
 @media (prefers-reduced-motion:reduce){.nwh img,.nwh .br,.nwh.in .tx{animation:none!important}}
@@ -820,6 +807,7 @@ body.music.sphide #sbus:not([hidden]){display:flex!important}
 .alm .al1 small{margin-left:auto;color:var(--dim);font-size:11px}
 .alm b{display:block;font-size:14px;margin-bottom:3px}
 .alm p{margin:0;font-size:13px;color:#c4cad4;white-space:pre-line;line-height:1.4}
+.wc.wmsg{display:block;height:auto;white-space:normal}.wc.wmsg .wv{display:block;white-space:normal;overflow:visible;line-height:1.4;font-size:13px}.wc.wmsg .btn{margin:6px 0 0!important}
 .wc .frm{font-size:12px;color:#aab2bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bxw{display:flex;flex-direction:column;align-items:flex-end;gap:3px;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bxw .stt{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#8e9195}
@@ -1015,7 +1003,7 @@ body.tablet.extra .art{display:block}
       <div class="note" style="margin:0;opacity:.7" id="verRow"></div>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
     </div>
-    <div class="card sfc nws" id="sfCal"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 12.5h10M7 16h10"/></svg><span>Nachrichten</span><span class="nwlv" id="nwLv"></span></div><div class="nwag" id="nwAg" hidden></div><a class="nwh" id="nwH" target="_blank" rel="noopener"></a><div class="nwdots" id="nwD"></div><div class="nwtk"><span class="nwtl">Ticker</span><ul id="nwT"></ul></div><div class="nwsrc">Quelle: tagesschau.de</div></div>
+    <div class="card sfc nws" id="sfCal"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 12.5h10M7 16h10"/></svg><span>Nachrichten</span><span class="nwlv" id="nwLv"></span></div><a class="nwh" id="nwH" target="_blank" rel="noopener"></a><div class="nwdots" id="nwD"></div><div class="nwtk"><span class="nwtl">Ticker</span><ul id="nwT"></ul></div><div class="nwsrc">Quelle: tagesschau.de</div></div>
     <div id="wkw" class="wkbox" hidden></div>
     <div class="card pkc blk spk" id="pkw" hidden><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Pakete</span></div><div id="pk" role="status"></div></div>
     <div class="card wb blk swb" id="wb" role="status" hidden></div>
@@ -1476,7 +1464,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='3.2.1';
+const APP_VERSION='3.2.2';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2682,7 +2670,7 @@ window.DP_ROOM=DP_ROOM;
 window.DP_HOME_LL=DP_HOME;
 {
   const LEAD=90*60e3;
-  const kindOf=t=>/hochschule|\bhsb\b/i.test(t)||window.DP_ROOM.test(t)?'hsb':(/\barbeit/i.test(t)&&!/home.?office|mobil|urlaub|frei\b/i.test(t))?'work':'';
+  const kindOf=t=>/hochschule|\bhsb\b/i.test(t)||window.DP_ROOM.test(t)?'hsb':(/\barbeit|\b(früh|spät|nacht|tag)?dienst\b|\b(früh|spät|nacht)?schicht\b|\bbüro\b|\bwork\b/i.test(t)&&!/home.?office|mobil|urlaub|frei\b|dienstreise/i.test(t))?'work':'';
   const todayK=()=>{const [a,b]=dayBounds();return (evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b).map(e=>({e,k:kindOf(e.title+' '+(e.location||''))})).filter(x=>x.k)};
   const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>';
   const ICON_H='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6"/></svg>';
@@ -2740,7 +2728,7 @@ window.DP_HOME_LL=DP_HOME;
     const isW=x.k==='work',now=Date.now(),s=S[keyOf(x)]||{};
     const cls=`card wkc blk swk${isW?'':' hsbc'}`;
     const head=`<div class="hd">${isW?ICON:ICON_H}<span class="wkh">${isW?'Arbeit':'Hochschule'} ${hm(x.e.s)}</span><span class="wkb">`;
-    const msg=t=>`<div class="${cls}">${head}</span></div><div class="wkl"><div class="wc"><span class="wv">${t}</span></div></div></div>`;
+    const msg=t=>`<div class="${cls}">${head}</span></div><div class="wkl"><div class="wc wmsg"><span class="wv">${t}</span></div></div></div>`;
     if(s.noDest)return msg(`Ziel unbekannt: Adresse im Termin eintragen${PLACES_ENC&&!PLACES?' oder <button class="btn" type="button" data-unlock="1" style="height:32px;margin-left:4px">Orte entsperren</button>':''}.`);
     if(!s.at)return msg('Verbindungen werden gesucht …');
     if(s.err&&!(s.its||[]).length)return msg(esc(s.err));
@@ -3340,7 +3328,7 @@ window.dpLayoutWatch=cb=>{
 {
   const card=$('now');
   let on=store.get('dp_wxview','wx')==='drive',data=null,at=0,err='',busy=false;
-  const kindOf=t=>/hochschule|\bhsb\b/i.test(t)||window.DP_ROOM.test(t)?'hsb':(/\barbeit/i.test(t)&&!/home.?office|mobil|urlaub|frei\b/i.test(t))?'work':'';
+  const kindOf=t=>/hochschule|\bhsb\b/i.test(t)||window.DP_ROOM.test(t)?'hsb':(/\barbeit|\b(früh|spät|nacht|tag)?dienst\b|\b(früh|spät|nacht)?schicht\b|\bbüro\b|\bwork\b/i.test(t)&&!/home.?office|mobil|urlaub|frei\b|dienstreise/i.test(t))?'work':'';
   const todayK=()=>{const [a,b]=dayBounds();return (evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b).map(e=>({e,k:kindOf(e.title+' '+(e.location||''))})).filter(x=>x.k)};
   /* only routes for today's appointments that are not over yet: Arbeit/Hochschule (fixed targets in the script)
      and any other appointment with an address (the script sends those as ev0, ev1, …) */
@@ -3514,10 +3502,10 @@ window.dpLayoutWatch=cb=>{
 /* Spotify slot on the right: Spotify while it plays, otherwise the calendar in the same place and size.
    The Spotify symbol switches between the two at any time; that choice holds until playback starts or stops. */
 {
-  const b=$('spBtn');let ovr=null,wasLive=null;
-  const live=()=>!!(st&&st.item);
+  const b=$('spBtn');let ovr=null,wasLive=null,lastPlay=0;
+  const live=()=>{if(st&&st.item&&st.is_playing)lastPlay=Date.now();return !!(st&&st.item)&&Date.now()-lastPlay<2*60e3};
   const shown=()=>!document.body.classList.contains('sphide')&&document.body.classList.contains('music');
-  const aria=()=>{const s=shown();b.setAttribute('aria-pressed',String(s));const t=s?'Kalender statt Spotify anzeigen':'Spotify anzeigen';b.title=t;b.setAttribute('aria-label',t)};
+  const aria=()=>{const s=shown();b.setAttribute('aria-pressed',String(s));const t=s?'Nachrichten statt Spotify anzeigen':'Spotify anzeigen';b.title=t;b.setAttribute('aria-label',t)};
   window.dpSpVis=()=>{
     const l=live();
     if(wasLive!==null&&l!==wasLive)ovr=null;
@@ -3574,22 +3562,7 @@ window.dpLayoutWatch=cb=>{
   nRot=setInterval(()=>next(1),NW_DUR);
   setInterval(()=>{if(vis())loadNews()},3*60e3);
   setInterval(()=>{if(vis()&&nAt)$('nwLv').innerHTML=`<i></i>Live <small>${hm(new Date(nAt))}</small>`},60e3);
-  const fmtW=new Intl.DateTimeFormat('de-DE',{weekday:'short'});
-  function renderAg(){
-    const A=$('nwAg');
-    if(!calUrl||!Array.isArray(evs)){A.hidden=true;return}
-    const now=new Date(),[a]=dayBounds(),t1=new Date(a);t1.setDate(t1.getDate()+1);const until=new Date(+now+24*36e5);
-    const up=evs.filter(e=>e.e>now&&e.s<until&&!(e.allDay&&e.s>=t1));
-    if(!up.length){A.hidden=false;A.innerHTML='<div class="ah"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Termine</div><div class="more">Keine Termine in den nächsten 24 Std.</div>';return}
-    const max=innerHeight<700?2:3,cur=up.find(e=>!e.allDay&&e.s<=now);
-    const nx=up.find(e=>!e.allDay&&e.s>now);
-    A.hidden=false;
-    A.innerHTML=`<div class="ah"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Termine${nx?`<span>nächster in ${dur(nx.s-now)}</span>`:''}</div>`+
-      up.slice(0,max).map(e=>{const c=!e.allDay&&e.s<=now,tm=e.allDay?'ganzt.':c?'jetzt':(e.s>=t1?fmtW.format(e.s)+' ':'')+hm(e.s);
-        return `<div class="ar${c?' cur':''}" style="--c:${okColor(e.color)}"><time>${tm}</time><i></i><b>${esc(e.title)}${e.location?`<small>${esc(e.location)}</small>`:''}</b></div>`}).join('')+
-      (up.length>max?`<div class="more">+ ${up.length-max} weitere</div>`:'');
-  }
-  window.dpSideFill=()=>{if(!vis())return;renderAg();if(!NEWS||Date.now()-nAt>3*60e3)loadNews();else renderNews()};
+  window.dpSideFill=()=>{if(!vis())return;if(!NEWS||Date.now()-nAt>3*60e3)loadNews();else renderNews()};
   {let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>window.dpSideFill(),200)})}
   window.dpSpVis();
   window.dpSideFill();

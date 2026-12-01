@@ -755,8 +755,7 @@ body.music.sphide .sfc{display:flex}
 #sbus>.hd,#sbus .busw,#busT{display:none!important}
 #sbus{display:flex!important;flex-direction:column;padding:12px 16px!important;min-height:0}
 #sbus[hidden]{display:none!important}
-body.music.sphide #sbus{display:flex!important}
-body.music.sphide #busTg2,body.music.sphide #mcTg{display:none!important}
+body.music.sphide #sbus:not([hidden]){display:flex!important}
 .busx{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
 .bxh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:rgba(255,255,255,.65);flex:none}
 .bxh>svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
@@ -788,22 +787,25 @@ body.music.sphide #busTg2,body.music.sphide #mcTg{display:none!important}
 .bxn.miss .m{opacity:.45}
 /* disruptions: dot on the line badge, strip under the header, popup with all messages */
 .bxr .ln{position:relative}
-.bxr.dis{position:relative;background:linear-gradient(90deg,rgba(255,159,67,.13),rgba(255,159,67,.04) 60%);box-shadow:inset 0 0 0 1.5px rgba(255,159,67,.75);animation:bxwarn 2.4s ease-in-out infinite}
-.bxr.dis::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:12px 0 0 12px;background:repeating-linear-gradient(-45deg,#ff9f43 0 4px,#1a1d24 4px 8px);opacity:.9}
-@keyframes bxwarn{0%,100%{box-shadow:inset 0 0 0 1.5px rgba(255,159,67,.75)}50%{box-shadow:inset 0 0 0 1.5px rgba(255,159,67,.35),0 0 12px rgba(255,159,67,.18)}}
-.sw{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 7px 1px 3px;border-radius:999px;background:rgba(255,255,255,.06);font-variant-numeric:tabular-nums}
-.sw svg{width:16px;height:16px;fill:none;stroke-linecap:round}
+.bxr .ln .lnx{position:absolute;top:-6px;right:-7px;width:16px;height:16px;border-radius:50%;background:#e5484d;color:#fff;box-shadow:0 0 0 2px #14171e;font-size:11px;font-weight:800;line-height:16px;font-style:normal;text-align:center}
+.sw{display:inline-flex;align-items:center;gap:3px;padding-left:5px;border-left:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums}
+.sw svg{width:14px;height:14px;fill:none;stroke-linecap:round}
 .sw .cr{stroke:#8e9195;stroke-width:1.8}
 .sw .tr{stroke:rgba(255,255,255,.12);stroke-width:2.4}
 .sw .pg{stroke:#e6e9ee;stroke-width:2.4;stroke-dasharray:100 100;transition:stroke-dasharray .9s linear}
-.sw b{font-size:13px;font-weight:700;color:#e6e9ee;min-width:3.1em;text-align:right}
-.sw.soon{background:rgba(255,213,74,.12)}.sw.soon .pg{stroke:#ffd54a}.sw.soon b{color:#ffe9a8}
-.sw.now{background:rgba(255,213,74,.2);animation:swnow 1.2s ease-in-out infinite}.sw.now .pg{stroke:#ffd54a}.sw.now b{color:#ffd54a;text-transform:uppercase;letter-spacing:.03em;min-width:0}
-@keyframes swnow{50%{background:rgba(255,213,74,.07)}}
-.sw.off{padding:1px 7px;background:none}.sw.off b{color:#8e9195;font-weight:600;min-width:0}
-@media (prefers-reduced-motion:reduce){.bxr.dis,.sw.now{animation:none}}
-.bxr .ln.al::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#8ab4f8;box-shadow:0 0 0 2px #161a22}
-.bxr .ln.al.ac::after{background:#ff9f43;animation:bxpulse 2s infinite}
+.sw b{font-size:12.5px;font-weight:700;color:#e6e9ee;min-width:2.5em;text-align:right}
+.sw.soon{}.sw.soon .pg{stroke:#ffd54a}.sw.soon b{color:#ffe9a8}
+.sw.now{animation:swnow 1.2s ease-in-out infinite}.sw.now .pg{stroke:#ffd54a}.sw.now b{color:#ffd54a;text-transform:uppercase;letter-spacing:.03em;min-width:0}
+@keyframes swnow{50%{opacity:.55}}
+.bxw .wl{gap:5px!important;height:22px;padding:0 7px;border-radius:999px;background:rgba(255,255,255,.055)}
+.bxw .wl:has(.sw.soon),.bxw .wl:has(.sw.now){background:rgba(255,213,74,.11)}
+.bxw .wl.off{background:none;padding-right:0}
+.bxw .wk small{font-size:10px;margin-left:1px;opacity:.85}
+.bxw .zk{color:#8e9195!important;font-weight:600!important;font-size:12px!important}
+.busx .bxw .pl{border:0;padding:0;font-size:11px;letter-spacing:.02em;color:#7d8189}
+.bxw .stt{font-size:11.5px!important;letter-spacing:.01em}
+@media (prefers-reduced-motion:reduce){.sw.now{animation:none}}
+.bxr .ln.al:not(.ac)::after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#8ab4f8;box-shadow:0 0 0 2px #14171e}
 .bxal{margin-left:auto;display:inline-flex;align-items:center;gap:5px;max-width:45%;height:22px;padding:0 8px;border-radius:999px;border:1px solid rgba(255,159,67,.4);background:rgba(255,159,67,.12);color:#ffcf9f;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;flex:none;white-space:nowrap}
 .bxal[hidden]{display:none}
 .bxal.info{border-color:rgba(138,180,248,.25);background:rgba(138,180,248,.07);color:#c9dafc}
@@ -1476,7 +1478,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='3.1.0';
+const APP_VERSION='3.1.1';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2567,7 +2569,7 @@ function renderBusX(){
   if(!any&&(busErr||!busAt)){$('busXL').innerHTML=`<div class="bxe">${busErr?esc(busErr):'Abfahrten werden geladen …'}</div>`;return}
   const st=d=>{
     if(d.cancelled)return '<span class="cx">fällt aus</span>';
-    if(!d.rt)return '<span class="pl">Plan</span>';
+    if(!d.rt)return '<span class="pl">Fahrplan</span>';
     const m=Math.round(d.delay/60);
     return m>=1?`<span class="rt"></span><span class="dly">+${m} Min</span>`:m<=-1?`<span class="rt"></span><span class="ok">${m}</span>`:'<span class="rt"></span><span class="ok">pünktlich</span>';
   };
@@ -2593,9 +2595,9 @@ function renderBusX(){
       }
       const small=rest.map(d=>`<div class="bxd${d.cancelled?' cxs':''}"><b>${d.cancelled?hm(new Date(d.when)):mins(d)<1?'jetzt':mins(d)+' Min'}</b><small>${d.cancelled?'<span class="cx">fällt aus</span>':hm(new Date(d.when))+' '+st(d)}</small></div>`).join('');
       let go='';
-      if(next){const lv=mins(next)-w,lt=new Date(next.when-w*60e3);go=`<div class="bxw${!reach?' miss':lv<=1?' go':lv<=5?' soon':''}"><span class="stt">${st(next)}</span><span class="wl"><span class="wk">${WALK_I}${w} Min</span>${reach?swatch(lt.getTime()):'<span class="sw off"><b>zu knapp</b></span>'}</span></div>`}
+      if(next){const lv=mins(next)-w,lt=new Date(next.when-w*60e3);go=`<div class="bxw${!reach?' miss':lv<=1?' go':lv<=5?' soon':''}"><span class="stt">${st(next)}</span><span class="wl${reach?'':' off'}"><span class="wk">${WALK_I}${w}<small>Min</small></span>${reach?swatch(lt.getTime()):'<b class="zk">zu knapp</b>'}</span></div>`}
       const la=lineAlert(ln);
-      return `<div class="bxr${la===2?' dis':''}"><span class="ln${la?' al':''}${la===2?' ac':''}" style="background:${col[0]};color:${col[1]}"${la?` title="${la===2?'Störung':'Hinweis'} – antippen"`:''}>${esc(ln)}</span>${big}${go}</div>`;
+      return `<div class="bxr"><span class="ln${la?' al':''}${la===2?' ac':''}" style="background:${col[0]};color:${col[1]}"${la?` title="${la===2?'Störung':'Hinweis'} – antippen"`:''}>${esc(ln)}${la===2?'<i class="lnx" aria-label="Störung">!</i>':''}</span>${big}${go}</div>`;
     }).join('');
     return `<div class="bxs"><h4 data-k="${b.key}" title="Fußweg einstellen">${esc(b.label)}<small>${w?w+' Min Fußweg':'Fußweg einstellen'}</small></h4>${rows}</div>`;
   }).join('');
@@ -3320,7 +3322,7 @@ window.dpLayoutWatch=cb=>{
   }
   function apply(anim){
     const B=document.body.classList,calRight=B.contains('music')&&B.contains('sphide');
-    const tab=B.contains('tablet'),cal=tab&&view==='cal'&&!calRight;
+    const tab=B.contains('tablet'),cal=tab&&view==='cal';
     const was=!$('mcal').hidden;
     $('mcal').hidden=!cal;$('sbus').hidden=cal;document.body.classList.toggle('minical',cal);
     if(cal)renderMini();
@@ -3331,7 +3333,7 @@ window.dpLayoutWatch=cb=>{
   $('mcTg').addEventListener('click',e=>{e.stopPropagation();flip('bus')});
   window.dpMini=()=>{if(!$('mcal').hidden)renderMini()};
   addEventListener('resize',()=>apply(false));
-  /* calendar moves right / back: re-apply (forces the bus board while the calendar is on the right) */
+  /* calendar moves right / back: re-apply */
   {let lastCR=null;new MutationObserver(()=>{const B=document.body.classList,cr=B.contains('music')&&B.contains('sphide');if(cr!==lastCR){lastCR=cr;apply(true);renderBusX();if(window.dpClock)window.dpClock()}}).observe(document.body,{attributes:true,attributeFilter:['class']})}
   apply(false);setInterval(window.dpMini,60e3);
 }

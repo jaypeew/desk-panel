@@ -698,7 +698,7 @@ body.music.sphide .sfc{display:flex}
 .sfh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:rgba(255,255,255,.6);flex:none}
 .sfh svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
 /* news card (Spotify's slot while Spotify is hidden): rotating top story with picture, ticker of the newest headlines */
-.nws{gap:10px!important}
+.nws{gap:10px!important;transition:margin-top .45s cubic-bezier(.2,.8,.2,1)}
 .nwlv{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#7fd1a2;white-space:nowrap}
 .nwlv i{width:7px;height:7px;border-radius:50%;background:#2ecc71;animation:bxpulse 2s infinite}
 .nwlv small{font-weight:500;color:var(--dim)}
@@ -833,6 +833,7 @@ body:not(.pkopen) #pkw{display:none!important}
 /* ===== both columns always reach down to the bottom: the last box in each column stretches ===== */
 html body .clock>.lastb.lastb,html body .side>.lastb.lastb{flex-grow:1!important;flex-shrink:1!important}
 html body.nostretch .lastb.lastb{flex-grow:0!important}
+html body.music.sphide.extra .side>.lastb.lastb:not(.sfc){flex-grow:0!important}html body.music.sphide.extra .side>.wkbox.lastb>.wkc{flex:none!important}html body.tablet.music.sphide.extra .side>.nws{flex:1 1 auto!important}
 body:not(.tablet):not(.busopen) .sbus.lastb{display:flex;flex-direction:column;justify-content:center}
 .wkbox.lastb>.wkc:last-child,.wkbox.lastb>.wkc:only-child{flex:1 1 auto}
 .clock{justify-content:flex-start!important}
@@ -1455,7 +1456,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='3.3.1';
+const APP_VERSION='3.3.2';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2660,7 +2661,7 @@ const DP_ROOM=/\b(?:D|EW)\s?-?\d{3}\b/;
 window.DP_ROOM=DP_ROOM;
 window.DP_HOME_LL=DP_HOME;
 {
-  const LEAD=90*60e3;
+  const LEAD=90*60e3,GLEIT=60*60e3;
   const kindOf=t=>/hochschule|\bhsb\b/i.test(t)||window.DP_ROOM.test(t)?'hsb':(/\barbeit|\b(früh|spät|nacht|tag)?dienst\b|\b(früh|spät|nacht)?schicht\b|\bbüro\b|\bwork\b/i.test(t)&&!/home.?office|mobil|urlaub|frei\b|dienstreise/i.test(t))?'work':'';
   const todayK=()=>{const [a,b]=dayBounds();return (evs||[]).filter(e=>!e.allDay&&e.s>=a&&e.s<b).map(e=>({e,k:kindOf(e.title+' '+(e.location||''))})).filter(x=>x.k)};
   const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>';
@@ -2689,17 +2690,17 @@ window.DP_HOME_LL=DP_HOME;
     return null;
   }
   window.dpDest=dest;
-  const due=()=>{const now=Date.now(),out=[],seen={};for(const e of (evs||[])){if(e.allDay)continue;const k=kindOf(e.title+' '+(e.location||'')),s=e.s.getTime();if(k&&!seen[k]&&s>now&&s-now<=LEAD){out.push({e,k});seen[k]=1}}
+  const due=()=>{const now=Date.now(),out=[],seen={};for(const e of (evs||[])){if(e.allDay)continue;const k=kindOf(e.title+' '+(e.location||'')),s=e.s.getTime();if(k&&!seen[k]&&s+GLEIT>now&&s-now<=LEAD){out.push(s<=now?{e,k,late:true}:{e,k});seen[k]=1}}
     /* no work/Hochschule entry due in the next 90 min: on weekdays 6–10 h always show the next connections to work
        (not on days off: all-day entries like Urlaub, frei, krank, Feiertag) */
     if(!out.length){
       const d=new Date(now),wd=d.getDay(),hr=d.getHours(),[a,b]=dayBounds();
       const off=(evs||[]).some(e=>e.allDay&&e.s<b&&e.e>a&&/urlaub|\bfrei\b|krank|feiertag|freier tag/i.test(e.title));
-      if(wd>=1&&wd<=5&&hr>=6&&hr<10&&!off)out.push({k:'work',auto:true,e:{title:'Arbeit',location:'',s:new Date(Math.ceil(now/6e5)*6e5)}});
+      if(wd>=1&&wd<=5&&hr>=6&&hr<11&&!off)out.push({k:'work',auto:true,e:{title:'Arbeit',location:'',s:new Date(Math.ceil(now/6e5)*6e5)}});
     }
     return out};
   const S={};
-  const keyOf=x=>x.auto?'work|auto':x.k+'|'+x.e.s.getTime();
+  const keyOf=x=>x.auto?'work|auto':x.k+'|'+x.e.s.getTime()+(x.late?'|late':'');
   const ymdL=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   async function plan(x,force){
     const k=keyOf(x),s=S[k]||(S[k]={});
@@ -2711,15 +2712,15 @@ window.DP_HOME_LL=DP_HOME;
       if(!d){s.noDest=true;s.its=[];s.err=''}
       else{
         s.noDest=false;
-        const t=x.auto?new Date():x.e.s;
-        const base=`toPlace=${d.lat},${d.lon}&date=${ymdL(t)}&time=${pad(t.getHours())}:${pad(t.getMinutes())}&arriveBy=${x.auto?'false':'true'}&mode=TRANSIT,WALK&locale=de`;
+        const now_=x.auto||x.late,t=now_?new Date():x.e.s;
+        const base=`toPlace=${d.lat},${d.lon}&date=${ymdL(t)}&time=${pad(t.getHours())}:${pad(t.getMinutes())}&arriveBy=${now_?'false':'true'}&mode=TRANSIT,WALK&locale=de`;
         const froms=[{p:`${DP_HOME.lat},${DP_HOME.lon}`,n:6,w:0}].concat(BOARD.map(b=>({p:b.vbn,n:3,w:+walk[b.key]||0})));
         const res=await Promise.all(froms.map(f=>fetch('/vbn/routers/default/plan?fromPlace='+encodeURIComponent(f.p)+'&numItineraries='+f.n+'&'+base).then(r=>r.json().then(j=>({r,j,f}))).catch(()=>null)));
         const okR=res.filter(x=>x&&x.r.ok&&!x.j.error);
         if(!okR.length){const e0=res.find(Boolean);throw new Error(e0&&e0.j&&e0.j.error&&(e0.j.error.msg||e0.j.error.message)||'VBN: keine Antwort')}
         const all=[].concat(...okR.map(({j,f})=>((j.plan&&j.plan.itineraries)||[]).map(it=>Object.assign(it,{_w:f.w,_stop:f.n===3}))));
         const seenI=new Set();
-        s.its=all.map(it=>{const tl=(it.legs||[]).filter(l=>l.transitLeg);const leave=it._stop&&tl[0]?tl[0].startTime-it._w*60e3:it.startTime;return {_k:tl.map(l=>l.routeShortName+'@'+l.startTime).join('|'),leave,arr:it.endTime,legs:(it.legs||[]).filter(l=>l.transitLeg).map(l=>({ln:String(l.routeShortName||l.mode||''),c:l.routeColor||'',tc:l.routeTextColor||'',from:String(l.from&&l.from.name||'').replace(/^Bremen\s+/,''),to:String(l.to&&l.to.name||'').replace(/^Bremen\s+/,''),dep:l.startTime,delay:l.departureDelay||0,rt:!!l.realTime}))}}).filter(i=>i.legs.length&&!seenI.has(i._k)&&seenI.add(i._k)&&(x.auto||i.arr<=x.e.s.getTime()+60e3)).sort((a,b)=>a.leave-b.leave).slice(0,x.auto?6:8);
+        s.its=all.map(it=>{const tl=(it.legs||[]).filter(l=>l.transitLeg);const leave=it._stop&&tl[0]?tl[0].startTime-it._w*60e3:it.startTime;return {_k:tl.map(l=>l.routeShortName+'@'+l.startTime).join('|'),leave,arr:it.endTime,legs:(it.legs||[]).filter(l=>l.transitLeg).map(l=>({ln:String(l.routeShortName||l.mode||''),c:l.routeColor||'',tc:l.routeTextColor||'',from:String(l.from&&l.from.name||'').replace(/^Bremen\s+/,''),to:String(l.to&&l.to.name||'').replace(/^Bremen\s+/,''),dep:l.startTime,delay:l.departureDelay||0,rt:!!l.realTime}))}}).filter(i=>i.legs.length&&!seenI.has(i._k)&&seenI.add(i._k)&&(x.auto||x.late||i.arr<=x.e.s.getTime()+60e3)).sort((a,b)=>a.leave-b.leave).slice(0,x.auto||x.late?6:8);
         s.err='';
       }
     }catch(e){s.err=e instanceof TypeError?'Fahrplan gerade nicht erreichbar':(e.message||'Fahrplan nicht erreichbar')}
@@ -2735,9 +2736,9 @@ window.DP_HOME_LL=DP_HOME;
     if(!s.at)return msg('Verbindungen werden gesucht …');
     if(s.err&&!(s.its||[]).length)return msg(esc(s.err));
     const its=(s.its||[]).filter(i=>i.leave>=now-60e3);
-    if(!its.length)return msg(x.auto?'Gerade keine Verbindung gefunden.':'Keine Öffi-Verbindung mehr, die pünktlich ankommt.');
+    if(!its.length)return msg(x.auto||x.late?'Gerade keine Verbindung gefunden.':'Keine Öffi-Verbindung mehr, die pünktlich ankommt.');
     const last=its[its.length-1];
-    const best=x.auto?'nächste Verbindungen':`spätestens <b>${hm(new Date(last.leave))}</b> los`;
+    const best=x.auto?'nächste Verbindungen':x.late?`Gleitzeit · bis <b>${hm(new Date(x.e.s.getTime()+GLEIT))}</b>`:`spätestens <b>${hm(new Date(last.leave))}</b> los`;
     let goSet=false;
     const rows=its.slice(0,maxR).map(i=>{
       const m=Math.round((i.leave-now)/60e3);
@@ -3429,7 +3430,9 @@ window.dpLayoutWatch=cb=>{
     /* the card in Spotify's slot: Spotify, or the calendar while Spotify is hidden */
     mus=B.contains('sphide')?calCard:spCard;
     const idle=mus===spCard?calCard:spCard;idle.style.marginTop='';idle.style.minHeight='';
-    const on=B.contains('tablet')&&innerWidth>innerHeight&&B.contains('music');
+    /* news + a card underneath (trip, packages …): the news may start at the top and use the extra height */
+    const grow=B.contains('sphide')&&B.contains('extra');
+    const on=B.contains('tablet')&&innerWidth>innerHeight&&B.contains('music')&&!grow;
     const before=[mus.style.marginTop,now.style.minHeight,mus.style.minHeight,B.contains('rt1'),B.contains('rt2')].join('|');
     mus.style.marginTop='';now.style.minHeight='';mus.style.minHeight='';B.remove('rt1','rt2');
     let mt='',nmh='',mmh='',rt=[];

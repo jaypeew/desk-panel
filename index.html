@@ -729,6 +729,23 @@ body.music.sphide .sfc{display:flex}
 #nwT b{font-size:14px;font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nwT small{display:block;font-size:11px;color:#a9c7ff;font-weight:600;margin-bottom:1px}
 #nwT li.new time{color:#ff9f43}
+/* compact agenda on top of the news card: the next appointments (24 h) */
+.nwag{display:flex;flex-direction:column;gap:2px;flex:none;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.04)}
+.nwag[hidden]{display:none}
+.nwag .ah{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
+.nwag .ah svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
+.nwag .ah span{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600;color:#a9c7ff}
+.nwag .ar{display:grid;grid-template-columns:auto 8px minmax(0,1fr);gap:8px;align-items:center;padding:3px 0;font-size:14px}
+.nwag .ar time{font-weight:600;color:#cfd5de;font-variant-numeric:tabular-nums;min-width:44px}
+.nwag .ar i{width:7px;height:7px;border-radius:50%;background:var(--c,#8ab4f8)}
+.nwag .ar b{font-weight:500;color:#e6e9ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nwag .ar b small{color:#8e9195;font-weight:400;font-size:12px;margin-left:6px}
+.nwag .ar.cur time{color:#7fd1a2}
+.nwag .more{font-size:12px;color:var(--dim);padding-top:2px}
+.nws.n1 .nwtk,.nws.n1 .nwsrc,.nws.n1 .nwh .fs{display:none}
+.nws.n1 .nwh{min-height:96px}
+.nws.n2 .nwh{min-height:0;flex:1 1 0}.nws.n2 .nwdots{display:none}
+.nws.n3 .nwh{display:none}.nws.n3 .nwag .more{display:none}.nws.n3 .nwag{flex:1 1 auto}
 .nwsrc{font-size:10.5px;color:#6f747c;flex:none;text-align:right}
 .nwe{color:var(--dim);font-size:14px;padding:20px 0}
 @media (prefers-reduced-motion:reduce){.nwh img,.nwh .br,.nwh.in .tx{animation:none!important}}
@@ -998,7 +1015,7 @@ body.tablet.extra .art{display:block}
       <div class="note" style="margin:0;opacity:.7" id="verRow"></div>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
     </div>
-    <div class="card sfc nws" id="sfCal"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 12.5h10M7 16h10"/></svg><span>Nachrichten</span><span class="nwlv" id="nwLv"></span></div><a class="nwh" id="nwH" target="_blank" rel="noopener"></a><div class="nwdots" id="nwD"></div><div class="nwtk"><span class="nwtl">Ticker</span><ul id="nwT"></ul></div><div class="nwsrc">Quelle: tagesschau.de</div></div>
+    <div class="card sfc nws" id="sfCal"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 12.5h10M7 16h10"/></svg><span>Nachrichten</span><span class="nwlv" id="nwLv"></span></div><div class="nwag" id="nwAg" hidden></div><a class="nwh" id="nwH" target="_blank" rel="noopener"></a><div class="nwdots" id="nwD"></div><div class="nwtk"><span class="nwtl">Ticker</span><ul id="nwT"></ul></div><div class="nwsrc">Quelle: tagesschau.de</div></div>
     <div id="wkw" class="wkbox" hidden></div>
     <div class="card pkc blk spk" id="pkw" hidden><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Pakete</span></div><div id="pk" role="status"></div></div>
     <div class="card wb blk swb" id="wb" role="status" hidden></div>
@@ -1459,7 +1476,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='3.2.0';
+const APP_VERSION='3.2.1';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3543,14 +3560,36 @@ window.dpLayoutWatch=cb=>{
     const l=NEWS&&NEWS.latest||[],T=$('nwT');
     T.innerHTML=l.map(n=>{const nw=Date.now()-new Date(n.date)<30*60e3;return `<li class="${nw?'new':''}"><a href="${esc(n.url)}" target="_blank" rel="noopener"><time>${hm(new Date(n.date))}</time><span>${n.top?`<small>${esc(n.top)}</small>`:''}<b>${esc(n.title)}</b></span></a></li>`}).join('');
     /* never scroll: drop ticker rows from the bottom until everything fits */
-    requestAnimationFrame(()=>{const c=$('sfCal');let k=0;while(T.lastElementChild&&c.scrollHeight>c.clientHeight+1&&k++<20)T.lastElementChild.remove()});
+    requestAnimationFrame(fitNews);
+  }
+  /* never scroll: fewer ticker rows, then a smaller story, then only the agenda */
+  function fitNews(){
+    const c=$('sfCal'),T=$('nwT'),over=()=>c.scrollHeight>c.clientHeight+1;
+    c.classList.remove('n1','n2','n3');let k=0;
+    while(T.lastElementChild&&over()&&k++<20)T.lastElementChild.remove();
+    for(const s of ['n1','n2','n3']){if(!over())break;c.classList.add(s)}
   }
   function next(step){if(!NEWS||!vis())return;nI+=step;hero(true);clearInterval(nRot);nRot=setInterval(()=>next(1),NW_DUR)}
   $('nwD').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){nI=+b.dataset.i;next(0)}});
   nRot=setInterval(()=>next(1),NW_DUR);
   setInterval(()=>{if(vis())loadNews()},3*60e3);
   setInterval(()=>{if(vis()&&nAt)$('nwLv').innerHTML=`<i></i>Live <small>${hm(new Date(nAt))}</small>`},60e3);
-  window.dpSideFill=()=>{if(!vis())return;if(!NEWS||Date.now()-nAt>3*60e3)loadNews();else renderNews()};
+  const fmtW=new Intl.DateTimeFormat('de-DE',{weekday:'short'});
+  function renderAg(){
+    const A=$('nwAg');
+    if(!calUrl||!Array.isArray(evs)){A.hidden=true;return}
+    const now=new Date(),[a]=dayBounds(),t1=new Date(a);t1.setDate(t1.getDate()+1);const until=new Date(+now+24*36e5);
+    const up=evs.filter(e=>e.e>now&&e.s<until&&!(e.allDay&&e.s>=t1));
+    if(!up.length){A.hidden=false;A.innerHTML='<div class="ah"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Termine</div><div class="more">Keine Termine in den nächsten 24 Std.</div>';return}
+    const max=innerHeight<700?2:3,cur=up.find(e=>!e.allDay&&e.s<=now);
+    const nx=up.find(e=>!e.allDay&&e.s>now);
+    A.hidden=false;
+    A.innerHTML=`<div class="ah"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Termine${nx?`<span>nächster in ${dur(nx.s-now)}</span>`:''}</div>`+
+      up.slice(0,max).map(e=>{const c=!e.allDay&&e.s<=now,tm=e.allDay?'ganzt.':c?'jetzt':(e.s>=t1?fmtW.format(e.s)+' ':'')+hm(e.s);
+        return `<div class="ar${c?' cur':''}" style="--c:${okColor(e.color)}"><time>${tm}</time><i></i><b>${esc(e.title)}${e.location?`<small>${esc(e.location)}</small>`:''}</b></div>`}).join('')+
+      (up.length>max?`<div class="more">+ ${up.length-max} weitere</div>`:'');
+  }
+  window.dpSideFill=()=>{if(!vis())return;renderAg();if(!NEWS||Date.now()-nAt>3*60e3)loadNews();else renderNews()};
   {let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>window.dpSideFill(),200)})}
   window.dpSpVis();
   window.dpSideFill();

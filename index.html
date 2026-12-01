@@ -702,13 +702,13 @@ body.music.sphide .sfc{display:flex}
 .nwlv{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#7fd1a2;white-space:nowrap}
 .nwlv i{width:7px;height:7px;border-radius:50%;background:#2ecc71;animation:bxpulse 2s infinite}
 .nwlv small{font-weight:500;color:var(--dim)}
-.nwh{position:relative;display:block;flex:1 1 auto;min-height:150px;max-height:62%;border-radius:16px;overflow:hidden;background:#1b1f27;color:#fff;text-decoration:none;isolation:isolate}
+.nwh{position:relative;display:block;flex:1 1 auto;min-height:150px;border-radius:16px;overflow:hidden;background:#1b1f27;color:#fff;text-decoration:none;isolation:isolate}
 .nwh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transform:scale(1.04);animation:nwken 11s ease-out forwards}
 .nwh::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,10,14,0) 25%,rgba(8,10,14,.55) 55%,rgba(8,10,14,.92))}
 .nwh .tx{position:absolute;left:0;right:0;bottom:0;padding:14px 16px 14px;display:flex;flex-direction:column;gap:4px}
 .nwh .tp{font-size:12px;font-weight:600;letter-spacing:.02em;color:#a9c7ff}
-.nwh .tt{font-size:clamp(17px,2.6vh,22px);font-weight:700;line-height:1.2;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.nwh .fs{font-size:13px;line-height:1.35;color:#c9ced6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nwh .tt{font-size:clamp(18px,3vh,26px);font-weight:700;line-height:1.2;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nwh .fs{font-size:14px;line-height:1.4;color:#c9ced6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .nwh .tm{position:absolute;top:10px;right:10px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(8,10,14,.55);backdrop-filter:blur(6px);color:#dfe3ea}
 .nwh .br{position:absolute;top:10px;left:10px;font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 9px;border-radius:6px;background:#e5484d;color:#fff;animation:swnow 1.6s ease-in-out infinite}
 .nwh.in .tx,.nwh.in img{animation:nwin .6s cubic-bezier(.2,.8,.2,1)}
@@ -720,16 +720,7 @@ body.music.sphide .sfc{display:flex}
 .nwdots button.on::after{content:"";position:absolute;inset:0;background:#e6e9ee;transform-origin:left;animation:nwbar var(--nwd,10s) linear forwards}
 .nwdots button.done{background:rgba(255,255,255,.45)}
 @keyframes nwbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.nwtk{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}
-.nwtl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
-#nwT{list-style:none;margin:0;padding:0;overflow:hidden;display:flex;flex-direction:column}
-#nwT li a{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);color:#e6e9ee;text-decoration:none}
-#nwT li:first-child a{border-top:0}
-#nwT time{font-size:12px;font-weight:600;color:#8e9195;font-variant-numeric:tabular-nums}
-#nwT b{font-size:14px;font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#nwT small{display:block;font-size:11px;color:#a9c7ff;font-weight:600;margin-bottom:1px}
-#nwT li.new time{color:#ff9f43}
-.nws.n1 .nwtk,.nws.n1 .nwsrc,.nws.n1 .nwh .fs{display:none}
+.nws.n1 .nwsrc,.nws.n1 .nwh .fs{display:none}
 .nws.n1 .nwh{min-height:96px}
 .nws.n2 .nwh{min-height:0;flex:1 1 0}.nws.n2 .nwdots{display:none}
 .nws.n3 .nwh{min-height:60px}
@@ -1003,7 +994,7 @@ body.tablet.extra .art{display:block}
       <div class="note" style="margin:0;opacity:.7" id="verRow"></div>
       <div class="mfoot" id="calFoot"><span class="stat" id="calStat" role="status"></span><button class="link" id="calReset" type="button">Link ändern</button></div>
     </div>
-    <div class="card sfc nws" id="sfCal"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 12.5h10M7 16h10"/></svg><span>Nachrichten</span><span class="nwlv" id="nwLv"></span></div><a class="nwh" id="nwH" target="_blank" rel="noopener"></a><div class="nwdots" id="nwD"></div><div class="nwtk"><span class="nwtl">Ticker</span><ul id="nwT"></ul></div><div class="nwsrc">Quelle: tagesschau.de</div></div>
+    <div class="card sfc nws" id="sfCal"><div class="sfh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h6M7 12.5h10M7 16h10"/></svg><span>Nachrichten</span><span class="nwlv" id="nwLv"></span></div><a class="nwh" id="nwH" target="_blank" rel="noopener"></a><div class="nwdots" id="nwD"></div><div class="nwsrc">Quelle: tagesschau.de</div></div>
     <div id="wkw" class="wkbox" hidden></div>
     <div class="card pkc blk spk" id="pkw" hidden><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Pakete</span></div><div id="pk" role="status"></div></div>
     <div class="card wb blk swb" id="wb" role="status" hidden></div>
@@ -1464,7 +1455,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='3.3.0';
+const APP_VERSION='3.3.1';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2699,13 +2690,12 @@ window.DP_HOME_LL=DP_HOME;
   }
   window.dpDest=dest;
   const due=()=>{const now=Date.now(),out=[],seen={};for(const e of (evs||[])){if(e.allDay)continue;const k=kindOf(e.title+' '+(e.location||'')),s=e.s.getTime();if(k&&!seen[k]&&s>now&&s-now<=LEAD){out.push({e,k});seen[k]=1}}
-    /* no work/Hochschule entry coming up: on weekdays 6–10 h show the next connections to work anyway
+    /* no work/Hochschule entry due in the next 90 min: on weekdays 6–10 h always show the next connections to work
        (not on days off: all-day entries like Urlaub, frei, krank, Feiertag) */
     if(!out.length){
       const d=new Date(now),wd=d.getDay(),hr=d.getHours(),[a,b]=dayBounds();
-      const work=(evs||[]).some(e=>!e.allDay&&e.s>=a&&e.s<b&&kindOf(e.title+' '+(e.location||'')));
-      const off=(evs||[]).some(e=>e.allDay&&e.s<b&&e.e>a&&/urlaub|\bfrei\b|krank|feiertag|frei.?tag|ferien/i.test(e.title));
-      if(wd>=1&&wd<=5&&hr>=6&&hr<10&&!work&&!off)out.push({k:'work',auto:true,e:{title:'Arbeit',location:'',s:new Date(Math.ceil(now/6e5)*6e5)}});
+      const off=(evs||[]).some(e=>e.allDay&&e.s<b&&e.e>a&&/urlaub|\bfrei\b|krank|feiertag|freier tag/i.test(e.title));
+      if(wd>=1&&wd<=5&&hr>=6&&hr<10&&!off)out.push({k:'work',auto:true,e:{title:'Arbeit',location:'',s:new Date(Math.ceil(now/6e5)*6e5)}});
     }
     return out};
   const S={};
@@ -3534,7 +3524,7 @@ window.dpLayoutWatch=cb=>{
     window.dpSpVis();
   });
   new MutationObserver(aria).observe(document.body,{attributes:true,attributeFilter:['class']});
-  /* news (tagesschau): top story rotates every 10 s with picture, below a ticker with the newest headlines */
+  /* news (tagesschau): the top stories rotate every 10 s, each with its picture */
   let NEWS=null,nI=0,nAt=0,nRot=0;
   const NW_DUR=10e3;
   const ago=d=>{const m=Math.round((Date.now()-new Date(d))/60e3);return m<1?'gerade eben':m<60?'vor '+m+' Min':m<24*60?'vor '+Math.round(m/60)+' Std':''};
@@ -3542,7 +3532,7 @@ window.dpLayoutWatch=cb=>{
   async function loadNews(){
     if(document.hidden||!vis())return;
     try{const r=await fetch('/news',{cache:'no-store'});if(!r.ok)throw 0;NEWS=await r.json();nAt=Date.now();renderNews()}
-    catch(e){if(!NEWS){$('nwH').innerHTML='';$('nwT').innerHTML='<li class="nwe">Nachrichten gerade nicht erreichbar</li>'}}
+    catch(e){if(!NEWS){$('nwH').removeAttribute('href');$('nwH').innerHTML='<div class="tx"><span class="nwe">Nachrichten gerade nicht erreichbar</span></div>'}}
   }
   function hero(anim){
     const t=NEWS&&NEWS.top||[];if(!t.length){$('nwH').removeAttribute('href');$('nwH').innerHTML='<div class="tx"><span class="nwe">Nachrichten werden geladen …</span></div>';return}
@@ -3557,16 +3547,12 @@ window.dpLayoutWatch=cb=>{
     if(!vis())return;
     $('nwLv').innerHTML=nAt?`<i></i>Live <small>${hm(new Date(nAt))}</small>`:'';
     hero(false);
-    const l=NEWS&&NEWS.latest||[],T=$('nwT');
-    T.innerHTML=l.map(n=>{const nw=Date.now()-new Date(n.date)<30*60e3;return `<li class="${nw?'new':''}"><a href="${esc(n.url)}" target="_blank" rel="noopener"><time>${hm(new Date(n.date))}</time><span>${n.top?`<small>${esc(n.top)}</small>`:''}<b>${esc(n.title)}</b></span></a></li>`}).join('');
-    /* never scroll: drop ticker rows from the bottom until everything fits */
     requestAnimationFrame(fitNews);
   }
   /* never scroll: fewer ticker rows, then a smaller story, then only the agenda */
   function fitNews(){
-    const c=$('sfCal'),T=$('nwT'),over=()=>c.scrollHeight>c.clientHeight+1;
-    c.classList.remove('n1','n2','n3');let k=0;
-    while(T.lastElementChild&&over()&&k++<20)T.lastElementChild.remove();
+    const c=$('sfCal'),over=()=>c.scrollHeight>c.clientHeight+1;
+    c.classList.remove('n1','n2','n3');
     for(const s of ['n1','n2','n3']){if(!over())break;c.classList.add(s)}
   }
   function next(step){if(!NEWS||!vis())return;nI+=step;hero(true);clearInterval(nRot);nRot=setInterval(()=>next(1),NW_DUR)}

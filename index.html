@@ -771,16 +771,16 @@ body.music.sphide #sbus:not([hidden]){display:flex!important}
 .sw .pg{stroke:#e6e9ee;stroke-width:2.4;stroke-dasharray:100 100;transition:stroke-dasharray .9s linear}
 .sw b{font-size:12.5px;font-weight:700;color:#e6e9ee;min-width:2.5em;text-align:right}
 .sw.soon{}.sw.soon .pg{stroke:#ffd54a}.sw.soon b{color:#ffe9a8}
-.sw.now{animation:swnow 1.2s ease-in-out infinite}.sw.now .pg{stroke:#ffd54a}.sw.now b{color:#ffd54a;text-transform:uppercase;letter-spacing:.03em;min-width:0}
+.sw.swn{animation:swnow 1.2s ease-in-out infinite}.sw.swn .pg{stroke:#ffd54a}.sw.swn b{color:#ffd54a;text-transform:uppercase;letter-spacing:.03em;min-width:0}
 @keyframes swnow{50%{opacity:.55}}
 .bxw .wl{gap:5px!important;height:22px;padding:0 7px;border-radius:999px;background:rgba(255,255,255,.055)}
-.bxw .wl:has(.sw.soon),.bxw .wl:has(.sw.now){background:rgba(255,213,74,.11)}
+.bxw .wl:has(.sw.soon),.bxw .wl:has(.sw.swn){background:rgba(255,213,74,.11)}
 .bxw .wl.off{background:none;padding-right:0}
 .bxw .wk small{font-size:10px;margin-left:1px;opacity:.85}
 .bxw .zk{color:#8e9195!important;font-weight:600!important;font-size:12px!important}
 .busx .bxw .pl{border:0;padding:0;font-size:11px;letter-spacing:.02em;color:#7d8189}
 .bxw .stt{font-size:11.5px!important;letter-spacing:.01em}
-@media (prefers-reduced-motion:reduce){.sw.now{animation:none}}
+@media (prefers-reduced-motion:reduce){.sw.swn{animation:none}}
 .bxr .ln.al:not(.ac)::after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#8ab4f8;box-shadow:0 0 0 2px #14171e}
 .bxal{margin-left:auto;display:inline-flex;align-items:center;gap:5px;max-width:45%;height:22px;padding:0 8px;border-radius:999px;border:1px solid rgba(255,159,67,.4);background:rgba(255,159,67,.12);color:#ffcf9f;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;flex:none;white-space:nowrap}
 .bxal[hidden]{display:none}
@@ -818,6 +818,18 @@ body.music.sphide #sbus:not([hidden]){display:flex!important}
 .busx .rt{width:7px;height:7px;border-radius:50%;background:#2ecc71;display:inline-block;flex:none}
 .busx .pl{font-size:10px;color:#8e9195;border:1px solid rgba(255,255,255,.18);border-radius:4px;padding:0 3px;line-height:13px}
 .busx .dly{color:#ff9f6b;font-weight:700}.busx .ok{color:#7fd1a2}
+/* cleaner board: delay as small mark behind the minutes, walk + timer quiet on the right */
+.bxn .m .dl{font-style:normal;font-size:12px;font-weight:700;color:#ff9f6b;margin-left:4px;position:relative;top:-.85em;letter-spacing:0}
+.bxn .m .lv0{display:inline-block;width:5px;height:5px;border-radius:50%;background:#2ecc71;margin-left:5px;position:relative;top:-.95em;opacity:.75}
+.bxn.miss .m .dl,.bxn.miss .m .lv0{opacity:.6}
+.bxw .wl{height:auto!important;padding:0!important;background:none!important;gap:7px!important;font-size:11px;color:#7d8189}
+.bxw .wl:has(.sw.soon),.bxw .wl:has(.sw.swn){background:none!important}
+.bxw .wk{font-size:11px;gap:2px;color:#7d8189}.bxw .wk svg{width:10px;height:10px}.bxw .wk small{font-size:inherit;margin-left:2px;opacity:1}
+.bxw .sw{border-left:0;padding-left:0;gap:3px}.bxw .sw svg{width:11px;height:11px}
+.bxw .sw .cr{stroke:#6c7078}.bxw .sw .tr{stroke:rgba(255,255,255,.09)}.bxw .sw .pg{stroke:#9aa0a8}
+.bxw .sw b{font-size:11px;font-weight:600;color:#9aa0a8;min-width:2.3em}
+.bxw .sw.soon .pg,.bxw .sw.swn .pg{stroke:#d9b84a}.bxw .sw.soon b{color:#e3cb85}.bxw .sw.swn b{color:#ffd54a;font-size:10.5px}
+.bxw .zk{font-size:11px!important;font-weight:500!important;color:#6c7078!important}
 .busx .cx{color:#ff6b6b;font-weight:700}.busx .cxs{text-decoration:line-through;opacity:.6}
 .bxe{color:var(--dim);font-size:14px}
 .sib.pkb{position:relative;color:#ffd95a;border-color:rgba(255,204,0,.35);background:rgba(255,204,0,.1)}
@@ -1456,7 +1468,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='3.3.2';
+const APP_VERSION='3.3.3';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2527,7 +2539,7 @@ function swTick(){
     const left=+el.dataset.t-now,b=el.firstElementChild.nextElementSibling,pg=el.querySelector('.pg');
     const f=Math.max(0,Math.min(1,left/SW_WIN));
     pg.style.strokeDasharray=(f*100).toFixed(1)+' 100';
-    el.classList.toggle('now',left<=0);el.classList.toggle('soon',left>0&&left<=5*60e3);
+    el.classList.toggle('swn',left<=0);el.classList.toggle('soon',left>0&&left<=5*60e3);
     if(left<=0)b.textContent='jetzt los';
     else if(left>=SW_WIN)b.textContent='los '+hm(new Date(+el.dataset.t));
     else{const s=Math.ceil(left/1000);b.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -2569,11 +2581,11 @@ function renderBusX(){
         const m=mins(next),lv=m-w;
         const cls=!reach?' miss':lv<=1?' go':lv<=5?' soon':'';
         const then=rest.map(d=>d.cancelled?`<span class="cx">${hm(new Date(d.when))} fällt aus</span>`:`${mins(d)}${d.rt&&d.delay>=60?`<span class="dly">+${Math.round(d.delay/60)}</span>`:''}`).join(' · ');
-        big=`<div class="bxn${cls}" title="${esc(next.stop)} → Hbf ${hm(new Date(next.when))}${next.rt?' (Echtzeit)':' (Fahrplan)'}"><span class="m">${m<1?'jetzt':m}${m<1?'':'<small>Min</small>'}</span><span class="dn">${!reach?hm(new Date(next.when))+' · ':''}${then?'dann '+then:'dann keine'}</span></div>`;
+        big=`<div class="bxn${cls}" title="${esc(next.stop)} → Hbf ${hm(new Date(next.when))}${next.rt?' (Echtzeit)':' (Fahrplan)'}"><span class="m">${m<1?'jetzt':m}${m<1?'':'<small>Min</small>'}${next.rt&&next.delay>=60?`<i class="dl">+${Math.round(next.delay/60)}</i>`:next.rt?'<i class="lv0" title="Echtzeit"></i>':''}</span><span class="dn">${!reach?hm(new Date(next.when))+' · ':''}${then?'dann '+then:'dann keine'}</span></div>`;
       }
       const small=rest.map(d=>`<div class="bxd${d.cancelled?' cxs':''}"><b>${d.cancelled?hm(new Date(d.when)):mins(d)<1?'jetzt':mins(d)+' Min'}</b><small>${d.cancelled?'<span class="cx">fällt aus</span>':hm(new Date(d.when))+' '+st(d)}</small></div>`).join('');
       let go='';
-      if(next){const lv=mins(next)-w,lt=new Date(next.when-w*60e3);go=`<div class="bxw${!reach?' miss':lv<=1?' go':lv<=5?' soon':''}"><span class="stt">${st(next)}</span><span class="wl${reach?'':' off'}"><span class="wk">${WALK_I}${w}<small>Min</small></span>${reach?swatch(lt.getTime()):'<b class="zk">zu knapp</b>'}</span></div>`}
+      if(next){const lv=mins(next)-w,lt=new Date(next.when-w*60e3);go=`<div class="bxw${!reach?' miss':lv<=1?' go':lv<=5?' soon':''}"><span class="wl${reach?'':' off'}"><span class="wk">${WALK_I}${w}<small>Min</small></span>${reach?swatch(lt.getTime()):'<b class="zk">zu knapp</b>'}</span></div>`}
       const la=lineAlert(ln);
       return `<div class="bxr"><span class="ln${la?' al':''}${la===2?' ac':''}" style="background:${col[0]};color:${col[1]}"${la?` title="${la===2?'Störung':'Hinweis'} – antippen"`:''}>${esc(ln)}${la===2?'<i class="lnx" aria-label="Störung">!</i>':''}</span>${big}${go}</div>`;
     }).join('');

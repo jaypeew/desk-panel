@@ -207,6 +207,39 @@ async function alerts(req, res) {
   }
 }
 
+// --- tagesschau: Top-Themen der Startseite + neueste Meldungen (öffentliche API), 3 Min Zwischenspeicher ---
+let newsCache = null;
+const TS_UA = { 'User-Agent': 'Mozilla/5.0 (desk-panel)' };
+const tsItem = n => {
+  const v = (n.teaserImage && n.teaserImage.imageVariants) || {};
+  return {
+    id: n.externalId || n.sophoraId || n.shareURL, title: String(n.title || '').trim(), top: String(n.topline || '').trim(),
+    text: String(n.firstSentence || '').trim(), date: n.date || '', url: n.shareURL || n.detailsweb || '',
+    img: v['16x9-640'] || v['16x9-512'] || v['16x9-960'] || '', breaking: !!n.breakingNews, ressort: n.ressort || ''
+  };
+};
+async function news(req, res) {
+  if (newsCache && Date.now() - newsCache.t < 3 * 60e3) return send(res, 200, newsCache.v);
+  try {
+    const [rh, rn] = await Promise.all([
+      fetch('https://www.tagesschau.de/api2u/homepage/', { headers: TS_UA }),
+      fetch('https://www.tagesschau.de/api2u/news/', { headers: TS_UA }).catch(() => null)
+    ]);
+    const h = await rh.json(), n = rn && rn.ok ? await rn.json() : { news: [] };
+    const ok = x => x && x.title && x.type === 'story';
+    const top = (h.news || []).filter(ok).map(tsItem).slice(0, 8);
+    const seen = new Set(top.map(x => x.id));
+    const latest = (n.news || []).filter(ok).map(tsItem).filter(x => !seen.has(x.id))
+      .sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 10);
+    const v = { top, latest, updated: new Date().toISOString(), source: 'tagesschau.de' };
+    newsCache = { t: Date.now(), v };
+    send(res, 200, v);
+  } catch (e) {
+    if (newsCache) return send(res, 200, newsCache.v);
+    send(res, 502, { error: 'tagesschau nicht erreichbar' });
+  }
+}
+
 // Nur diese Adressen liefern die Seite aus – .env, server.js usw. nie.
 // Fester Pfad, damit Vercel index.html beim Bündeln der Funktion mitnimmt.
 const INDEX_FILE = path.join(__dirname, 'index.html');
@@ -222,6 +255,7 @@ http.createServer(async (req, res) => {
     if (u.pathname === '/geo') return await geo(req, res, u.searchParams.get('q'));
     if (u.pathname === '/drive') return await drive(req, res, u);
     if (u.pathname === '/alerts') return await alerts(req, res);
+    if (u.pathname === '/news') return await news(req, res);
     if (u.pathname.startsWith('/vbn/')) return await proxyVbn(req, res, u.pathname.slice(4) + u.search);
     if (!STATIC[u.pathname]) return send(res, 404, { error: 'nicht gefunden' });
     // erst lesen, dann antworten: fehlt die Datei, gibt es einen sauberen Fehler statt einer hängenden Antwort

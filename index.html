@@ -888,7 +888,8 @@ body.tablet.extra .art{display:block}
 @media(orientation:portrait){body.tablet .clock{justify-content:flex-start}body.tablet .time{font-size:calc(min(17vw,13vh) / var(--z,1))!important}}
 /* phone: clock, weather and the whole departure board on the first screen, no scrolling */
 @media (max-width:700px) and (max-aspect-ratio:1/1){
-body:not(.tablet) .clock{height:calc(100dvh - 28px);min-height:0;gap:8px}
+body:not(.tablet) .clock{height:calc(100vh - 28px);height:calc(var(--ph,100dvh) - 28px);min-height:0;gap:8px}
+body:not(.tablet) .sbus .bxl{align-content:start;gap:12px}
 body:not(.tablet) .clock>.sbus{flex:1 1 0;min-height:0;display:flex}
 body:not(.tablet) .sbus>.busx{flex:1 1 0;min-height:0}
 body:not(.tablet) .sbus .bxl{flex:1 1 0;min-height:0}
@@ -1480,7 +1481,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='3.3.5';
+const APP_VERSION='3.3.6';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3217,10 +3218,11 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
     z=Math.max(1,Math.min(z,2.2));
     document.documentElement.style.setProperty('--z',z);
     document.body.classList.toggle('tablet',tab);
+    const vh=window.visualViewport?Math.min(visualViewport.height,H):H;document.documentElement.style.setProperty('--ph',Math.round(vh)+'px');requestAnimationFrame(()=>{if(window.fitBusX)fitBusX()});
     document.body.classList.toggle('narrow',tab&&W/z<1000&&W>H);
     $('app').style.zoom=z>1.01?String(z):'';
   };
-  fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
+  fit();addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);addEventListener('load',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
 }
 
 const TRANS=new Set(['sp-l','sp-m','rt1','rt2','nostretch','ckmax']);

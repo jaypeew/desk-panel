@@ -240,6 +240,43 @@ async function news(req, res) {
   }
 }
 
+// --- Werder live: öffentliches ESPN-Scoreboard (Bundesliga + DFB-Pokal), Tore + Karten, 15 s Zwischenspeicher ---
+let wbCache = null;
+const WB_ID = '137';
+const WB_NAMES = { 'FC Cologne': 'Köln', 'Cologne': 'Köln', 'Bayern Munich': 'Bayern', 'Munich': 'Bayern', 'Hamburg SV': 'HSV', 'Mainz': 'Mainz 05', 'TSG Hoffenheim': 'Hoffenheim', 'Monchengladbach': 'Gladbach', 'Mönchengladbach': 'Gladbach' };
+const wbName = t => WB_NAMES[t.shortDisplayName] || WB_NAMES[t.displayName] || t.shortDisplayName || t.displayName || '';
+async function werder(req, res) {
+  if (wbCache && Date.now() - wbCache.t < 15e3) return send(res, 200, wbCache.v);
+  try {
+    const ymd = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()).replace(/-/g, '');
+    let ev = null, comp = '';
+    for (const [lg, name] of [['ger.1', 'Bundesliga'], ['ger.dfb_pokal', 'DFB-Pokal']]) {
+      const r = await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + lg + '/scoreboard?dates=' + ymd, { headers: TS_UA }).catch(() => null);
+      if (!r || !r.ok) continue;
+      const j = await r.json();
+      ev = (j.events || []).find(e => (e.competitions[0].competitors || []).some(c => c.team && c.team.id === WB_ID));
+      if (ev) { comp = name; break; }
+    }
+    let v = { match: null, source: 'ESPN' };
+    if (ev) {
+      const c = ev.competitions[0], st = c.status || {}, ty = st.type || {};
+      const side = id => { const t = c.competitors.find(x => x.team.id === id); return t ? (t.homeAway === 'home' ? 'h' : 'a') : ''; };
+      const team = ha => { const t = c.competitors.find(x => x.homeAway === ha) || {}; return { name: wbName(t.team || {}), score: t.score == null ? null : +t.score, werder: !!(t.team && t.team.id === WB_ID) }; };
+      const events = (c.details || []).map(x => ({
+        t: x.redCard ? 'red' : x.yellowCard ? 'yellow' : x.scoringPlay ? (x.ownGoal ? 'og' : x.penaltyKick ? 'pen' : 'goal') : '',
+        min: (x.clock && x.clock.displayValue) || '', sec: (x.clock && x.clock.value) || 0,
+        name: ((x.athletesInvolved || [])[0] || {}).displayName || '', side: side(x.team && x.team.id)
+      })).filter(x => x.t);
+      v = { match: { id: ev.id, comp, ko: ev.date, state: ty.state || 'pre', status: ty.name || '', clock: st.displayClock || '', period: st.period || 0, home: team('home'), away: team('away'), events }, source: 'ESPN', updated: new Date().toISOString() };
+    }
+    wbCache = { t: Date.now(), v };
+    send(res, 200, v);
+  } catch (e) {
+    if (wbCache) return send(res, 200, wbCache.v);
+    send(res, 502, { error: 'Spieldaten nicht erreichbar' });
+  }
+}
+
 // Nur diese Adressen liefern die Seite aus – .env, server.js usw. nie.
 // Fester Pfad, damit Vercel index.html beim Bündeln der Funktion mitnimmt.
 const INDEX_FILE = path.join(__dirname, 'index.html');
@@ -256,6 +293,7 @@ http.createServer(async (req, res) => {
     if (u.pathname === '/drive') return await drive(req, res, u);
     if (u.pathname === '/alerts') return await alerts(req, res);
     if (u.pathname === '/news') return await news(req, res);
+    if (u.pathname === '/werder') return await werder(req, res);
     if (u.pathname.startsWith('/vbn/')) return await proxyVbn(req, res, u.pathname.slice(4) + u.search);
     if (!STATIC[u.pathname]) return send(res, 404, { error: 'nicht gefunden' });
     // erst lesen, dann antworten: fehlt die Datei, gibt es einen sauberen Fehler statt einer hängenden Antwort

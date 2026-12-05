@@ -261,7 +261,7 @@ async function werder(req, res) {
     if (ev) {
       const c = ev.competitions[0], st = c.status || {}, ty = st.type || {};
       const side = id => { const t = c.competitors.find(x => x.team.id === id); return t ? (t.homeAway === 'home' ? 'h' : 'a') : ''; };
-      const team = ha => { const t = c.competitors.find(x => x.homeAway === ha) || {}; return { name: wbName(t.team || {}), score: t.score == null ? null : +t.score, werder: !!(t.team && t.team.id === WB_ID) }; };
+      const team = ha => { const t = c.competitors.find(x => x.homeAway === ha) || {}; const id = t.team && t.team.id; return { name: wbName(t.team || {}), score: t.score == null ? null : +t.score, werder: id === WB_ID, logo: id ? 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500/' + id + '.png&w=64&h=64' : '' }; };
       const events = (c.details || []).map(x => ({
         t: x.redCard ? 'red' : x.yellowCard ? 'yellow' : x.scoringPlay ? (x.ownGoal ? 'og' : x.penaltyKick ? 'pen' : 'goal') : '',
         min: (x.clock && x.clock.displayValue) || '', sec: (x.clock && x.clock.value) || 0,

@@ -253,6 +253,7 @@ body.showcal .calv{display:flex}body.showcal #vFocus{display:none}
 .wbh .rt{width:12px;height:12px;background:#1d9a4b;transform:rotate(45deg);border-radius:2px;flex:none}
 .wbh b{font-weight:600}.wbh .sc{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}.wbh .vs{color:var(--dim)}
 .wbh .op{overflow:hidden;text-overflow:ellipsis}
+.wbh .lg{width:22px;height:22px;object-fit:contain;flex:none}.wbh .lg.o{margin-left:-2px}
 .wbs{font-size:13px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wbs .lv{color:#ff5a14;font-weight:600}
 .wbe{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12.5px;line-height:18px;max-height:40px;overflow:hidden}
@@ -1501,7 +1502,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='3.4.0';
+const APP_VERSION='3.4.1';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2824,6 +2825,8 @@ window.DP_HOME_LL=DP_HOME;
    OpenLigaDB as fallback when the server has no data */
 const OLDB='https://api.openligadb.de';
 let wbMatch=null,wbT=null,wbLive=null;
+const WB_LOGO='https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500/137.png&w=64&h=64';
+const wbImg=(u,c)=>u?`<img class="lg${c?' '+c:''}" src="${esc(u)}" alt="" onerror="this.remove()">`:'';
 const wbIsW=t=>t&&/werder/i.test(t.teamName||'');
 async function wbFetch(){
   const tries=['/getmatchesbyteamid/134/1/1','/getmatchesbyteam/Werder%20Bremen/1/1'];
@@ -2852,7 +2855,7 @@ function renderWerderLive(m){
   const evs=(m.events||[]).slice().sort((a,b)=>b.sec-a.sec).map(e=>{
     const nm=String(e.name||'').split(' ').slice(-1)[0];
     return `<span class="${e.side===ws?'':'o'}">${ic[e.t]||''}${esc(nm)}${e.t==='pen'?' (E)':e.t==='og'?' (ET)':''} <small>${esc(e.min)}</small></span>`}).join('');
-  el.innerHTML=`<div class="wbh"><span class="rt" aria-hidden="true"></span><b>Werder</b>${score?`<span class="sc">${esc(W.score)} : ${esc(O.score)}</span>`:'<span class="vs">vs.</span>'}<span class="op">${esc(O.name)}</span></div>`+
+  el.innerHTML=`<div class="wbh">${wbImg(WB_LOGO)||'<span class="rt" aria-hidden="true"></span>'}<b>Werder</b>${score?`<span class="sc">${esc(W.score)} : ${esc(O.score)}</span>`:'<span class="vs">vs.</span>'}<span class="op">${esc(O.name)}</span>${wbImg(O.logo,'o')}</div>`+
     `<div class="wbs">${state}${m.comp&&m.comp!=='Bundesliga'?' · '+esc(m.comp):''}</div>`+(evs?`<div class="wbe">${evs}</div>`:'');
   el.hidden=false;if(window.updExtraW)updExtraW();
 }
@@ -2869,7 +2872,7 @@ function renderWerder(){
   if(m.matchIsFinished){state='Endstand';score=true}
   else if(live){const min=Math.min(120,Math.max(1,Math.round((now-ko)/60000)-(now-ko>47*60e3?15:0)));state=`<span class="lv">Live</span> ca. ${min}'`;score=true}
   else{state=`Heute ${hm(ko)} · ${home?'Heimspiel':'auswärts'}`;score=false}
-  el.innerHTML=`<div class="wbh"><span class="rt" aria-hidden="true"></span><b>Werder</b>${score?`<span class="sc">${esc(ws)} : ${esc(os)}</span>`:'<span class="vs">vs.</span>'}<span class="op">${esc(oppName)}</span></div>`+
+  el.innerHTML=`<div class="wbh">${wbImg(WB_LOGO)||'<span class="rt" aria-hidden="true"></span>'}<b>Werder</b>${score?`<span class="sc">${esc(ws)} : ${esc(os)}</span>`:'<span class="vs">vs.</span>'}<span class="op">${esc(oppName)}</span>${wbImg(opp&&opp.teamIconUrl,'o')}</div>`+
     `<div class="wbs">${state}${lg&&lg.goalGetterName?` · zuletzt ${esc(lg.goalGetterName)}${lg.matchMinute?' '+esc(lg.matchMinute)+"'":''}`:''}</div>`;
   el.hidden=false;if(window.updExtraW)updExtraW();
 }

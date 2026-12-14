@@ -240,6 +240,32 @@ async function news(req, res) {
   }
 }
 
+// --- Spritpreise: Tankerkönig (Schlüssel TANKERKOENIG_KEY in .env / Vercel), günstigste offene Tankstelle im Umkreis, 5 Min Zwischenspeicher ---
+const TK_KEY = /^[0-9a-f-]{36}$/i.test(env.TANKERKOENIG_KEY || '') ? env.TANKERKOENIG_KEY : '';
+const fuelCache = new Map();
+async function fuel(req, res, u) {
+  if (!TK_KEY) return send(res, 503, { error: 'Kein Tankerkönig-Schlüssel hinterlegt', nokey: true });
+  const lat = +u.searchParams.get('lat'), lon = +u.searchParams.get('lon');
+  const type = ['e5', 'e10', 'diesel'].includes(u.searchParams.get('type')) ? u.searchParams.get('type') : 'e10';
+  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return send(res, 400, { error: 'Ort fehlt' });
+  const k = lat.toFixed(3) + ',' + lon.toFixed(3) + ',' + type;
+  const c = fuelCache.get(k);
+  if (c && Date.now() - c.t < 5 * 60e3) return send(res, 200, c.v);
+  try {
+    const r = await fetch(`https://creativecommons.tankerkoenig.de/json/list.php?lat=${lat}&lng=${lon}&rad=5&sort=price&type=${type}&apikey=${TK_KEY}`);
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.message || 'Tankerkönig-Fehler');
+    const stations = (j.stations || []).filter(s => s.isOpen && s.price).slice(0, 3)
+      .map(s => ({ name: s.name, brand: s.brand, street: [s.street, s.houseNumber].filter(Boolean).join(' '), dist: s.dist, price: s.price, lat: s.lat, lng: s.lng }));
+    const v = { type, stations, updated: new Date().toISOString(), source: 'Tankerkönig (MTS-K)' };
+    fuelCache.set(k, { t: Date.now(), v });
+    send(res, 200, v);
+  } catch (e) {
+    if (c) return send(res, 200, c.v);
+    send(res, 502, { error: 'Spritpreise nicht erreichbar' });
+  }
+}
+
 // --- Werder live: öffentliches ESPN-Scoreboard (Bundesliga + DFB-Pokal), Tore + Karten, 15 s Zwischenspeicher ---
 let wbCache = null;
 const WB_ID = '137';
@@ -294,6 +320,7 @@ http.createServer(async (req, res) => {
     if (u.pathname === '/alerts') return await alerts(req, res);
     if (u.pathname === '/news') return await news(req, res);
     if (u.pathname === '/werder') return await werder(req, res);
+    if (u.pathname === '/fuel') return await fuel(req, res, u);
     if (u.pathname.startsWith('/vbn/')) return await proxyVbn(req, res, u.pathname.slice(4) + u.search);
     if (!STATIC[u.pathname]) return send(res, 404, { error: 'nicht gefunden' });
     // erst lesen, dann antworten: fehlt die Datei, gibt es einen sauberen Fehler statt einer hängenden Antwort

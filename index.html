@@ -934,6 +934,83 @@ body:not(.tablet) .busx .bxr{height:34px!important;padding:3px 8px!important;gri
 body:not(.tablet) .busx .bxr .ln{line-height:22px;font-size:13px}
 body:not(.tablet) .busx .bxn .m{font-size:19px!important}
 }
+
+/* ===== clean-up 3.6: one quiet button group, calmer clock and weather, shorter board header ===== */
+/* 1) tablet: night/phone/fullscreen buttons live in the top-right bar next to Spotify/Info, as plain round icons */
+.sbar .ico.mv{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.1)!important;background:rgba(255,255,255,.035)!important;color:rgba(255,255,255,.7);padding:0}
+.sbar .ico.mv svg{width:16px;height:16px}
+.sbar .ico.mv[aria-pressed=true]{color:#ffb35c}
+.sbar .sep{width:1px;height:16px;background:rgba(255,255,255,.1);align-self:center;margin:0 2px}
+.bat:not(.low){display:none!important}
+.bat.low{color:#ff9f6b}
+/* 2) seconds quieter */
+.time .sec{opacity:.45;font-size:.2em!important}
+/* 3) weather: no radar chip (the rain line opens the radar), small wind arrow instead of the big compass */
+.rnh .rdr{display:none!important}
+.now>.wi{flex-direction:row!important;align-items:center;gap:8px!important;padding-top:0!important}
+.now>.wi svg{width:34px!important;height:34px!important;flex:none;margin:-6px -6px -6px -8px}
+.now>.wi svg text,.now>.wi svg circle{display:none}
+.now>.wi svg path{fill:#c9ced6}
+.now>.wi .ws{font-size:15px}
+.now>.wi .wg{display:block}
+.now>.wi>span{display:flex;flex-direction:column;line-height:1.25}
+.now .nwt{opacity:.75}
+/* 4) board header: short title, no "vor 2 s" */
+#busSrc small{display:none}
+/* 5) lines without a departure: quiet */
+.bxr.none{background:none;opacity:.45}
+/* 6) tablet: the news card fills its slot instead of pushing the column up */
+body.tablet .side>.nws{flex:1 1 0!important;min-height:0!important;margin-top:0!important}
+body.tablet .nws .nwh{min-height:96px}
+/* ===== 3.6: umbrella at the leave timer, tomorrow preview, DWD warnings, fuel prices, where is my bus ===== */
+.bxw .um{display:inline-flex;align-items:center;color:#7cc0ff}.bxw .um svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.now>.wxx{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;gap:10px;min-width:0}.now>.wxx>*{flex:1 1 0;min-width:0}
+.now>.wxx:empty{display:none}
+.wxw{display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:10px;font-size:13px;cursor:pointer;min-width:0;border:1px solid;background:none;color:inherit;font-family:inherit;text-align:left;width:100%}
+.wxw svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wxw span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wxw small{flex:none;font-size:11.5px;opacity:.8}
+.wxw.minor{color:#ffe08a;border-color:rgba(255,213,74,.3);background:rgba(255,213,74,.07)}
+.wxw.moderate{color:#ffbf80;border-color:rgba(255,159,67,.38);background:rgba(255,159,67,.1)}
+.wxw.severe{color:#ff9c9c;border-color:rgba(229,72,77,.45);background:rgba(229,72,77,.12)}
+.wxw.extreme{color:#e2b4ff;border-color:rgba(180,100,255,.5);background:rgba(180,100,255,.14)}
+.wxtm{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#aab2bf;min-width:0;padding:5px 2px}
+.wxtm svg{width:15px;height:15px;flex:none}
+.wxtm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wxtm b{color:#e6e9ee;font-weight:600}
+.dwl{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow-y:auto}
+.dwm{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border-left:3px solid #ffd54a}
+.dwm.moderate{border-left-color:#ff9f43}.dwm.severe{border-left-color:#e5484d}.dwm.extreme{border-left-color:#b464ff}
+.dwm b{display:block;font-size:14px;margin-bottom:2px}.dwm small{display:block;color:var(--dim);font-size:11.5px;margin-bottom:5px}
+.dwm p{margin:0;font-size:13px;color:#c4cad4;line-height:1.4;white-space:pre-line}
+.fuel{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.035);text-decoration:none;color:inherit;min-width:0;font-size:13px}
+.fuel svg{width:16px;height:16px;flex:none;fill:none;stroke:#9aa0a8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fuel b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:#7fd1a2}
+.fuel b sup{font-size:.6em;vertical-align:.45em}
+.fuel span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c4cad4}
+.fuel small{flex:none;color:var(--dim);font-size:11.5px}
+.fuel.msg{color:var(--dim)}
+.bxr{cursor:pointer}
+.wbc{width:min(460px,100%)!important}
+.wbl{display:flex;flex-direction:column;gap:0;margin-top:6px;position:relative}
+.wbl .s{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:30px;font-size:14px;color:#8e9195;position:relative}
+.wbl .s::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.1)}
+.wbl .s:first-child::before{top:50%}.wbl .s:last-child::before{bottom:50%}
+.wbl .s i{width:10px;height:10px;border-radius:50%;background:#3a3f48;justify-self:center;position:relative;z-index:1;box-shadow:0 0 0 3px #1b1f27}
+.wbl .s.done{opacity:.55}
+.wbl .s.done::before{background:var(--lc,#2ecc71)}
+.wbl .s.done i{background:var(--lc,#2ecc71)}
+.wbl .s.me{color:#f2f3f5;font-weight:700}.wbl .s.me i{width:14px;height:14px;background:#f2f3f5}
+.wbl .s small{font-variant-numeric:tabular-nums;font-size:12.5px}
+.wbl .s.more{min-height:20px;font-size:12px}.wbl .s.more i{opacity:0}
+.wbl .wbm{position:absolute;left:0;width:22px;height:22px;margin-top:-11px;border-radius:7px;display:grid;place-items:center;background:var(--lc,#2ecc71);color:var(--lt,#fff);z-index:2;box-shadow:0 0 0 3px #1b1f27,0 0 14px var(--lc,#2ecc71);transition:top .8s ease}
+.wbl .wbm svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wbhd{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.wbhd .ln{border-radius:8px;padding:0 9px;font-weight:700;line-height:28px;font-size:15px}
+.wbhd b{font-size:18px}
+.wbsum{font-size:14px;color:#c4cad4;margin:2px 0 4px}.wbsum b{color:#fff}
+.wbsrc{font-size:11.5px;color:var(--dim);margin-top:8px}
+body.wxs .wxtm{display:none!important}
 </style>
 </head>
 <body>
@@ -969,12 +1046,13 @@ body:not(.tablet) .busx .bxn .m{font-size:19px!important}
       </div>
       <div class="wi">
         <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="none" stroke="#2c2f32" stroke-width="2"/><text x="30" y="11" text-anchor="middle" font-size="9" fill="#8e9195">N</text><path id="wiA" d="M30 14 L36 34 L30 30 L24 34 Z" fill="#eceae6"/></svg>
-        <span class="ws" id="wiS">-- km/h</span><span class="wg" id="wiG"></span>
+        <span><span class="ws" id="wiS">-- km/h</span><span class="wg" id="wiG"></span></span>
       </div>
+      <div class="wxx" id="wxX"></div>
     </div>
     <div class="nx" id="nx"></div>
     <div class="blk scal" id="scal"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Heute</span></div><div class="mag" id="mag" role="button" tabindex="0" aria-label="Termine öffnen"></div></div>
-    <div class="blk sbus" id="sbus"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Zum Hauptbahnhof</span><button class="tgl" id="busTg" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><button class="bust" id="busT" type="button" aria-expanded="false" aria-controls="busW"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span class="bustl">Zum Hbf</span><span class="busn" id="busN"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><div class="busw" id="busW"><div class="bus" id="bus" role="status"></div></div><div class="busx" id="busX"><div class="bxh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Abfahrten zum Hauptbahnhof</span><button class="bxal" id="busAl" type="button" hidden></button><span class="bxlive" id="busSrc"></span><button id="busTg2" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><div class="bxl" id="busXL"></div></div></div>
+    <div class="blk sbus" id="sbus"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Zum Hauptbahnhof</span><button class="tgl" id="busTg" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><button class="bust" id="busT" type="button" aria-expanded="false" aria-controls="busW"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span class="bustl">Zum Hbf</span><span class="busn" id="busN"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><div class="busw" id="busW"><div class="bus" id="bus" role="status"></div></div><div class="busx" id="busX"><div class="bxh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg><span>Zum Hbf</span><button class="bxal" id="busAl" type="button" hidden></button><span class="bxlive" id="busSrc"></span><button id="busTg2" type="button" title="Kalender anzeigen" aria-label="Kalender anzeigen"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button></div><div class="bxl" id="busXL"></div></div></div>
     <div class="blk smc" id="mcal" hidden><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span id="mcM"></span><button class="tgl" id="mcTg" type="button" title="Fahrplan anzeigen" aria-label="Fahrplan anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg></button></div><div class="mcw"><div class="mcg" id="mcG"></div><div class="mcl" id="mcL"></div></div></div>
     <div class="np" id="np">
       <div class="disc" aria-hidden="true"></div>
@@ -1450,6 +1528,19 @@ function dhl_(num, wait) {
     <div class="note" style="margin:0">Quelle: BSAG (Umleitungen, Hinweise und Störticker)</div>
   </div>
 </div>
+<div class="pop" id="dwPop" hidden>
+  <div class="card alc" role="dialog" aria-label="Unwetterwarnungen">
+    <h2>Amtliche Warnungen <button class="ico" id="dwX" type="button" aria-label="Schließen">×</button></h2>
+    <div class="dwl" id="dwL"></div>
+    <div class="note" style="margin:0">Quelle: Deutscher Wetterdienst (über Bright Sky)</div>
+  </div>
+</div>
+<div class="pop" id="wbPop" hidden>
+  <div class="card wbc" role="dialog" aria-label="Wo ist mein Bus?">
+    <h2 class="wbhd" id="wbHd">Wo ist mein Bus? <button class="ico" id="wbX" type="button" aria-label="Schließen">×</button></h2>
+    <div id="wbBody"></div>
+  </div>
+</div>
 <div class="pop" id="plPop" hidden>
   <div class="card wpop" role="dialog" aria-label="Orte entsperren">
     <h2>Orte entsperren <button class="ico" id="plClose" type="button" aria-label="Schließen">×</button></h2>
@@ -1516,7 +1607,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='3.5.0';
+const APP_VERSION='3.7.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1585,7 +1676,7 @@ const tick=()=>{
 };
 
 /* battery */
-if(navigator.getBattery){navigator.getBattery().then(b=>{const u=()=>{$('bat').textContent=`Akku ${Math.round(b.level*100)} %${b.charging?' ↑':''}`};u();b.addEventListener('levelchange',u);b.addEventListener('chargingchange',u)}).catch(()=>{})}
+if(navigator.getBattery){navigator.getBattery().then(b=>{const u=()=>{$('bat').textContent=`Akku ${Math.round(b.level*100)} %${b.charging?' ↑':''}`;$('bat').classList.toggle('low',b.level<=.2&&!b.charging)};u();b.addEventListener('levelchange',u);b.addEventListener('chargingchange',u)}).catch(()=>{})}
 
 /* night mode, fullscreen, keep awake */
 /* night mode: automatic 22:00-07:00, a manual tap overrides until the next switch time */
@@ -2211,6 +2302,55 @@ $('spOut').addEventListener('click',()=>{tok=null;store.set('sp_tok',null);st=nu
   if(tok)schedule(50);
 })();
 
+/* rain at a given moment (15-min forecast from the weather card) – for the umbrella at the leave timer */
+const UMB='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2 2 0 0 1-4 0"/><path d="M12 3v.01"/></svg>';
+window.wxRain=null;
+const rainAt=ts=>{const w=window.wxRain;if(!w)return false;for(let i=0;i<w.t.length;i++){if(ts>=w.t[i]&&ts<w.t[i]+15*60e3)return (w.p[i]||0)>=0.05}return false};
+/* extra lines in the weather card: official DWD warnings (Bright Sky) and, in the evening, tomorrow morning */
+let dwAlerts=[],wxHourly=null;
+const DW_RANK={minor:1,moderate:2,severe:3,extreme:4};
+const WARN_I='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/></svg>';
+const nice=s=>String(s||'').toLowerCase().replace(/(^|[\s\-/(])([a-zäöü])/g,(m,a,b)=>a+b.toUpperCase());
+function renderWxExtra(){
+  const el=$('wxX');if(!el)return;
+  const now=Date.now();
+  const al=dwAlerts.filter(a=>new Date(a.expires||0).getTime()>now).sort((a,b)=>(DW_RANK[b.severity]||0)-(DW_RANK[a.severity]||0));
+  let h='';
+  if(al.length){
+    const a=al[0],on=new Date(a.onset||a.effective),ex=new Date(a.expires),started=on.getTime()<=now;
+    const when=started?'bis '+(ex.toDateString()===new Date().toDateString()?hm(ex):fmtWd(ex)+' '+hm(ex)):'ab '+(on.toDateString()===new Date().toDateString()?hm(on):fmtWd(on)+' '+hm(on));
+    h+=`<button class="wxw ${esc(a.severity||'minor')}" type="button" id="dwBtn">${WARN_I}<span>Warnung: ${esc(nice(a.event_de))}${al.length>1?` <small>+${al.length-1}</small>`:''}</span><small>${esc(when)}</small></button>`;
+  }
+  const H=new Date().getHours();
+  if(wxHourly&&H>=19){
+    const t=new Date();t.setDate(t.getDate()+1);t.setHours(0,0,0,0);
+    const ix=[];(wxHourly.time||[]).forEach((x,i)=>{const d=new Date(x);if(d.getTime()>=t.getTime()+7*36e5&&d.getTime()<=t.getTime()+9*36e5)ix.push(i)});
+    if(ix.length){
+      const tt=ix.map(i=>+wxHourly.temperature_2m[i]),pp=ix.map(i=>+(wxHourly.precipitation_probability||[])[i]||0);
+      const code=+(wxHourly.weather_code||[])[ix[1]||ix[0]]||0,w=WXC[code]||['',''];
+      const lo=Math.round(Math.min(...tt)),hi=Math.round(Math.max(...tt)),pmax=Math.max(...pp);
+      const wet=pmax>=40?(w[1]==='snow'?'Schnee':'Regen')+' '+pmax+' %':pmax>=20?'evtl. Schauer':'trocken';
+      const t2=new Date(t);t2.setDate(t2.getDate()+1);
+      const first=(evs||[]).find(e=>!e.allDay&&e.s>=t&&e.s<t2);
+      h+=`<div class="wxtm"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS_C[w[1]]||ICONS_C.cloud}</svg><span>Morgen früh <b>${lo===hi?lo:lo+'…'+hi}°</b> · ${esc(wet)}${first?` · <b>${esc(first.title)}</b> ${hm(first.s)}`:''}</span></div>`;
+    }
+  }
+  if(el.innerHTML!==h){el.innerHTML=h;if(window.dpClock)requestAnimationFrame(()=>window.dpClock());requestAnimationFrame(fitBusX)}
+}
+const fmtWd=d=>new Intl.DateTimeFormat('de-DE',{weekday:'short'}).format(d);
+async function loadWarn(){
+  if(!loc)return;
+  try{const r=await fetch('https://api.brightsky.dev/alerts?lat='+encodeURIComponent(loc.lat)+'&lon='+encodeURIComponent(loc.lon));if(r.ok){const j=await r.json();dwAlerts=Array.isArray(j.alerts)?j.alerts:[]}}catch(e){}
+  renderWxExtra();
+}
+function renderDwPop(){
+  const now=Date.now(),al=dwAlerts.filter(a=>new Date(a.expires||0).getTime()>now).sort((a,b)=>(DW_RANK[b.severity]||0)-(DW_RANK[a.severity]||0));
+  const f=d=>{const x=new Date(d);return fmtWd(x)+' '+hm(x)};
+  $('dwL').innerHTML=al.map(a=>`<div class="dwm ${esc(a.severity||'minor')}"><b>${esc(nice(a.event_de))}</b><small>${esc(f(a.onset||a.effective))} bis ${esc(f(a.expires))}</small><p>${esc(a.description_de||'')}${a.instruction_de?'\n\n'+esc(a.instruction_de):''}</p></div>`).join('')||'<div class="dwm"><p>Gerade keine Warnungen.</p></div>';
+}
+document.addEventListener('click',e=>{if(e.target.closest('#dwBtn')){e.stopPropagation();renderDwPop();$('dwPop').hidden=false}},true);
+setTimeout(loadWarn,0);setInterval(loadWarn,10*60e3);setInterval(renderWxExtra,5*60e3);
+
 /* rain / snow / wind card */
 const DIRS=['N','NO','O','SO','S','SW','W','NW'];
 function renderNow(j){
@@ -2219,6 +2359,7 @@ function renderNow(j){
   let idx=t.findIndex(d=>d.getTime()+15*60e3>now);if(idx<0)idx=0;
   const P=[],S=[],T=[];
   for(let i=idx;i<idx+12&&i<t.length;i++){P.push(+(m.precipitation||[])[i]||0);S.push(+(m.snowfall||[])[i]||0);T.push(t[i])}
+  window.wxRain={t:T.map(d=>d.getTime()),p:P,s:S};
   const wet=v=>v>=0.05;
   const snowy=S.some(v=>v>0);
   const kind=snowy?'Schnee':'Regen';
@@ -2295,7 +2436,7 @@ setSky();setInterval(setSky,5*60e3);
 async function loadWx(){
   if(!loc){wxRender('--°','Ort fürs Wetter festlegen','', 'cloud');return}
   try{
-    const u='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(loc.lat)+'&longitude='+encodeURIComponent(loc.lon)+'&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m&minutely_15=precipitation,snowfall&forecast_minutely_15=16&past_minutely_15=1&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1';
+    const u='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(loc.lat)+'&longitude='+encodeURIComponent(loc.lon)+'&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m&minutely_15=precipitation,snowfall&forecast_minutely_15=16&past_minutely_15=1&hourly=temperature_2m,precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2';
     const r=await fetch(u);if(!r.ok)throw new Error(r.status);
     const j=await r.json();const c=j.current||{};
     const w=WXC[c.weather_code]||['Wetter','cloud'];
@@ -2305,6 +2446,7 @@ async function loadWx(){
     const mn=j.daily&&j.daily.temperature_2m_min?Math.round(j.daily.temperature_2m_min[0]):null;
     wxRender(Math.round(c.temperature_2m)+'°',w[0]+' · '+loc.name,mx!=null?'max '+mx+'° · min '+mn+'°':'',ic);
     try{renderNow(j)}catch(e){}
+    wxHourly=j.hourly||null;renderWxExtra();if(typeof renderBusX==='function')renderBusX();
   }catch(e){wxRender('--°','Wetter nicht erreichbar','','cloud')}
 }
 const wxOpen=()=>{$('wxPop').hidden=false;$('wxErr').textContent='';$('wxRes').innerHTML='';setTimeout(()=>$('wxQ').focus(),50)};
@@ -2447,7 +2589,7 @@ async function vbnGql(query){
   return j.data;
 }
 async function vbnBoard(){
-  const f='name stoptimesWithoutPatterns(numberOfDepartures:40,timeRange:7200){serviceDay scheduledDeparture realtimeDeparture realtime realtimeState headsign stopPosition trip{route{shortName color textColor} stoptimes{stopPosition scheduledArrival realtimeArrival stop{name}}}}';
+  const f='name stoptimesWithoutPatterns(numberOfDepartures:40,timeRange:7200){serviceDay scheduledDeparture realtimeDeparture realtime realtimeState headsign stopPosition trip{route{shortName color textColor} stoptimes{stopPosition scheduledArrival realtimeArrival scheduledDeparture realtimeDeparture stop{name}}}}';
   const d=await vbnGql('{'+BOARD.map((b,i)=>`s${i}:stop(id:"${b.vbn}"){${f}}`).join(' ')+'}');
   const next={};
   BOARD.forEach((b,i)=>{
@@ -2460,7 +2602,8 @@ async function vbnBoard(){
       if(!hb&&!TO_HBF.test(s.headsign||''))continue;
       const day=s.serviceDay*1000;
       const r=s.trip.route;
-      (next[ln]=next[ln]||[]).push({when:day+s.realtimeDeparture*1000,arr:hb?day+(hb.realtimeArrival||hb.scheduledArrival)*1000:NaN,stop:st.name.replace(/^Bremen\s+/,''),c:r.color||'',tc:r.textColor||'',delay:s.realtime?s.realtimeDeparture-s.scheduledDeparture:0,rt:!!s.realtime,cancelled:s.realtimeState==='CANCELED'});
+      (next[ln]=next[ln]||[]).push({when:day+s.realtimeDeparture*1000,arr:hb?day+(hb.realtimeArrival||hb.scheduledArrival)*1000:NaN,stop:st.name.replace(/^Bremen\s+/,''),c:r.color||'',tc:r.textColor||'',delay:s.realtime?s.realtimeDeparture-s.scheduledDeparture:0,rt:!!s.realtime,cancelled:s.realtimeState==='CANCELED',
+        trip:{me:s.stopPosition,stops:((s.trip&&s.trip.stoptimes)||[]).map(x=>({pos:x.stopPosition,n:String((x.stop&&x.stop.name)||'').replace(/^Bremen\s+/,''),arr:day+(x.realtimeArrival||x.scheduledArrival)*1000,dep:day+(x.realtimeDeparture||x.scheduledDeparture)*1000}))}});
     }
   });
   return next;
@@ -2540,7 +2683,62 @@ function renderBus(){
   if(window.dpSideFill)window.dpSideFill();
   renderBusX();
 }
-$('busXL').addEventListener('click',e=>{const h=e.target.closest('h4[data-k]');if(h){walkOpen(h.dataset.k);return}if(e.target.closest('.ln.al')){renderAlertPop();$('alPop').hidden=false}});
+/* where is my bus: tap a departure row – the stops before yours, with the bus between them (from the live forecast) */
+let wbOpen=null,wbT2=0;
+const BUS_I='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2M16 18v2"/></svg>';
+function renderWhere(){
+  if(!wbOpen)return;
+  const now=Date.now(),{ln,when}=wbOpen;
+  const all=(busByLine[ln]||[]);
+  const d=all.find(x=>Math.abs(x.when-when)<10*60e3&&x.trip)||all.find(x=>x.when===when);
+  const col=LINE_COL[ln]||['#3a3d41','#ffffff'];
+  const box=$('wbBody');
+  if(!d||!d.trip){box.innerHTML='<div class="wbsum">Für diese Fahrt gibt es gerade keine Daten zur Position.</div>';return}
+  wbOpen.when=d.when;
+  const st=d.trip.stops.filter(s=>s.pos<=d.trip.me);
+  const meI=st.length-1;
+  let j=-1;for(let i=0;i<st.length;i++){if(st[i].dep<=now)j=i}
+  const atStop=j>=0&&j<meI&&st[j+1]&&st[j+1].arr<=now;
+  let pos;
+  if(j<0)pos={i:0,frac:0,txt:`fährt erst um <b>${hm(new Date(st[0].dep))}</b> an <b>${esc(st[0].n)}</b> los`};
+  else if(j>=meI)pos={i:meI,frac:0,txt:'ist gerade an deiner Haltestelle'};
+  else if(atStop)pos={i:j+1,frac:0,txt:`steht gerade an <b>${esc(st[j+1].n)}</b>`};
+  else{const a=st[j].dep,b=st[j+1].arr||st[j+1].dep,f=b>a?Math.min(1,Math.max(0,(now-a)/(b-a))):0;pos={i:j,frac:f,txt:`ist zwischen <b>${esc(st[j].n)}</b> und <b>${esc(st[j+1].n)}</b>`}}
+  const rem=j<0?meI:j>=meI?0:atStop?meI-j-1:meI-j;
+  const mins=Math.max(0,Math.round((d.when-now)/60000));
+  /* compact: the stops around the bus, then (after a gap) the last three before yours */
+  const keep=new Set();const add=k=>{if(k>=0&&k<=meI)keep.add(k)};
+  add(pos.i-1);add(pos.i);add(pos.i+1);for(let k=meI-3;k<=meI;k++)add(k);
+  const idx=[...keep].sort((a,b)=>a-b),from=idx[0];
+  const rows=[];
+  if(from>0)rows.push(`<div class="s more"><i></i><span>${from} Haltestelle${from>1?'n':''} vorher</span><small></small></div>`);
+  idx.forEach((i,n)=>{
+    if(n>0&&i-idx[n-1]>1){const g=i-idx[n-1]-1;rows.push(`<div class="s more${idx[n-1]<=j?' done':''}"><i></i><span>… ${g} Haltestelle${g>1?'n':''} …</span><small></small></div>`)}
+    const s=st[i];
+    rows.push(`<div class="s${i===meI?' me':''}${i<=j&&i!==meI?' done':''}" data-i="${i}"><i></i><span>${esc(s.n)}</span><small>${hm(new Date(i===meI?d.when:s.dep))}</small></div>`);
+  });
+  box.style.setProperty('--lc',col[0]);box.style.setProperty('--lt',col[1]);
+  box.innerHTML=`<div class="wbsum">Der Bus ${pos.txt}.<br>Noch <b>${rem} Haltestelle${rem===1?'':'n'}</b> · bei dir in <b>${mins<1?'unter 1':mins} Min</b>${d.delay>=60?` <span style="color:#ff9f6b">(+${Math.round(d.delay/60)})</span>`:''}</div><div class="wbl" id="wbL">${rows.join('')}<span class="wbm" id="wbBus">${BUS_I}</span></div><div class="wbsrc">${d.rt?'Position aus der Echtzeit-Prognose des VBN (keine GPS-Ortung)':'Keine Echtzeit – Position laut Fahrplan'}</div>`;
+  /* place the bus marker */
+  requestAnimationFrame(()=>{
+    const L=$('wbL'),B=$('wbBus');if(!L||!B)return;
+    const ri=k=>L.querySelector(`.s[data-i="${k}"]`);
+    const a=ri(pos.i),b=ri(Math.min(meI,pos.i+1));
+    if(!a)return;
+    const ya=a.offsetTop+a.offsetHeight/2,yb=b?b.offsetTop+b.offsetHeight/2:ya;
+    B.style.top=Math.round(ya+(yb-ya)*pos.frac)+'px';
+  });
+}
+function openWhere(ln,when){
+  wbOpen={ln,when};
+  const col=LINE_COL[ln]||['#3a3d41','#ffffff'];
+  $('wbHd').innerHTML=`<span class="ln" style="background:${col[0]};color:${col[1]}">${esc(ln)}</span><b>Wo ist mein Bus?</b><button class="ico" id="wbX" type="button" aria-label="Schließen" style="margin-left:auto">×</button>`;
+  renderWhere();$('wbPop').hidden=false;
+  clearInterval(wbT2);wbT2=setInterval(()=>{if($('wbPop').hidden){clearInterval(wbT2);wbOpen=null;return}renderWhere()},5e3);
+}
+$('busXL').addEventListener('click',e=>{const h=e.target.closest('h4[data-k]');if(h){walkOpen(h.dataset.k);return}if(e.target.closest('.ln.al')){renderAlertPop();$('alPop').hidden=false;return}const r=e.target.closest('.bxr[data-ln]');if(r)openWhere(r.dataset.ln,+r.dataset.w)});
+$('wbPop').addEventListener('click',e=>{if(e.target.closest('#wbX'))$('wbPop').hidden=true});$('wbPop').addEventListener('click',e=>{if(e.target===$('wbPop'))$('wbPop').hidden=true});
+$('dwX').addEventListener('click',()=>{$('dwPop').hidden=true});$('dwPop').addEventListener('click',e=>{if(e.target===$('dwPop'))$('dwPop').hidden=true});
 $('busTg2').addEventListener('click',e=>{e.stopPropagation();$('busTg').click()});
 /* departure board: per line the next departure you can still reach on foot (large) and the following ones (small),
    each with live status – real-time dot, delay, cancellation or "Plan" when there is no real-time data */
@@ -2612,6 +2810,7 @@ function renderBusX(){
     return m>=1?`<span class="rt"></span><span class="dly">+${m} Min</span>`:m<=-1?`<span class="rt"></span><span class="ok">${m}</span>`:'<span class="rt"></span><span class="ok">pünktlich</span>';
   };
   window.requestAnimationFrame(fitBusX);
+  if(typeof renderWhere==='function'&&!$('wbPop').hidden)renderWhere();
   $('busXL').innerHTML=BOARD.map(b=>{
     const w=+walk[b.key]||0;
     const rows=b.lines.map(ln=>{
@@ -2633,9 +2832,9 @@ function renderBusX(){
       }
       const small=rest.map(d=>`<div class="bxd${d.cancelled?' cxs':''}"><b>${d.cancelled?hm(new Date(d.when)):mins(d)<1?'jetzt':mins(d)+' Min'}</b><small>${d.cancelled?'<span class="cx">fällt aus</span>':hm(new Date(d.when))+' '+st(d)}</small></div>`).join('');
       let go='';
-      if(next){const lv=mins(next)-w,lt=new Date(next.when-w*60e3);go=`<div class="bxw${!reach?' miss':lv<=1?' go':lv<=5?' soon':''}"><span class="wl${reach?'':' off'}"><span class="wk">${WALK_I}${w}<small>Min</small></span>${reach?swatch(lt.getTime()):'<b class="zk">zu knapp</b>'}</span></div>`}
+      if(next){const lv=mins(next)-w,lt=new Date(next.when-w*60e3);go=`<div class="bxw${!reach?' miss':lv<=1?' go':lv<=5?' soon':''}"><span class="wl${reach?'':' off'}"><span class="wk">${WALK_I}${w}<small>Min</small></span>${reach&&rainAt(lt.getTime())?`<span class="um" title="Regen, wenn du losgehst – Schirm mitnehmen">${UMB}</span>`:''}${reach?swatch(lt.getTime()):'<b class="zk">zu knapp</b>'}</span></div>`}
       const la=lineAlert(ln);
-      return `<div class="bxr"><span class="ln${la?' al':''}${la===2?' ac':''}" style="background:${col[0]};color:${col[1]}"${la?` title="${la===2?'Störung':'Hinweis'} – antippen"`:''}>${esc(ln)}${la===2?'<i class="lnx" aria-label="Störung">!</i>':''}</span>${big}${go}</div>`;
+      return `<div class="bxr${next?'':' none'}"${next?` data-ln="${esc(ln)}" data-w="${next.when}"`:''}><span class="ln${la?' al':''}${la===2?' ac':''}" style="background:${col[0]};color:${col[1]}"${la?` title="${la===2?'Störung':'Hinweis'} – antippen"`:''}>${esc(ln)}${la===2?'<i class="lnx" aria-label="Störung">!</i>':''}</span>${big}${go}</div>`;
     }).join('');
     return `<div class="bxs"><h4 data-k="${b.key}" title="Fußweg einstellen">${esc(b.label)}<small>${w?w+' Min Fußweg':'Fußweg einstellen'}</small></h4>${rows}</div>`;
   }).join('');
@@ -2643,10 +2842,11 @@ function renderBusX(){
 /* shrink the board step by step until it fits its box – never a scrollbar */
 function fitBusX(){
   const x=$('busX'),l=$('busXL');if(!x||!l.clientHeight)return;
-  x.classList.remove('t1','t2','t3');
-  for(const c of ['t1','t2','t3']){if(l.scrollHeight<=l.clientHeight+1)break;x.classList.add(c)}
+  x.classList.remove('t1','t2','t3');document.body.classList.remove('wxs');
+  for(const c of ['t1','t2','wxs','t3']){if(l.scrollHeight<=l.clientHeight+1)break;if(c==='wxs')document.body.classList.add('wxs');else x.classList.add(c)}
 }
 addEventListener('resize',()=>requestAnimationFrame(fitBusX));
+if(window.ResizeObserver){let fbT=0;new ResizeObserver(()=>{cancelAnimationFrame(fbT);fbT=requestAnimationFrame(fitBusX)}).observe($('busX'))}
 async function loadBus(){
   if(document.hidden)return;
   if(await vbnAvail()){
@@ -3283,6 +3483,10 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
     z=Math.max(1,Math.min(z,2.2));
     document.documentElement.style.setProperty('--z',z);
     document.body.classList.toggle('tablet',tab);
+    {const bar=document.querySelector('.sbar'),tools=document.querySelector('.trow .tools'),ids=['nmBtn','xferBtn','fsBtn'];
+     const inBar=$('nmBtn').parentNode===bar;
+     if(tab&&!inBar){const sep=document.createElement('span');sep.className='sep';sep.id='tlSep';bar.prepend(sep);for(const id of ids.slice().reverse()){$(id).classList.add('mv');bar.prepend($(id))}}
+     else if(!tab&&inBar){for(const id of ids){$(id).classList.remove('mv');tools.append($(id))}const s=$('tlSep');if(s)s.remove()}}
     const vh=window.visualViewport?Math.min(visualViewport.height,H):H;document.documentElement.style.setProperty('--ph',Math.round(vh)+'px');requestAnimationFrame(()=>{if(window.fitBusX)fitBusX()});
     document.body.classList.toggle('narrow',tab&&W/z<1000&&W>H);
     $('app').style.zoom=z>1.01?String(z):'';
@@ -3474,11 +3678,30 @@ window.dpLayoutWatch=cb=>{
     }catch(e){f.st='err';f.msg=e instanceof TypeError?'Routenberechnung gerade nicht erreichbar':e.message}
     f.at=Date.now();f.busy=false;render();
   }
+  /* fuel: cheapest E10 within 5 km of home (Tankerkönig via the server, key stays on the server) */
+  let fuel=null,fuelAt=0,fuelBusy=false;
+  const FUEL_I='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10"/><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>';
+  async function loadFuel(){
+    if(fuelBusy||Date.now()-fuelAt<5*60e3)return;
+    const H=window.DP_HOME||(typeof loc!=='undefined'&&loc);if(!H)return;
+    fuelBusy=true;
+    try{const r=await fetch(`/fuel?lat=${H.lat}&lon=${H.lon}&type=e10`);fuel=await r.json().catch(()=>({error:'Spritpreise nicht erreichbar'}));if(!r.ok&&!fuel.error)fuel={error:'Spritpreise nicht erreichbar'}}
+    catch(e){fuel={error:'Spritpreise nicht erreichbar'}}
+    fuelAt=Date.now();fuelBusy=false;render();
+  }
+  const fuelRow=()=>{
+    if(!fuel)return '';
+    if(fuel.error)return fuel.nokey?`<div class="fuel msg">${FUEL_I}<span>Spritpreise: Tankerkönig-Schlüssel fehlt noch</span></div>`:`<div class="fuel msg">${FUEL_I}<span>${esc(fuel.error)}</span></div>`;
+    const s=fuel.stations&&fuel.stations[0];if(!s)return `<div class="fuel msg">${FUEL_I}<span>Keine offene Tankstelle in der Nähe</span></div>`;
+    const p=Number(s.price).toFixed(3).replace('.',','),url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.lat+','+s.lng);
+    return `<a class="fuel" href="${esc(url)}" target="_blank" rel="noopener" title="Günstigste offene Tankstelle im Umkreis von 5 km">${FUEL_I}<b>${esc(p.slice(0,-1))}<sup>${esc(p.slice(-1))}</sup></b><span>E10 · ${esc(s.brand||s.name)} ${esc(s.street||'')}</span><small>${esc(String(s.dist).replace('.',','))} km</small></a>`;
+  };
   function render(){
+    loadFuel();
     const r=data&&data.routes||{};
     $('drS').textContent=at?'Stand '+hm(new Date(at)):'';
-    if(!calUrl){$('drL').innerHTML='<div class="drm">Erst das Google-Skript verbinden (Reiter Termine).</div>';return}
-    if(!data&&!err){$('drL').innerHTML='<div class="drm">Fahrzeiten werden geladen …</div>';return}
+    if(!calUrl){$('drL').innerHTML='<div class="drm">Erst das Google-Skript verbinden (Reiter Termine).</div>'+fuelRow();return}
+    if(!data&&!err){$('drL').innerHTML='<div class="drm">Fahrzeiten werden geladen …</div>'+fuelRow();return}
     const list=upcoming();
     $('drL').innerHTML=list.map((u,i)=>{
       if(!u.k){
@@ -3497,6 +3720,7 @@ window.dpLayoutWatch=cb=>{
       const late=u.late&&arr>u.s;
       return `<a class="dr${i===0?' hl':''}" href="${esc(x.url||'#')}" target="_blank" rel="noopener"${x.ev&&x.ev.loc?` title="${esc(x.ev.loc)}"`:''}><span class="dn">${esc(x.name)} · Termin ${hm(u.s)}</span><span class="dt"><b class="${cls}">${min} Min</b><small${late?' class="bad"':''}>an ${hm(arr)}</small></span><span class="dv">${x.traffic?(extra>0?`<span class="${cls}">+${extra} Min Verkehr</span>`:'<span class="ok">frei</span>'):'ohne Verkehrsdaten'} · ${x.km} km${x.via?' · über '+esc(x.via):''}</span><span class="bar"><i class="${cls}" style="width:${Math.round(ratio*100)}%;background:currentColor"></i></span></a>`;
     }).join('')||(()=>{const n=Date.now(),nx=(evs||[]).find(e=>!e.allDay&&e.s-n>36e5&&e.s<dayBounds()[1]);return nx?`<div class="drm">Nächster Termin um ${hm(nx.s)} – die Fahrzeit erscheint ab ${hm(new Date(nx.s-36e5))}.</div>`:'<div class="drm">Heute keine anstehenden Termine mehr</div>'})();
+    $('drL').insertAdjacentHTML('beforeend',fuelRow());
     if(on&&window.dpClock)requestAnimationFrame(()=>window.dpClock());
   }
   async function load(force){
@@ -3534,7 +3758,8 @@ window.dpLayoutWatch=cb=>{
     mus=B.contains('sphide')?calCard:spCard;
     const idle=mus===spCard?calCard:spCard;idle.style.marginTop='';idle.style.minHeight='';
     /* news + a card underneath (trip, packages …): the news may start at the top and use the extra height */
-    const grow=B.contains('sphide')&&B.contains('extra');
+    /* news: always fills its column from the top bar down to the bottom (no alignment with the weather box) */
+    const grow=B.contains('sphide');
     const on=B.contains('tablet')&&innerWidth>innerHeight&&B.contains('music')&&!grow;
     const before=[mus.style.marginTop,now.style.minHeight,mus.style.minHeight,B.contains('rt1'),B.contains('rt2')].join('|');
     mus.style.marginTop='';now.style.minHeight='';mus.style.minHeight='';B.remove('rt1','rt2');

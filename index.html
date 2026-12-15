@@ -1641,7 +1641,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='3.9.0';
+const APP_VERSION='3.9.1';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3335,7 +3335,11 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
 /* phone side: ask for the PIN */
 {
   const askPin=()=>{$('pinErr').textContent='';$('pinIn').value='';$('pinPop').hidden=false;setTimeout(()=>$('pinIn').focus(),100)};
-  if(pendingSetup)askPin();
+  /* a transfer link is used once: if the same link comes back (e.g. a kiosk app reopening its start URL), do not ask again */
+  const xfKey=s=>String(s).slice(-40);
+  const xfSeen=s=>(store.get('dp_xf_seen',[])||[]).includes(xfKey(s));
+  const xfMark=s=>{const l=(store.get('dp_xf_seen',[])||[]).filter(x=>x!==xfKey(s));l.push(xfKey(s));store.set('dp_xf_seen',l.slice(-10))};
+  if(pendingSetup&&!xfSeen(pendingSetup))askPin();
   $('xfRecv').addEventListener('submit',e=>{
     e.preventDefault();
     const v=$('xfIn').value.replace(/[\s\u200B-\u200D\uFEFF]/g,'');
@@ -3347,12 +3351,12 @@ $('xfCopy').addEventListener('click',async()=>{if(!xfUrl)return;try{await naviga
     e.preventDefault();$('pinErr').textContent='';
     try{
       const c=await openSetup(pendingSetup,$('pinIn').value);
-      const n=applySetup(c);
+      const n=applySetup(c);xfMark(pendingSetup);
       $('pinPop').hidden=true;toast(n?'Einstellungen übernommen':'Übertragung war leer');
       setTimeout(()=>location.reload(),900);
-    }catch(err){$('pinErr').textContent=err&&err.message==='alt'?'Dieser Code ist älter als 30 Minuten. Erzeug am PC einen neuen.':'PIN falsch. Versuch es nochmal.'}
+    }catch(err){if(err&&err.message==='alt')xfMark(pendingSetup);$('pinErr').textContent=err&&err.message==='alt'?'Dieser Code ist älter als 30 Minuten. Erzeug am PC einen neuen.':'PIN falsch. Versuch es nochmal.'}
   });
-  $('pinCancel').addEventListener('click',()=>{$('pinPop').hidden=true});
+  $('pinCancel').addEventListener('click',()=>{if(pendingSetup)xfMark(pendingSetup);$('pinPop').hidden=true});
 }
 
 

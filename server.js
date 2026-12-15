@@ -241,7 +241,8 @@ async function news(req, res) {
 }
 
 // --- Spritpreise: Tankerkönig (Schlüssel TANKERKOENIG_KEY in .env / Vercel), günstigste offene Tankstelle im Umkreis, 5 Min Zwischenspeicher ---
-const TK_KEY = /^[0-9a-f-]{36}$/i.test(env.TANKERKOENIG_KEY || '') ? env.TANKERKOENIG_KEY : '';
+const TK_RAW = String(env.TANKERKOENIG_KEY || '').trim().replace(/^["']|["']$/g, '').trim();
+const TK_KEY = /^[0-9a-f-]{36}$/i.test(TK_RAW) ? TK_RAW : '';
 const fuelCache = new Map();
 async function fuel(req, res, u) {
   if (!TK_KEY) return send(res, 503, { error: 'Kein Tankerkönig-Schlüssel hinterlegt', nokey: true });

@@ -247,17 +247,28 @@ async function fuel(req, res, u) {
   if (!TK_KEY) return send(res, 503, { error: 'Kein Tankerkönig-Schlüssel hinterlegt', nokey: true });
   const lat = +u.searchParams.get('lat'), lon = +u.searchParams.get('lon');
   const type = ['e5', 'e10', 'diesel'].includes(u.searchParams.get('type')) ? u.searchParams.get('type') : 'e10';
+  const fav = /^[0-9a-f-]{36}$/i.test(u.searchParams.get('fav') || '') ? u.searchParams.get('fav').toLowerCase() : '';
   if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return send(res, 400, { error: 'Ort fehlt' });
-  const k = lat.toFixed(3) + ',' + lon.toFixed(3) + ',' + type;
+  const k = lat.toFixed(3) + ',' + lon.toFixed(3) + ',' + type + ',' + fav;
   const c = fuelCache.get(k);
   if (c && Date.now() - c.t < 5 * 60e3) return send(res, 200, c.v);
   try {
-    const r = await fetch(`https://creativecommons.tankerkoenig.de/json/list.php?lat=${lat}&lng=${lon}&rad=5&sort=price&type=${type}&apikey=${TK_KEY}`);
+    const r = await fetch(`https://creativecommons.tankerkoenig.de/json/list.php?lat=${lat}&lng=${lon}&rad=5&sort=dist&type=${type}&apikey=${TK_KEY}`);
     const j = await r.json();
     if (!j.ok) throw new Error(j.message || 'Tankerkönig-Fehler');
-    const stations = (j.stations || []).filter(s => s.isOpen && s.price).slice(0, 3)
-      .map(s => ({ name: s.name, brand: s.brand, street: [s.street, s.houseNumber].filter(Boolean).join(' '), dist: s.dist, price: s.price, lat: s.lat, lng: s.lng }));
-    const v = { type, stations, updated: new Date().toISOString(), source: 'Tankerkönig (MTS-K)' };
+    const near = (j.stations || []).slice(0, 40).map(s => ({ id: s.id, name: s.name, brand: s.brand, street: [s.street, s.houseNumber].filter(Boolean).join(' '), dist: s.dist, price: s.price || null, open: !!s.isOpen, lat: s.lat, lng: s.lng }));
+    const open = near.filter(s => s.open && s.price);
+    const cheapest = open.length ? open.reduce((a, b) => (b.price < a.price || (b.price === a.price && b.dist < a.dist) ? b : a)) : null;
+    let favSt = fav ? near.find(s => s.id === fav) || null : null;
+    if (fav && !favSt) {
+      // favourite outside the 5 km list: ask for its price directly
+      try {
+        const p = await (await fetch(`https://creativecommons.tankerkoenig.de/json/prices.php?ids=${fav}&apikey=${TK_KEY}`)).json();
+        const x = p && p.ok && p.prices && p.prices[fav];
+        if (x) favSt = { id: fav, price: typeof x[type] === 'number' ? x[type] : null, open: x.status === 'open' };
+      } catch (e) {}
+    }
+    const v = { type, cheapest, fav: favSt, near, updated: new Date().toISOString(), source: 'Tankerkönig (MTS-K)' };
     fuelCache.set(k, { t: Date.now(), v });
     send(res, 200, v);
   } catch (e) {

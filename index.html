@@ -1013,6 +1013,27 @@ body.tablet .nws .nwh{min-height:96px}
 body.wxs .wxtm{display:none!important}
 body.nm #sfCal{display:none!important}
 .fuelsrc{font-size:10.5px;color:var(--dim);opacity:.7;margin:3px 2px 0;text-align:right}
+.fuel+.fuel{margin-top:5px}
+.fuel.fav svg{fill:#f5c451;stroke:#f5c451}
+.fuel.off{opacity:.55}
+.fuel b.na{color:var(--dim)}
+.fuel small i.best{font-style:normal;color:#7fd1a2}
+.fuelsrc{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left!important}
+.fuelsrc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fupick{display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:2px 0;color:#9aa0a8;font:inherit;font-size:11px;cursor:pointer;flex:none}
+.fupick svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.fupick:hover{color:#fff}
+.ful{display:flex;flex-direction:column;gap:6px;max-height:min(60vh,460px);overflow:auto;margin:4px 0 2px}
+.fus{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid transparent;color:inherit;font:inherit;cursor:pointer}
+.fus svg{width:16px;height:16px;flex:none;fill:none;stroke:#6b7078;stroke-width:1.8;stroke-linejoin:round}
+.fus.on{border-color:rgba(245,196,81,.5)}.fus.on svg{fill:#f5c451;stroke:#f5c451}
+.fus span{flex:1;min-width:0;display:flex;flex-direction:column}
+.fus span b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fus span small{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fus>b{font-size:16px;font-weight:700;color:#7fd1a2;font-variant-numeric:tabular-nums}.fus>b sup{font-size:.6em;vertical-align:.45em}
+.fus em{font-style:normal;font-size:12px;color:var(--dim)}
+.fus.off{opacity:.6}
+.fus.none{justify-content:center;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -1530,6 +1551,13 @@ function dhl_(num, wait) {
     <div class="note" style="margin:0">Quelle: BSAG (Umleitungen, Hinweise und Störticker)</div>
   </div>
 </div>
+<div class="pop" id="fuPop" hidden>
+  <div class="card alc" role="dialog" aria-label="Deine Tankstelle">
+    <h2>Deine Tankstelle <button class="ico" id="fuX" type="button" aria-label="Schließen">×</button></h2>
+    <div class="note" style="margin:0 0 4px">Sie steht dann immer in der Auto-Ansicht, dazu die günstigste im Umkreis von 5 km. Preise für E10.</div>
+    <div class="ful" id="fuL"></div>
+  </div>
+</div>
 <div class="pop" id="dwPop" hidden>
   <div class="card alc" role="dialog" aria-label="Unwetterwarnungen">
     <h2>Amtliche Warnungen <button class="ico" id="dwX" type="button" aria-label="Schließen">×</button></h2>
@@ -1609,7 +1637,7 @@ function dhl_(num, wait) {
 {
 const $=id=>document.getElementById(id);
 /* Versionsnummer – bei jeder Änderung hochzählen (und in package.json gleich halten) */
-const APP_VERSION='3.7.1';
+const APP_VERSION='3.8.0';
 $('verRow').textContent='Desk Panel · Version '+APP_VERSION;
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3680,24 +3708,50 @@ window.dpLayoutWatch=cb=>{
     }catch(e){f.st='err';f.msg=e instanceof TypeError?'Routenberechnung gerade nicht erreichbar':e.message}
     f.at=Date.now();f.busy=false;render();
   }
-  /* fuel: cheapest E10 within 5 km of home (Tankerkönig via the server, key stays on the server) */
+  /* fuel: your own station (fixed, chosen once) + the cheapest open E10 within 5 km (Tankerkönig via the server) */
   let fuel=null,fuelAt=0,fuelBusy=false;
   const FUEL_I='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10"/><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>';
-  async function loadFuel(){
-    if(fuelBusy||Date.now()-fuelAt<5*60e3)return;
+  const STAR_I='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
+  const fuelFav=()=>store.get('dp_fuelfav',null);
+  async function loadFuel(force){
+    if(fuelBusy||(!force&&Date.now()-fuelAt<5*60e3))return;
     const H=window.DP_HOME||(typeof loc!=='undefined'&&loc);if(!H)return;
-    fuelBusy=true;
-    try{const r=await fetch(`/fuel?lat=${H.lat}&lon=${H.lon}&type=e10`);fuel=await r.json().catch(()=>({error:'Spritpreise nicht erreichbar'}));if(!r.ok&&!fuel.error)fuel={error:'Spritpreise nicht erreichbar'}}
+    fuelBusy=true;const f=fuelFav();
+    try{const r=await fetch(`/fuel?lat=${H.lat}&lon=${H.lon}&type=e10${f?'&fav='+encodeURIComponent(f.id):''}`);fuel=await r.json().catch(()=>({error:'Spritpreise nicht erreichbar'}));if(!r.ok&&!fuel.error)fuel={error:'Spritpreise nicht erreichbar'}}
     catch(e){fuel={error:'Spritpreise nicht erreichbar'}}
-    fuelAt=Date.now();fuelBusy=false;render();
+    fuelAt=Date.now();fuelBusy=false;render();if(!$('fuPop').hidden)renderFuelPick();
   }
+  const fPrice=p=>{if(p==null)return '<b class="na">–</b>';const s=Number(p).toFixed(3).replace('.',',');return `<b>${esc(s.slice(0,-1))}<sup>${esc(s.slice(-1))}</sup></b>`};
+  const fMap=s=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.lat!=null?s.lat+','+s.lng:(s.brand||s.name||'')+' '+(s.street||''));
+  const fDist=d=>d!=null?String(d).replace('.',',')+' km':'';
   const fuelRow=()=>{
     if(!fuel)return '';
     if(fuel.error)return fuel.nokey?`<div class="fuel msg">${FUEL_I}<span>Spritpreise: Tankerkönig-Schlüssel fehlt noch</span></div>`:`<div class="fuel msg">${FUEL_I}<span>${esc(fuel.error)}</span></div>`;
-    const s=fuel.stations&&fuel.stations[0];if(!s)return `<div class="fuel msg">${FUEL_I}<span>Keine offene Tankstelle in der Nähe</span></div>`;
-    const p=Number(s.price).toFixed(3).replace('.',','),url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.lat+','+s.lng);
-    return `<a class="fuel" href="${esc(url)}" target="_blank" rel="noopener" title="Günstigste offene Tankstelle im Umkreis von 5 km">${FUEL_I}<b>${esc(p.slice(0,-1))}<sup>${esc(p.slice(-1))}</sup></b><span>E10 · ${esc(s.brand||s.name)} ${esc(s.street||'')}</span><small>${esc(String(s.dist).replace('.',','))} km</small></a><div class="fuelsrc">Preise: MTS-K über Tankerkönig · CC BY 4.0</div>`;
+    const f=fuelFav(),fv=f?Object.assign({},f,fuel.fav||{}):null,ch=fuel.cheapest;
+    const rows=[];
+    if(fv){
+      const same=ch&&ch.id===fv.id,closed=fuel.fav&&!fuel.fav.open;
+      rows.push(`<a class="fuel fav${closed?' off':''}" href="${esc(fMap(fv))}" target="_blank" rel="noopener" title="Deine Tankstelle">${STAR_I}${closed||!fuel.fav?'<b class="na">–</b>':fPrice(fv.price)}<span>${esc(fv.brand||fv.name)} ${esc(fv.street||'')}</span><small>${closed?'geschlossen':!fuel.fav?'kein Preis':same?'<i class="best">am günstigsten</i>':ch&&fv.price?'+'+Math.round((fv.price-ch.price)*100)+' ct':''}</small></a>`);
+      if(same)return rows.join('')+fuelFoot();
+    }
+    if(ch)rows.push(`<a class="fuel" href="${esc(fMap(ch))}" target="_blank" rel="noopener" title="Günstigste offene Tankstelle im Umkreis von 5 km">${FUEL_I}${fPrice(ch.price)}<span>${fv?'Günstigste: ':''}${esc(ch.brand||ch.name)} ${esc(ch.street||'')}</span><small>${esc(fDist(ch.dist))}</small></a>`);
+    else rows.push(`<div class="fuel msg">${FUEL_I}<span>Keine offene Tankstelle im Umkreis von 5 km</span></div>`);
+    return rows.join('')+fuelFoot();
   };
+  const fuelFoot=()=>`<div class="fuelsrc"><button type="button" class="fupick" id="fuPick">${STAR_I}${fuelFav()?'Tankstelle ändern':'Deine Tankstelle wählen'}</button><span>E10 · MTS-K über Tankerkönig · CC BY 4.0</span></div>`;
+  function renderFuelPick(){
+    const f=fuelFav(),L=(fuel&&fuel.near)||[];
+    $('fuL').innerHTML=(f?`<button type="button" class="fus none" data-id="">Keine feste Tankstelle</button>`:'')+(L.length?L.map(s=>`<button type="button" class="fus${f&&f.id===s.id?' on':''}${s.open?'':' off'}" data-id="${esc(s.id)}">${STAR_I}<span><b>${esc(s.brand||s.name)}</b><small>${esc(s.street||'')} · ${esc(fDist(s.dist))}</small></span>${s.open&&s.price?fPrice(s.price):'<em>geschlossen</em>'}</button>`).join(''):'<div class="drm">Keine Tankstellen im Umkreis gefunden.</div>');
+  }
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#fuPick')){e.preventDefault();renderFuelPick();$('fuPop').hidden=false;return}
+    const b=e.target.closest('#fuL .fus');if(b){
+      const s=((fuel&&fuel.near)||[]).find(x=>x.id===b.dataset.id);
+      store.set('dp_fuelfav',s?{id:s.id,name:s.name,brand:s.brand,street:s.street,lat:s.lat,lng:s.lng,dist:s.dist}:null);
+      $('fuPop').hidden=true;toast(s?'Deine Tankstelle: '+(s.brand||s.name):'Keine feste Tankstelle mehr');loadFuel(true);
+    }
+  });
+  $('fuX').addEventListener('click',()=>{$('fuPop').hidden=true});$('fuPop').addEventListener('click',e=>{if(e.target===$('fuPop'))$('fuPop').hidden=true});
   function render(){
     loadFuel();
     const r=data&&data.routes||{};
